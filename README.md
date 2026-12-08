@@ -10,8 +10,8 @@ Double-click `lancer.cmd`: the browser opens on http://localhost:5053. Closing t
 
 Both files are in `CaloriesCounter/`. Reloading the page (F5) is enough after a change.
 
-- `aliments.json`: `unite` is `"g"` (values per 100 g) or `"piece"` (values per piece). Decimals are written with a dot.
-- `activites_sportives.json`: expenditure for 60 minutes of swimming and for 10,000 steps.
+- `foods.json`: each food has `name`, `unit`, `calories`, `protein`, `carbs`, `fat` and `fiber`. `unit` is `"g"` (values per 100 g) or `"piece"` (values per piece). Decimals are written with a dot.
+- `exercise_rates.json`: `caloriesPer60MinutesSwimming` and `caloriesPer10000Steps`, the expenditure for 60 minutes of swimming and for 10,000 steps.
 
 Values are copied when recorded: editing a file does not change the days already saved.
 

@@ -16,7 +16,7 @@ builder.Services.AddSingleton<Reference>();
 
 var app = builder.Build();
 
-// Crée la base au premier lancement.
+// Creates the database on first launch.
 using (var db = app.Services.GetRequiredService<IDbContextFactory<AppDbContext>>().CreateDbContext())
 {
     db.Database.EnsureCreated();
@@ -34,7 +34,7 @@ app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
-// Utilisé par lancer.cmd.
+// Used by lancer.cmd.
 if (args.Contains("--ouvrir"))
 {
     app.Lifetime.ApplicationStarted.Register(() =>

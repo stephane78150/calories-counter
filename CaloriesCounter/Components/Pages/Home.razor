@@ -6,52 +6,52 @@
 <PageTitle>Journée</PageTitle>
 
 <h1>@date.ToString("dddd d MMMM yyyy")</h1>
-<label>Date <input type="date" value="@date.ToString("yyyy-MM-dd")" @onchange="ChangerDate" /></label>
+<label>Date <input type="date" value="@date.ToString("yyyy-MM-dd")" @onchange="ChangeDate" /></label>
 
-@if (erreur is not null)
+@if (error is not null)
 {
-    <p class="erreur">@erreur</p>
+    <p class="error">@error</p>
 }
 
 <h2>Ajouter une consommation</h2>
-<form @onsubmit="Ajouter">
+<form @onsubmit="Add">
     <label>Repas
-        <select @bind="repas">
-            @foreach (var r in Enum.GetValues<Repas>())
+        <select @bind="meal">
+            @foreach (var m in Enum.GetValues<Meal>())
             {
-                <option value="@r">@Libelle(r)</option>
+                <option value="@m">@Label(m)</option>
             }
         </select>
     </label>
     <label>Aliment
-        <select @bind="nomAliment">
+        <select @bind="foodName">
             <option value="">— choisir —</option>
-            @foreach (var a in aliments)
+            @foreach (var f in foods)
             {
-                <option value="@a.Nom">@a.Nom</option>
+                <option value="@f.Name">@f.Name</option>
             }
         </select>
     </label>
-    <label>Quantité (@(Choisi is { AuPoids: false } ? "pièces" : "g"))
-        <input type="number" min="0.1" max="10000" step="any" @bind="quantite" />
+    <label>Quantité (@(Selected is { IsWeighed: false } ? "pièces" : "g"))
+        <input type="number" min="0.1" max="10000" step="any" @bind="quantity" />
     </label>
-    <button type="submit" disabled="@(Choisi is null || quantite is not (> 0 and <= 10000))">Ajouter</button>
+    <button type="submit" disabled="@(Selected is null || quantity is not (> 0 and <= 10000))">Ajouter</button>
 </form>
 
-@foreach (var r in Enum.GetValues<Repas>())
+@foreach (var m in Enum.GetValues<Meal>())
 {
-    var lignes = consommations.Where(c => c.Repas == r).ToList();
-    <h3>@Libelle(r) — @lignes.Sum(c => c.Calories).ToString("N0") kcal</h3>
-    @if (lignes.Count > 0)
+    var mealIntakes = intakes.Where(i => i.Meal == m).ToList();
+    <h3>@Label(m) — @mealIntakes.Sum(i => i.Calories).ToString("N0") kcal</h3>
+    @if (mealIntakes.Count > 0)
     {
         <table>
-            @foreach (var c in lignes)
+            @foreach (var i in mealIntakes)
             {
-                <tr @key="c.Id">
-                    <td>@c.Aliment</td>
-                    <td class="nombre">@c.Quantite.ToString("0.##") @(c.Unite == "g" ? "g" : "pièce(s)")</td>
-                    <td class="nombre">@c.Calories.ToString("N0") kcal</td>
-                    <td><button type="button" @onclick="() => Supprimer(c)">Supprimer</button></td>
+                <tr @key="i.Id">
+                    <td>@i.Food</td>
+                    <td class="number">@i.Quantity.ToString("0.##") @(i.Unit == "g" ? "g" : "pièce(s)")</td>
+                    <td class="number">@i.Calories.ToString("N0") kcal</td>
+                    <td><button type="button" @onclick="() => Delete(i)">Supprimer</button></td>
                 </tr>
             }
         </table>
@@ -62,116 +62,116 @@
 <table>
     <tr><th>Calories</th><th>Protéines</th><th>Glucides</th><th>Lipides</th><th>Fibres</th></tr>
     <tr>
-        <td class="nombre">@consommations.Sum(c => c.Calories).ToString("N0") kcal</td>
-        <td class="nombre">@consommations.Sum(c => c.Proteines).ToString("N1") g</td>
-        <td class="nombre">@consommations.Sum(c => c.Glucides).ToString("N1") g</td>
-        <td class="nombre">@consommations.Sum(c => c.Lipides).ToString("N1") g</td>
-        <td class="nombre">@consommations.Sum(c => c.Fibres).ToString("N1") g</td>
+        <td class="number">@intakes.Sum(i => i.Calories).ToString("N0") kcal</td>
+        <td class="number">@intakes.Sum(i => i.Protein).ToString("N1") g</td>
+        <td class="number">@intakes.Sum(i => i.Carbs).ToString("N1") g</td>
+        <td class="number">@intakes.Sum(i => i.Fat).ToString("N1") g</td>
+        <td class="number">@intakes.Sum(i => i.Fiber).ToString("N1") g</td>
     </tr>
 </table>
 
 <h2>Activité</h2>
-<label>Natation (minutes) <input type="number" min="0" @bind="journee.MinutesNatation" @bind:after="EnregistrerActivite" /></label>
-<label>Pas <input type="number" min="0" @bind="journee.Pas" @bind:after="EnregistrerActivite" /></label>
-<p>Dépense sportive : <strong>@journee.DepenseSportive.ToString("N0") kcal</strong></p>
+<label>Natation (minutes) <input type="number" min="0" @bind="day.SwimmingMinutes" @bind:after="SaveActivity" /></label>
+<label>Pas <input type="number" min="0" @bind="day.Steps" @bind:after="SaveActivity" /></label>
+<p>Dépense sportive : <strong>@day.ExerciseExpenditure.ToString("N0") kcal</strong></p>
 
 <h2>Note de faim</h2>
-<textarea rows="3" maxlength="1000" placeholder="Ex. : fringale à 17h" @bind="journee.NoteFaim" @bind:after="EnregistrerJournee"></textarea>
-<p class="discret">L'activité et la note sont enregistrées dès que vous quittez le champ.</p>
+<textarea rows="3" maxlength="1000" placeholder="Ex. : fringale à 17h" @bind="day.HungerNote" @bind:after="SaveDay"></textarea>
+<p class="muted">L'activité et la note sont enregistrées dès que vous quittez le champ.</p>
 
 @code {
     [SupplyParameterFromQuery(Name = "date")]
-    public string? DateDemandee { get; set; }
+    public string? RequestedDate { get; set; }
 
     private DateOnly date;
-    private List<Aliment> aliments = [];
-    private List<Consommation> consommations = [];
-    private Journee journee = new();
-    private Repas repas = Repas.PetitDejeuner;
-    private string nomAliment = "";
-    private decimal? quantite;
-    private string? erreur;
+    private List<Food> foods = [];
+    private List<Intake> intakes = [];
+    private Day day = new();
+    private Meal meal = Meal.Breakfast;
+    private string foodName = "";
+    private decimal? quantity;
+    private string? error;
 
-    private Aliment? Choisi => aliments.FirstOrDefault(a => a.Nom == nomAliment);
+    private Food? Selected => foods.FirstOrDefault(f => f.Name == foodName);
 
     protected override async Task OnParametersSetAsync()
     {
-        date = DateOnly.TryParseExact(DateDemandee, "yyyy-MM-dd", out var d) ? d : DateOnly.FromDateTime(DateTime.Today);
+        date = DateOnly.TryParseExact(RequestedDate, "yyyy-MM-dd", out var requested) ? requested : DateOnly.FromDateTime(DateTime.Today);
 
-        erreur = null;
+        error = null;
         try
         {
-            aliments = Reference.Aliments();
+            foods = Reference.Foods();
         }
         catch (Exception e) when (e is IOException or InvalidDataException)
         {
-            erreur = e.Message;
+            error = e.Message;
         }
 
         await using var db = await DbFactory.CreateDbContextAsync();
-        consommations = await db.Consommations.Where(c => c.Date == date).OrderBy(c => c.Id).ToListAsync();
-        journee = await db.Journees.FindAsync(date) ?? new Journee { Date = date };
+        intakes = await db.Intakes.Where(i => i.Date == date).OrderBy(i => i.Id).ToListAsync();
+        day = await db.Days.FindAsync(date) ?? new Day { Date = date };
     }
 
-    private void ChangerDate(ChangeEventArgs e)
+    private void ChangeDate(ChangeEventArgs e)
     {
-        if (DateOnly.TryParseExact(e.Value?.ToString(), "yyyy-MM-dd", out var d))
-            Navigation.NavigateTo($"?date={d:yyyy-MM-dd}");
+        if (DateOnly.TryParseExact(e.Value?.ToString(), "yyyy-MM-dd", out var chosen))
+            Navigation.NavigateTo($"?date={chosen:yyyy-MM-dd}");
     }
 
-    private async Task Ajouter()
+    private async Task Add()
     {
-        if (Choisi is not { } aliment || quantite is not (> 0 and <= 10000) || quantite is not { } q)
+        if (Selected is not { } food || quantity is not (> 0 and <= 10000) || quantity is not { } q)
             return;
 
-        var consommation = aliment.Consommer(date, repas, q);
+        var intake = food.Consume(date, meal, q);
         await using var db = await DbFactory.CreateDbContextAsync();
-        db.Consommations.Add(consommation);
+        db.Intakes.Add(intake);
         await db.SaveChangesAsync();
-        consommations.Add(consommation);
-        nomAliment = "";
-        quantite = null;
+        intakes.Add(intake);
+        foodName = "";
+        quantity = null;
     }
 
-    private async Task Supprimer(Consommation consommation)
+    private async Task Delete(Intake intake)
     {
         await using var db = await DbFactory.CreateDbContextAsync();
-        await db.Consommations.Where(c => c.Id == consommation.Id).ExecuteDeleteAsync();
-        consommations.Remove(consommation);
+        await db.Intakes.Where(i => i.Id == intake.Id).ExecuteDeleteAsync();
+        intakes.Remove(intake);
     }
 
-    private async Task EnregistrerActivite()
+    private async Task SaveActivity()
     {
-        journee.MinutesNatation = Math.Clamp(journee.MinutesNatation, 0, 1440);
-        journee.Pas = Math.Clamp(journee.Pas, 0, 200_000);
+        day.SwimmingMinutes = Math.Clamp(day.SwimmingMinutes, 0, 1440);
+        day.Steps = Math.Clamp(day.Steps, 0, 200_000);
         try
         {
-            journee.DepenseSportive = Reference.Bareme().Depense(journee.MinutesNatation, journee.Pas);
+            day.ExerciseExpenditure = Reference.Rates().Expenditure(day.SwimmingMinutes, day.Steps);
         }
         catch (Exception e) when (e is IOException or InvalidDataException)
         {
-            erreur = e.Message;
+            error = e.Message;
             return;
         }
-        await EnregistrerJournee();
+        await SaveDay();
     }
 
-    private async Task EnregistrerJournee()
+    private async Task SaveDay()
     {
-        var saisie = journee;
+        var edited = day;
         await using var db = await DbFactory.CreateDbContextAsync();
-        if (await db.Journees.AnyAsync(j => j.Date == saisie.Date))
-            db.Journees.Update(saisie);
+        if (await db.Days.AnyAsync(d => d.Date == edited.Date))
+            db.Days.Update(edited);
         else
-            db.Journees.Add(saisie);
+            db.Days.Add(edited);
         await db.SaveChangesAsync();
     }
 
-    private static string Libelle(Repas r) => r switch
+    private static string Label(Meal m) => m switch
     {
-        Repas.PetitDejeuner => "Petit-déjeuner",
-        Repas.Dejeuner => "Déjeuner",
-        Repas.Diner => "Dîner",
+        Meal.Breakfast => "Petit-déjeuner",
+        Meal.Lunch => "Déjeuner",
+        Meal.Dinner => "Dîner",
         _ => "Collation",
     };
 }

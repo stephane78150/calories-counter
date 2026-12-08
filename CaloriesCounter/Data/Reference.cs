@@ -2,62 +2,62 @@ using System.Text.Json;
 
 namespace CaloriesCounter.Data;
 
-/// <summary>Entrée de aliments.json. Valeurs pour 100 g (unite "g") ou par pièce (unite "piece").</summary>
-public record Aliment(string Nom, string Unite, decimal Calories, decimal Proteines, decimal Glucides, decimal Lipides, decimal Fibres)
+/// <summary>Entry of foods.json. Values per 100 g (unit "g") or per piece (unit "piece").</summary>
+public record Food(string Name, string Unit, decimal Calories, decimal Protein, decimal Carbs, decimal Fat, decimal Fiber)
 {
-    public bool AuPoids => Unite == "g";
+    public bool IsWeighed => Unit == "g";
 
-    public Consommation Consommer(DateOnly date, Repas repas, decimal quantite)
+    public Intake Consume(DateOnly date, Meal meal, decimal quantity)
     {
-        var facteur = AuPoids ? quantite / 100 : quantite;
-        return new Consommation
+        var factor = IsWeighed ? quantity / 100 : quantity;
+        return new Intake
         {
             Date = date,
-            Repas = repas,
-            Aliment = Nom,
-            Unite = Unite,
-            Quantite = quantite,
-            Calories = Calories * facteur,
-            Proteines = Proteines * facteur,
-            Glucides = Glucides * facteur,
-            Lipides = Lipides * facteur,
-            Fibres = Fibres * facteur,
+            Meal = meal,
+            Food = Name,
+            Unit = Unit,
+            Quantity = quantity,
+            Calories = Calories * factor,
+            Protein = Protein * factor,
+            Carbs = Carbs * factor,
+            Fat = Fat * factor,
+            Fiber = Fiber * factor,
         };
     }
 }
 
-/// <summary>Contenu de activites_sportives.json.</summary>
-public record BaremeSportif(decimal CaloriesPour60MinutesNatation, decimal CaloriesPour10000Pas)
+/// <summary>Content of exercise_rates.json.</summary>
+public record ExerciseRates(decimal CaloriesPer60MinutesSwimming, decimal CaloriesPer10000Steps)
 {
-    public decimal Depense(int minutesNatation, int pas) =>
-        CaloriesPour60MinutesNatation * minutesNatation / 60 + CaloriesPour10000Pas * pas / 10000;
+    public decimal Expenditure(int swimmingMinutes, int steps) =>
+        CaloriesPer60MinutesSwimming * swimmingMinutes / 60 + CaloriesPer10000Steps * steps / 10000;
 }
 
-/// <summary>Lit les fichiers JSON à chaque appel : une modification est prise en compte en rechargeant la page.</summary>
-public class Reference(IWebHostEnvironment environnement)
+/// <summary>Reads the JSON files on each call: a change is picked up by reloading the page.</summary>
+public class Reference(IWebHostEnvironment environment)
 {
-    public List<Aliment> Aliments()
+    public List<Food> Foods()
     {
-        var aliments = Lire<List<Aliment>>("aliments.json");
-        var invalide = aliments.FirstOrDefault(a => string.IsNullOrWhiteSpace(a.Nom) || a.Unite is not ("g" or "piece"));
-        if (invalide is not null)
-            throw new InvalidDataException($"aliments.json : « {invalide.Nom} » doit avoir un nom et une unite \"g\" ou \"piece\".");
-        return aliments.OrderBy(a => a.Nom, StringComparer.CurrentCultureIgnoreCase).ToList();
+        var foods = Read<List<Food>>("foods.json");
+        var invalid = foods.FirstOrDefault(f => string.IsNullOrWhiteSpace(f.Name) || f.Unit is not ("g" or "piece"));
+        if (invalid is not null)
+            throw new InvalidDataException($"foods.json : « {invalid.Name} » doit avoir un champ \"name\" renseigné et un champ \"unit\" valant \"g\" ou \"piece\".");
+        return foods.OrderBy(f => f.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
     }
 
-    public BaremeSportif Bareme() => Lire<BaremeSportif>("activites_sportives.json");
+    public ExerciseRates Rates() => Read<ExerciseRates>("exercise_rates.json");
 
-    private T Lire<T>(string fichier)
+    private T Read<T>(string file)
     {
-        var chemin = Path.Combine(environnement.ContentRootPath, fichier);
+        var path = Path.Combine(environment.ContentRootPath, file);
         try
         {
-            return JsonSerializer.Deserialize<T>(File.ReadAllText(chemin), JsonSerializerOptions.Web)
-                ?? throw new InvalidDataException($"{fichier} est vide.");
+            return JsonSerializer.Deserialize<T>(File.ReadAllText(path), JsonSerializerOptions.Web)
+                ?? throw new InvalidDataException($"{file} est vide.");
         }
         catch (JsonException e)
         {
-            throw new InvalidDataException($"{fichier} est mal formé (ligne {e.LineNumber + 1}).", e);
+            throw new InvalidDataException($"{file} est mal formé (ligne {e.LineNumber + 1}).", e);
         }
     }
 }
