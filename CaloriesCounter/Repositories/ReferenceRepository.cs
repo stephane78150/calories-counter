@@ -70,11 +70,11 @@ public class ReferenceRepository(string folder) : IReferenceRepository
         {
             content = File.ReadAllText(Path.Combine(folder, file));
         }
-        catch (FileNotFoundException e)
+        catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException)
         {
             throw new InvalidDataException($"{file} est introuvable.", e);
         }
-        catch (IOException e)
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             throw new InvalidDataException($"{file} est illisible.", e);
         }

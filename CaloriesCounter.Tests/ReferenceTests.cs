@@ -33,9 +33,8 @@ public sealed class ReferenceTests : IDisposable
               fiber: 3
             """);
 
-        var food = Assert.Single(reference.Foods());
-
-        Assert.Equal(new Food("Pâtes (sèches)", "g", 360, 12, 72, 1.5m, 3), food);
+        reference.Foods().Should().ContainSingle()
+            .Which.Should().Be(new Food("Pâtes (sèches)", "g", 360, 12, 72, 1.5m, 3));
     }
 
     [Fact]
@@ -47,15 +46,39 @@ public sealed class ReferenceTests : IDisposable
             caloriesPer10000Steps: 400
             """);
 
-        Assert.Equal(new ExerciseRates(500, 400), reference.Rates());
+        reference.Rates().Should().Be(new ExerciseRates(500, 400));
     }
 
     [Fact]
     public void A_missing_file_is_reported_in_French_with_its_name()
     {
-        var error = Assert.Throws<InvalidDataException>(() => reference.Rates());
+        var act = () => reference.Rates();
 
-        Assert.Equal("exercise_rates.yaml est introuvable.", error.Message);
+        act.Should().Throw<InvalidDataException>()
+            .WithMessage("exercise_rates.yaml est introuvable.");
+    }
+
+    [Fact]
+    public void A_missing_folder_is_reported_as_a_missing_file_in_French()
+    {
+        var missingFolder = new ReferenceRepository(Path.Combine(folder, "absent"));
+
+        var act = () => missingFolder.Rates();
+
+        act.Should().Throw<InvalidDataException>()
+            .WithMessage("exercise_rates.yaml est introuvable.");
+    }
+
+    [Fact]
+    public void A_file_that_cannot_be_read_is_reported_in_French_with_its_name()
+    {
+        // A folder where the file should be cannot be read as a file.
+        Directory.CreateDirectory(Path.Combine(folder, "foods.yaml"));
+
+        var act = () => reference.Foods();
+
+        act.Should().Throw<InvalidDataException>()
+            .WithMessage("foods.yaml est illisible.");
     }
 
     [Fact]
@@ -67,9 +90,10 @@ public sealed class ReferenceTests : IDisposable
                calories: 80
             """);
 
-        var error = Assert.Throws<InvalidDataException>(() => reference.Foods());
+        var act = () => reference.Foods();
 
-        Assert.Equal("foods.yaml est mal formé (ligne 3).", error.Message);
+        act.Should().Throw<InvalidDataException>()
+            .WithMessage("foods.yaml est mal formé (ligne 3).");
     }
 
     [Theory]
@@ -84,9 +108,10 @@ public sealed class ReferenceTests : IDisposable
               fat: {written}
             """);
 
-        var error = Assert.Throws<InvalidDataException>(() => reference.Foods());
+        var act = () => reference.Foods();
 
-        Assert.Equal("foods.yaml est mal formé (ligne 3).", error.Message);
+        act.Should().Throw<InvalidDataException>()
+            .WithMessage("foods.yaml est mal formé (ligne 3).");
     }
 
     [Fact]
@@ -94,9 +119,10 @@ public sealed class ReferenceTests : IDisposable
     {
         Write("foods.yaml", "- { name: Pomme, unit: piece, fat: 1,5 }");
 
-        var error = Assert.Throws<InvalidDataException>(() => reference.Foods());
+        var act = () => reference.Foods();
 
-        Assert.Equal("foods.yaml est mal formé (ligne 1).", error.Message);
+        act.Should().Throw<InvalidDataException>()
+            .WithMessage("foods.yaml est mal formé (ligne 1).");
     }
 
     [Theory]
@@ -106,9 +132,10 @@ public sealed class ReferenceTests : IDisposable
     {
         Write("exercise_rates.yaml", content);
 
-        var error = Assert.Throws<InvalidDataException>(() => reference.Rates());
+        var act = () => reference.Rates();
 
-        Assert.Equal("exercise_rates.yaml est vide.", error.Message);
+        act.Should().Throw<InvalidDataException>()
+            .WithMessage("exercise_rates.yaml est vide.");
     }
 
     [Fact]
@@ -119,9 +146,10 @@ public sealed class ReferenceTests : IDisposable
               unit: kg
             """);
 
-        var error = Assert.Throws<InvalidDataException>(() => reference.Foods());
+        var act = () => reference.Foods();
 
-        Assert.Equal("""foods.yaml : « Pomme » doit avoir un champ "name" renseigné et un champ "unit" valant "g" ou "piece".""", error.Message);
+        act.Should().Throw<InvalidDataException>()
+            .WithMessage("""foods.yaml : « Pomme » doit avoir un champ "name" renseigné et un champ "unit" valant "g" ou "piece".""");
     }
 
     [Fact]
@@ -133,9 +161,10 @@ public sealed class ReferenceTests : IDisposable
             -
             """);
 
-        var error = Assert.Throws<InvalidDataException>(() => reference.Foods());
+        var act = () => reference.Foods();
 
-        Assert.Equal("foods.yaml contient un aliment vide (un tiret seul).", error.Message);
+        act.Should().Throw<InvalidDataException>()
+            .WithMessage("foods.yaml contient un aliment vide (un tiret seul).");
     }
 
     [Fact]
@@ -146,7 +175,7 @@ public sealed class ReferenceTests : IDisposable
 
         Write("exercise_rates.yaml", "caloriesPer60MinutesSwimming: 600");
 
-        Assert.Equal(600, reference.Rates().CaloriesPer60MinutesSwimming);
+        reference.Rates().CaloriesPer60MinutesSwimming.Should().Be(600);
     }
 
     [Fact]
@@ -156,9 +185,9 @@ public sealed class ReferenceTests : IDisposable
 
         var foods = shipped.Foods();
 
-        Assert.Equal(12, foods.Count);
-        Assert.Contains(new Food("Œuf", "piece", 75, 6.5m, 0.5m, 5, 0), foods);
-        Assert.Contains(new Food("Riz (sec)", "g", 350, 7, 78, 1, 1.5m), foods);
-        Assert.Equal(new ExerciseRates(500, 400), shipped.Rates());
+        foods.Should().HaveCount(12);
+        foods.Should().Contain(new Food("Œuf", "piece", 75, 6.5m, 0.5m, 5, 0));
+        foods.Should().Contain(new Food("Riz (sec)", "g", 350, 7, 78, 1, 1.5m));
+        shipped.Rates().Should().Be(new ExerciseRates(500, 400));
     }
 }

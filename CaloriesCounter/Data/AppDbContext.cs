@@ -1,4 +1,5 @@
 using CaloriesCounter.Domain;
+using CaloriesCounter.Repositories;
 using Microsoft.EntityFrameworkCore;
 
 namespace CaloriesCounter.Data;
@@ -11,17 +12,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     protected override void ConfigureConventions(ModelConfigurationBuilder builder) =>
         builder.Properties<decimal>().HavePrecision(12, 2);
 
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
-    {
-        modelBuilder.Entity<Day>(day =>
-        {
-            day.HasKey(d => d.Date);
-            // Same columns as before the Day aggregate, so existing databases keep working.
-            day.OwnsOne(d => d.Activity, activity =>
-            {
-                activity.Property(a => a.SwimmingMinutes).HasColumnName("SwimmingMinutes");
-                activity.Property(a => a.Steps).HasColumnName("Steps");
-            });
-        });
-    }
+    protected override void OnModelCreating(ModelBuilder modelBuilder) =>
+        DayRepository.Configure(modelBuilder);
 }
