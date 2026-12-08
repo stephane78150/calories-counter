@@ -185,9 +185,9 @@ public sealed class ReferenceTests : IDisposable
 
         var foods = shipped.Foods();
 
-        foods.Should().HaveCount(12);
-        foods.Should().Contain(new Food("Œuf", "piece", 75, 6.5m, 0.5m, 5, 0));
-        foods.Should().Contain(new Food("Riz (sec)", "g", 350, 7, 78, 1, 1.5m));
+        foods.Should().HaveCount(24);
+        foods.Should().Contain(new Food("Œuf dur", "piece", 67, 6.8m, 0.3m, 4.3m, 0));
+        foods.Should().Contain(new Food("Riz complet (sec)", "g", 350, 7, 71.4m, 2.8m, 5));
         shipped.Rates().Should().Be(new ExerciseRates(500, 400));
     }
 }
