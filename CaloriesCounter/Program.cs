@@ -34,8 +34,8 @@ app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
-// Used by lancer.cmd.
-if (args.Contains("--ouvrir"))
+// Used by start.cmd.
+if (args.Contains("--open"))
 {
     app.Lifetime.ApplicationStarted.Register(() =>
         Process.Start(new ProcessStartInfo(app.Urls.First()) { UseShellExecute = true }));

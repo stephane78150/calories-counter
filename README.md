@@ -4,7 +4,7 @@ Blazor (.NET 10) + Entity Framework Core application on SQL Server LocalDB. Voca
 
 ## Run
 
-Double-click `lancer.cmd`: the browser opens on http://localhost:5053. Closing the console window stops the application.
+Double-click `start.cmd`: the browser opens on http://localhost:5053. Closing the console window stops the application.
 
 ## Edit the reference data
 
