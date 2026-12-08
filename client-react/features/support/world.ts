@@ -10,3 +10,6 @@ export class CalorieWorld extends World {
 }
 
 setWorldConstructor(CalorieWorld)
+
+/** The card of an intake on « Journée », found by the name of its food. */
+export const foodCard = (world: CalorieWorld, food: string) => world.page.getByRole('article', { name: food, exact: true })

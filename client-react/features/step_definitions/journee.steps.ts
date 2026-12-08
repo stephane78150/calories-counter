@@ -1,6 +1,6 @@
 import { Given, Then, When } from '@cucumber/cucumber'
 import assert from 'node:assert/strict'
-import { BASE_URL, type CalorieWorld } from '../support/world.ts'
+import { BASE_URL, foodCard, type CalorieWorld } from '../support/world.ts'
 
 // A recorded day, as the mock stores it (what the API keeps: the intakes, the activity and the note).
 // The values are worked out by hand from foods.yaml, so the page is checked against figures that
@@ -32,15 +32,9 @@ function recordedDay() {
   }
 }
 
-function todayIso(): string {
-  const now = new Date()
-  const pad = (value: number) => String(value).padStart(2, '0')
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
-}
-
-Given('la journée du {string} est enregistrée', async function (this: CalorieWorld, date: string) {
-  // Stands in for the database: kept in localStorage, and only seeded once so later changes survive a reload.
-  await this.page.addInitScript(
+// Stands in for the database: kept in localStorage, and only seeded once so later changes survive a reload.
+async function seedDay(world: CalorieWorld, date: string, day: object) {
+  await world.page.addInitScript(
     ({ date, day }) => {
       const key = 'mock-days'
       const days = JSON.parse(localStorage.getItem(key) ?? '{}')
@@ -49,8 +43,24 @@ Given('la journée du {string} est enregistrée', async function (this: CalorieW
         localStorage.setItem(key, JSON.stringify(days))
       }
     },
-    { date, day: recordedDay() },
+    { date, day },
   )
+}
+
+function todayIso(): string {
+  const now = new Date()
+  const pad = (value: number) => String(value).padStart(2, '0')
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+}
+
+Given('la journée du {string} est enregistrée', async function (this: CalorieWorld, date: string) {
+  await seedDay(this, date, recordedDay())
+})
+
+Given('une consommation hors liste {string} est enregistrée le {string}', async function (this: CalorieWorld, label: string, date: string) {
+  const values = { calories: 250, protein: 3, carbs: 30, fat: 12, fiber: 1 }
+  const intake = { id: 1, meal: 'Snack', food: label, quantity: 1, unit: 'piece', values }
+  await seedDay(this, date, { intakes: [intake], activity: { swimmingMinutes: 0, steps: 0 }, exerciseExpenditure: 0, hungerNote: '' })
 })
 
 When("j'ouvre la journée du {string}", async function (this: CalorieWorld, date: string) {
@@ -76,11 +86,11 @@ Then('je vois le repas {string}', async function (this: CalorieWorld, heading: s
 })
 
 Then("je vois l'aliment {string} en {string} pour {string}", async function (this: CalorieWorld, food: string, quantity: string, kcal: string) {
-  const row = this.page.getByRole('row').filter({ hasText: food })
-  await row.waitFor({ state: 'visible' })
-  const text = await row.innerText()
-  assert.ok(text.includes(quantity), `« ${quantity} » absent de la ligne : ${text}`)
-  assert.ok(text.includes(kcal), `« ${kcal} » absent de la ligne : ${text}`)
+  const card = foodCard(this, food)
+  await card.waitFor({ state: 'visible' })
+  const text = await card.innerText()
+  assert.ok(text.includes(quantity), `« ${quantity} » missing from the card : ${text}`)
+  assert.ok(text.includes(kcal), `« ${kcal} » missing from the card : ${text}`)
 })
 
 Then('je vois le total du jour {string}', async function (this: CalorieWorld, value: string) {
@@ -102,4 +112,19 @@ Then('la date affichée est aujourd\'hui', async function (this: CalorieWorld) {
   const dateField = this.page.getByLabel('Date')
   await dateField.waitFor({ state: 'visible' })
   assert.equal(await dateField.inputValue(), todayIso())
+})
+
+Then('la fiche {string} montre son illustration', async function (this: CalorieWorld, food: string) {
+  const image = foodCard(this, food).getByRole('img', { name: `Illustration : ${food}`, exact: true })
+  await image.waitFor({ state: 'visible' })
+  // The picture is really served, not only asked for.
+  await this.page.waitForFunction((element) => (element as unknown as { naturalWidth: number }).naturalWidth > 0, await image.elementHandle())
+})
+
+Then('la fiche {string} montre un emplacement sans illustration', async function (this: CalorieWorld, food: string) {
+  await foodCard(this, food).getByRole('img', { name: "Pas d'illustration", exact: true }).waitFor({ state: 'visible' })
+})
+
+Then('la fiche {string} détaille {string}', async function (this: CalorieWorld, food: string, details: string) {
+  await foodCard(this, food).getByText(details, { exact: true }).waitFor({ state: 'visible' })
 })

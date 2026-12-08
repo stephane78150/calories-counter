@@ -20,7 +20,7 @@ Fonctionnalité: Saisir et supprimer une consommation
     Et que je choisis l'aliment "Riz complet (sec)"
     Alors le champ de quantité s'appelle "Quantité (g)"
 
-  Scénario: Supprimer une consommation la retire de la journée
+  Scénario: Supprimer une consommation depuis sa fiche la retire de la journée
     Étant donné que la journée du "2026-12-08" est enregistrée
     Et que je suis connecté
     Quand j'ouvre la journée du "2026-12-08"

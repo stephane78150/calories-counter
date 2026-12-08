@@ -18,10 +18,11 @@ export const kcal = (value: number) => `${integer.format(value)} kcal`
 export const number = (value: number) => integer.format(value)
 export const grams = (value: number) => `${oneDecimal.format(value)} g`
 
-export const quantityLabel = (intake: IntakeView) =>
-  intake.unit === 'g'
-    ? `${quantityFormat.format(intake.quantity)} g`
-    : `${quantityFormat.format(intake.quantity)} pièce(s)`
+/** « 40 g », « 2 pièces ». In French, a quantity is plural from 2. */
+export const quantityLabel = (intake: IntakeView) => {
+  const unit = intake.unit === 'g' ? 'g' : intake.quantity >= 2 ? 'pièces' : 'pièce'
+  return `${quantityFormat.format(intake.quantity)} ${unit}`
+}
 
 /** A yyyy-mm-dd date written out in French, such as « mardi 8 décembre 2026 ». */
 export function longDate(isoDate: string): string {
@@ -57,3 +58,11 @@ export const totalsLabels: [keyof NutritionalTotals, string][] = [
   ['fat', 'Lipides'],
   ['fiber', 'Fibres'],
 ]
+
+/** Every value but the calories, on one line: « Protéines 13,6 g · Glucides 0,6 g · … ». */
+export const detailsLabel = (values: NutritionalTotals) =>
+  totalsLabels
+    .filter(([key]) => key !== 'calories')
+    // Non-breaking spaces: a line may only break between two values.
+    .map(([key, label]) => `${label} ${grams(values[key])}`.replaceAll(' ', '\u00a0'))
+    .join(' · ')

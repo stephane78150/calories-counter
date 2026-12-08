@@ -99,7 +99,11 @@ export async function getHistory(): Promise<HistoryRow[]> {
 export interface FoodView {
   name: string
   unit: 'g' | 'piece'
+  hasImage: boolean
 }
+
+/** The address of the illustration of a food that has one. */
+export const foodImageUrl = (name: string) => `/api/foods/${encodeURIComponent(name)}/image`
 
 /** A request the API refused: its message is the French text to show (ADR 0008). */
 export class ApiError extends Error {}

@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { deleteIntake, getDay, type DayView } from '../api'
-import { MEAL_LABELS, grams, kcal, longDate, quantityLabel, todayIso, totalsLabels } from '../format'
+import { deleteIntake, foodImageUrl, getDay, getFoods, type DayView, type FoodView } from '../api'
+import { MEAL_LABELS, detailsLabel, grams, kcal, longDate, quantityLabel, todayIso, totalsLabels } from '../format'
 import { Alert } from '../ui/Alert'
 import { Button } from '../ui/Button'
 import { Card, SectionTitle } from '../ui/Card'
 import { Field, controlClass } from '../ui/Field'
-import { cellClass, headCellClass, numericClass, tableClass } from '../ui/Table'
+import { FoodCard } from '../ui/FoodCard'
+import { cellClass, headCellClass, tableClass } from '../ui/Table'
 import { ActivitySection } from './ActivitySection'
 import { AddIntakeForm } from './AddIntakeForm'
 
@@ -20,6 +21,26 @@ export function DayPage() {
   // The Day is kept with its date: a Day of another date is never shown while the new one loads.
   const [result, setResult] = useState<{ date: string; day?: DayView; error?: string } | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
+  // The food list feeds the form, and says which foods of the Day have an illustration.
+  const [foods, setFoods] = useState<FoodView[]>([])
+  const [foodsError, setFoodsError] = useState<string | null>(null)
+
+  // Asked again for each date, so a failed or outdated list does not last as long as the page.
+  useEffect(() => {
+    let current = true
+    getFoods()
+      .then((loaded) => {
+        if (!current) return
+        setFoods(loaded)
+        setFoodsError(null)
+      })
+      .catch((failure: unknown) => {
+        if (current) setFoodsError(messageOf(failure))
+      })
+    return () => {
+      current = false
+    }
+  }, [date])
 
   useEffect(() => {
     let current = true
@@ -38,6 +59,7 @@ export function DayPage() {
   const current = result?.date === date ? result : null
   const day = current?.day ?? null
   const error = current?.error ?? null
+  const illustrated = new Set(foods.filter((food) => food.hasImage).map((food) => food.name))
 
   const showDay = (updated: DayView) => {
     setActionError(null)
@@ -78,7 +100,7 @@ export function DayPage() {
 
       {day && (
         <>
-          <AddIntakeForm date={date} onAdded={showDay} />
+          <AddIntakeForm date={date} foods={foods} foodsError={foodsError} onAdded={showDay} />
 
           {actionError && <Alert>{actionError}</Alert>}
 
@@ -90,22 +112,24 @@ export function DayPage() {
                   <span className="font-medium tabular-nums text-brand-800">{kcal(meal.total.calories)}</span>
                 </h2>
                 {meal.intakes.length > 0 ? (
-                  <table className={tableClass}>
-                    <tbody>
-                      {meal.intakes.map((intake) => (
-                        <tr key={intake.id} className="transition-colors hover:bg-brand-50/60">
-                          <td className={`${cellClass} font-medium text-ink`}>{intake.food}</td>
-                          <td className={`${cellClass} ${numericClass} text-ink-soft`}>{quantityLabel(intake)}</td>
-                          <td className={`${cellClass} ${numericClass}`}>{kcal(intake.values.calories)}</td>
-                          <td className={`${cellClass} w-0 text-right`}>
+                  <ul className="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-3">
+                    {meal.intakes.map((intake) => (
+                      <li key={intake.id}>
+                        <FoodCard
+                          name={intake.food}
+                          imageUrl={illustrated.has(intake.food) ? foodImageUrl(intake.food) : undefined}
+                          quantity={quantityLabel(intake)}
+                          calories={kcal(intake.values.calories)}
+                          details={detailsLabel(intake.values)}
+                          action={
                             <Button variant="danger" className="px-2 py-1 text-xs" onClick={() => removeIntake(intake.id)}>
                               Supprimer
                             </Button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                          }
+                        />
+                      </li>
+                    ))}
+                  </ul>
                 ) : (
                   <p className="text-sm text-muted">Rien pour l'instant.</p>
                 )}

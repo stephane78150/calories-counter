@@ -16,6 +16,9 @@ import {
 // The password the acceptance tests sign in with: the application's default (ADR 0004).
 export const MOCK_PASSWORD = 'local-test-only'
 
+// Stands in for the drawings of the images/ folder (ADR 0011).
+const MOCK_IMAGE = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><circle cx="48" cy="48" r="32" fill="#efc95a"/></svg>'
+
 // Stands in for the session cookie: kept in localStorage so it survives a page reload, as the cookie does.
 const SESSION_KEY = 'mock-session'
 const isSignedIn = () => localStorage.getItem(SESSION_KEY) === 'signed-in'
@@ -53,8 +56,14 @@ export const handlers = [
     if (!isSignedIn()) return unauthorized()
     const foods = [...FOODS]
       .sort((a, b) => a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' }))
-      .map(({ name, unit }) => ({ name, unit }))
+      .map(({ name, unit, hasImage }) => ({ name, unit, hasImage }))
     return json(foods)
+  }),
+  http.get('/api/foods/:name/image', ({ params }) => {
+    if (!isSignedIn()) return unauthorized()
+    const food = FOODS.find((candidate) => candidate.name === String(params.name))
+    if (!food?.hasImage) return new HttpResponse(null, { status: 404 })
+    return new HttpResponse(MOCK_IMAGE, { headers: { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-cache' } })
   }),
   http.get('/api/history', () => {
     if (!isSignedIn()) return unauthorized()

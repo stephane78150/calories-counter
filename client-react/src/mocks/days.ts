@@ -29,9 +29,10 @@ export interface StoredDay {
 
 export const MEALS: MealName[] = ['Breakfast', 'Lunch', 'Dinner', 'Snack']
 
-export const FOODS: { name: string; unit: Unit; values: Values }[] = [
-  { name: 'Œuf dur', unit: 'piece', values: { calories: 67, protein: 6.8, carbs: 0.3, fat: 4.3, fiber: 0 } },
-  { name: 'Riz complet (sec)', unit: 'g', values: { calories: 350, protein: 7, carbs: 71.4, fat: 2.8, fiber: 5 } },
+// « Riz complet (sec) » has no illustration here, unlike in foods.yaml, so the tests also see a food without one.
+export const FOODS: { name: string; unit: Unit; hasImage: boolean; values: Values }[] = [
+  { name: 'Œuf dur', unit: 'piece', hasImage: true, values: { calories: 67, protein: 6.8, carbs: 0.3, fat: 4.3, fiber: 0 } },
+  { name: 'Riz complet (sec)', unit: 'g', hasImage: false, values: { calories: 350, protein: 7, carbs: 71.4, fat: 2.8, fiber: 5 } },
 ]
 
 export const EMPTY_DAY: StoredDay = {

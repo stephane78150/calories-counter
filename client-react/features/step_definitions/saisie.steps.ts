@@ -1,5 +1,5 @@
 import { Then, When } from '@cucumber/cucumber'
-import type { CalorieWorld } from '../support/world.ts'
+import { foodCard, type CalorieWorld } from '../support/world.ts'
 
 When('je choisis le repas {string}', async function (this: CalorieWorld, meal: string) {
   await this.page.getByLabel('Repas').selectOption({ label: meal })
@@ -31,7 +31,7 @@ When('je saisis la note de faim {string}', async function (this: CalorieWorld, n
 })
 
 When("je supprime l'aliment {string}", async function (this: CalorieWorld, food: string) {
-  await this.page.getByRole('row').filter({ hasText: food }).getByRole('button', { name: 'Supprimer', exact: true }).click()
+  await foodCard(this, food).getByRole('button', { name: 'Supprimer', exact: true }).click()
 })
 
 Then('le champ de quantité s\'appelle {string}', async function (this: CalorieWorld, label: string) {
@@ -39,5 +39,5 @@ Then('le champ de quantité s\'appelle {string}', async function (this: CalorieW
 })
 
 Then("je ne vois plus l'aliment {string}", async function (this: CalorieWorld, food: string) {
-  await this.page.getByRole('row').filter({ hasText: food }).waitFor({ state: 'detached' })
+  await foodCard(this, food).waitFor({ state: 'detached' })
 })

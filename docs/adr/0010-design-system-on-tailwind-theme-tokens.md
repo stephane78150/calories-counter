@@ -2,7 +2,7 @@
 
 The look of the React app is defined in one place: the theme of Tailwind CSS (v4) in `client-react/src/index.css`, under `@theme`. Colors, the font, the corner radii and the shadows are named tokens there (for example `brand-600`, `surface`, `ink`, `danger`), and no page writes a raw palette color such as `slate-300` or `red-600`.
 
-The components that repeat across pages live in `client-react/src/ui/`: `Button`, `Field`, `Card` and `Alert`. They are the only place where the classes of a button, a form control, a card or an error message are written. Pages compose them and only add layout (spacing, grid, flex) around them.
+The components that repeat across pages live in `client-react/src/ui/`: `Button`, `Field`, `Card`, `Alert` and `FoodCard`. They are the only place where the classes of a button, a form control, a card, an error message or a food card are written. Pages compose them and only add layout (spacing, grid, flex) around them.
 
 ## Consequences
 

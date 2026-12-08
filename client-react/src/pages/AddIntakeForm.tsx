@@ -1,5 +1,5 @@
-import { useEffect, useState, type FormEvent } from 'react'
-import { addIntake, getFoods, type DayView, type FoodView, type MealName } from '../api'
+import { useState, type FormEvent } from 'react'
+import { addIntake, type DayView, type FoodView, type MealName } from '../api'
 import { MEAL_LABELS } from '../format'
 import { Alert } from '../ui/Alert'
 import { Button } from '../ui/Button'
@@ -11,28 +11,22 @@ const MEALS = Object.keys(MEAL_LABELS) as MealName[]
 const messageOf = (failure: unknown) => (failure instanceof Error ? failure.message : 'Une erreur est survenue.')
 
 /** The « Ajouter une consommation » form of a Day: a meal, a food and a quantity. The API checks the values. */
-export function AddIntakeForm({ date, onAdded }: { date: string; onAdded: (day: DayView) => void }) {
-  const [foods, setFoods] = useState<FoodView[]>([])
-  const [foodsError, setFoodsError] = useState<string | null>(null)
+export function AddIntakeForm({
+  date,
+  foods,
+  foodsError,
+  onAdded,
+}: {
+  date: string
+  foods: FoodView[]
+  foodsError: string | null
+  onAdded: (day: DayView) => void
+}) {
   const [meal, setMeal] = useState<MealName>('Breakfast')
   const [food, setFood] = useState('')
   const [quantity, setQuantity] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
-
-  useEffect(() => {
-    let current = true
-    getFoods()
-      .then((loaded) => {
-        if (current) setFoods(loaded)
-      })
-      .catch((failure: unknown) => {
-        if (current) setFoodsError(messageOf(failure))
-      })
-    return () => {
-      current = false
-    }
-  }, [])
 
   const selected = foods.find((candidate) => candidate.name === food)
   const quantityLabel = selected?.unit === 'piece' ? 'Quantité (pièces)' : 'Quantité (g)'
