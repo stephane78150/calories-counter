@@ -14,6 +14,8 @@
   <ItemGroup>
     <!-- Reference data: copied next to the application, as the Web SDK only does that for JSON. -->
     <Content Include="*.yaml" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- The illustrations of the foods, named by foods.yaml (ADR 0011). -->
+    <Content Include="images\*.svg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

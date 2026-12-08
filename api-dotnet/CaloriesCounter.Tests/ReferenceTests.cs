@@ -153,6 +153,39 @@ public sealed class ReferenceTests : IDisposable
     }
 
     [Fact]
+    public void An_image_that_is_not_in_the_images_folder_is_reported()
+    {
+        Write("foods.yaml", """
+            - name: Pomme
+              unit: piece
+              image: apple.svg
+            """);
+
+        var act = () => reference.Foods();
+
+        act.Should().Throw<InvalidDataException>()
+            .WithMessage("foods.yaml : l'image « apple.svg » de « Pomme » est introuvable dans le dossier images.");
+    }
+
+    [Theory]
+    [InlineData("../foods.yaml")]
+    [InlineData("../apple.svg")]
+    [InlineData("apple.png")]
+    public void An_image_that_is_not_the_name_of_an_svg_file_is_reported(string image)
+    {
+        Write("foods.yaml", $"""
+            - name: Pomme
+              unit: piece
+              image: {image}
+            """);
+
+        var act = () => reference.Foods();
+
+        act.Should().Throw<InvalidDataException>()
+            .WithMessage("foods.yaml : l'image de « Pomme » doit être le nom d'un fichier .svg du dossier images.");
+    }
+
+    [Fact]
     public void A_stray_dash_in_the_food_list_is_reported()
     {
         Write("foods.yaml", """
@@ -186,8 +219,17 @@ public sealed class ReferenceTests : IDisposable
         var foods = shipped.Foods();
 
         foods.Should().HaveCount(24);
-        foods.Should().Contain(new Food("Œuf dur", "piece", 67, 6.8m, 0.3m, 4.3m, 0));
-        foods.Should().Contain(new Food("Riz complet (sec)", "g", 350, 7, 71.4m, 2.8m, 5));
+        foods.Should().Contain(new Food("Œuf dur", "piece", 67, 6.8m, 0.3m, 4.3m, 0, "hard-boiled-egg.svg"));
+        foods.Should().Contain(new Food("Riz complet (sec)", "g", 350, 7, 71.4m, 2.8m, 5, "brown-rice.svg"));
         shipped.Rates().Should().Be(new ExerciseRates(500, 400));
+    }
+
+    [Fact]
+    public void Every_shipped_food_has_an_existing_image()
+    {
+        var shipped = new ReferenceRepository(AppContext.BaseDirectory);
+
+        shipped.Foods().Should().NotBeEmpty().And.AllSatisfy(food =>
+            File.Exists(shipped.ImagePath(food)).Should().BeTrue($"« {food.Name} » must have an image"));
     }
 }

@@ -10,17 +10,19 @@ namespace CaloriesCounter.Tests.Api;
 /// Runs the whole application in memory. The database is a throwaway one, created for this factory
 /// and deleted when it is disposed, so the application's own database is never touched.
 /// When <paramref name="foodsYaml"/> or <paramref name="ratesYaml"/> is given, the application reads that content
-/// instead of its own file. When <paramref name="withReactApp"/> is set, the application serves a stand-in React app
-/// (a wwwroot folder with an index.html). Both use a throwaway content folder, deleted with the factory.
+/// instead of its own file. When <paramref name="images"/> is given (file name to content), the application's images
+/// folder holds those files instead of the shipped illustrations. When <paramref name="withReactApp"/> is set, the application serves a stand-in React app
+/// (a wwwroot folder with an index.html). All use a throwaway content folder, deleted with the factory.
 /// </summary>
-public class ApiFactory(string? password = null, string? foodsYaml = null, string? ratesYaml = null, bool withReactApp = false) : WebApplicationFactory<Program>
+public class ApiFactory(string? password = null, string? foodsYaml = null, string? ratesYaml = null, bool withReactApp = false,
+    Dictionary<string, string>? images = null) : WebApplicationFactory<Program>
 {
     private readonly string connectionString =
         $"Server=(localdb)\\MSSQLLocalDB;Database=CaloriesCounter_Tests_{Guid.NewGuid():N};Trusted_Connection=True";
 
-    private readonly string? contentFolder = foodsYaml is null && ratesYaml is null && !withReactApp
+    private readonly string? contentFolder = foodsYaml is null && ratesYaml is null && !withReactApp && images is null
         ? null
-        : CreateContentFolder(foodsYaml, ratesYaml, withReactApp);
+        : CreateContentFolder(foodsYaml, ratesYaml, withReactApp, images);
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -56,11 +58,12 @@ public class ApiFactory(string? password = null, string? foodsYaml = null, strin
     }
 
     // The reference files that are not replaced are copied from the shipped ones.
-    private static string CreateContentFolder(string? foodsYaml, string? ratesYaml, bool withReactApp)
+    private static string CreateContentFolder(string? foodsYaml, string? ratesYaml, bool withReactApp, Dictionary<string, string>? images)
     {
         var folder = Directory.CreateTempSubdirectory("calories-content").FullName;
         CopyOrWrite("foods.yaml", foodsYaml, folder);
         CopyOrWrite("exercise_rates.yaml", ratesYaml, folder);
+        CopyOrWriteImages(images, folder);
         if (withReactApp)
         {
             var wwwroot = Directory.CreateDirectory(Path.Combine(folder, "wwwroot")).FullName;
@@ -69,6 +72,23 @@ public class ApiFactory(string? password = null, string? foodsYaml = null, strin
             File.WriteAllText(Path.Combine(wwwroot, "assets", "app.js"), "console.log('app');");
         }
         return folder;
+    }
+
+    private static void CopyOrWriteImages(Dictionary<string, string>? images, string folder)
+    {
+        var target = Directory.CreateDirectory(Path.Combine(folder, "images")).FullName;
+        if (images is null)
+        {
+            foreach (var shipped in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "images")))
+            {
+                File.Copy(shipped, Path.Combine(target, Path.GetFileName(shipped)));
+            }
+            return;
+        }
+        foreach (var (file, content) in images)
+        {
+            File.WriteAllText(Path.Combine(target, file), content);
+        }
     }
 
     private static void CopyOrWrite(string file, string? content, string folder)

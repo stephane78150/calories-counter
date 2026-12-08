@@ -8,10 +8,30 @@ namespace CaloriesCounter.Controllers;
 [Route("api/foods")]
 public class FoodsController(DayService days) : ControllerBase
 {
-    /// <summary>A food as the SPA lists it: its name, and its unit ("g" for grams, "piece" for whole units).</summary>
-    public record FoodView(string Name, string Unit);
+    /// <summary>
+    /// A food as the SPA lists it: its name, its unit ("g" for grams, "piece" for whole units), and whether
+    /// it has an image to ask for.
+    /// </summary>
+    public record FoodView(string Name, string Unit, bool HasImage);
 
     [HttpGet]
     public IActionResult ListFoods() =>
-        Ok(days.Foods().Select(food => new FoodView(food.Name, food.Unit)));
+        Ok(days.Foods().Select(food => new FoodView(food.Name, food.Unit, food.HasImage)));
+
+    /// <summary>The illustration of a food (ADR 0011).</summary>
+    [HttpGet("{name}/image")]
+    public IActionResult GetFoodImage(string name)
+    {
+        // Routing decodes every escape of a path segment except the slash, which a food name may hold.
+        var path = days.FoodImagePath(name.Replace("%2F", "/", StringComparison.OrdinalIgnoreCase));
+        if (path is null)
+        {
+            return NotFound();
+        }
+
+        // The browser asks again each time, so a changed image shows on the next page load. The bytes are sent
+        // without a date: a file swapped for an older one would otherwise be answered "not modified".
+        Response.Headers.CacheControl = "no-cache";
+        return File(System.IO.File.ReadAllBytes(path), "image/svg+xml");
+    }
 }

@@ -4,5 +4,9 @@ namespace CaloriesCounter.Repositories;
 public interface IReferenceRepository
 {
     List<Food> Foods();
+
+    /// <summary>The full path of a food's illustration, or null when the food has none.</summary>
+    string? ImagePath(Food food);
+
     ExerciseRates Rates();
 }

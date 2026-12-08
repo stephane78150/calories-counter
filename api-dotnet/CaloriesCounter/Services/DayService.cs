@@ -10,6 +10,10 @@ public class DayService(IDayRepository days, IReferenceRepository reference)
 
     public List<Food> Foods() => reference.Foods();
 
+    /// <summary>The file of a food's illustration, or null for an unknown food or one without an image.</summary>
+    public string? FoodImagePath(string foodName) =>
+        reference.Foods().Find(f => f.Name == foodName) is { } food ? reference.ImagePath(food) : null;
+
     /// <summary>
     /// Checks the food and the quantity before loading the day, so a rejected intake saves nothing.
     /// The values are copied from the reference food when the intake is recorded.

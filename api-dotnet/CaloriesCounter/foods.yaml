@@ -18,6 +18,7 @@
   carbs: 12.5
   fat: 4
   fiber: 0
+  image: milk-mug.svg
 
 # Ciqual 9311.
 - name: Flocons d'avoine
@@ -27,6 +28,7 @@
   carbs: 57.9
   fat: 6.5
   fiber: 10.2
+  image: oat-flakes.svg
 
 # --- Starters ---
 
@@ -38,6 +40,7 @@
   carbs: 6.4
   fat: 0.6
   fiber: 0.6
+  image: tomato-soup.svg
 
 # "Mes carottes râpées à la ciboulette" label, Open Food Facts 3281780894950.
 - name: Carottes râpées Pierre Martinet
@@ -47,6 +50,7 @@
   carbs: 5.6
   fat: 5.2
   fiber: 2.8
+  image: grated-carrots.svg
 
 # "Betteraves rouges à l'échalote" label: https://www.intermarche.com/produit/betteraves-rouges-a-l'echalote/3281780867510
 - name: Betteraves rouges Pierre Martinet
@@ -56,6 +60,7 @@
   carbs: 5.3
   fat: 3.9
   fiber: 2.4
+  image: beetroot.svg
 
 # --- Protein ---
 
@@ -67,6 +72,7 @@
   carbs: 0.3
   fat: 4.3
   fiber: 0
+  image: hard-boiled-egg.svg
 
 # Ciqual 36017.
 - name: Filet de poulet (cru)
@@ -76,6 +82,7 @@
   carbs: 0
   fat: 1.5
   fiber: 0
+  image: chicken-breast.svg
 
 # Ciqual 6250.
 - name: Steak haché 5 % (cru)
@@ -85,6 +92,7 @@
   carbs: 0.3
   fat: 4.6
   fiber: 0
+  image: ground-beef.svg
 
 # Farmed salmon. Ciqual 26036.
 - name: Pavé de saumon (cru)
@@ -94,6 +102,7 @@
   carbs: 0
   fat: 12.4
   fiber: 0
+  image: salmon-fillet.svg
 
 # 1 piece = a can with 140 g of drained tuna. Ciqual 26039.
 - name: Thon au naturel (boîte)
@@ -103,6 +112,7 @@
   carbs: 0
   fat: 0.6
   fiber: 0
+  image: canned-tuna.svg
 
 # --- Starches ---
 
@@ -114,6 +124,7 @@
   carbs: 71.4
   fat: 2.8
   fiber: 5
+  image: brown-rice.svg
 
 # Ciqual 9119.
 - name: Riz basmati (sec)
@@ -123,6 +134,7 @@
   carbs: 77.8
   fat: 0.8
   fiber: 0.9
+  image: basmati-rice.svg
 
 # Ciqual 9870.
 - name: Pâtes complètes (sèches)
@@ -132,6 +144,7 @@
   carbs: 67.6
   fat: 2.2
   fiber: 6.1
+  image: whole-wheat-pasta.svg
 
 # Ciqual 20525.
 - name: Haricots rouges (secs)
@@ -141,6 +154,7 @@
   carbs: 46.1
   fat: 1.1
   fiber: 15.2
+  image: kidney-beans.svg
 
 # Ciqual 20504.
 - name: Lentilles (sèches)
@@ -150,6 +164,7 @@
   carbs: 50.6
   fat: 1.3
   fiber: 7.6
+  image: lentils.svg
 
 # Ciqual 20539.
 - name: Flageolets (secs)
@@ -159,6 +174,7 @@
   carbs: 42.1
   fat: 2.6
   fiber: 23.4
+  image: flageolet-beans.svg
 
 # --- Dairy ---
 
@@ -170,6 +186,7 @@
   carbs: 3.3
   fat: 1.9
   fiber: 0
+  image: plain-yogurt.svg
 
 # Ciqual 19646.
 - name: Fromage blanc 3 %
@@ -179,6 +196,7 @@
   carbs: 3.5
   fat: 3.3
   fiber: 0
+  image: fromage-blanc.svg
 
 # 1 piece = a 100 g pot, 6 % fat. Ciqual 19641.
 - name: Faisselle
@@ -188,6 +206,7 @@
   carbs: 3.6
   fat: 5.5
   fiber: 0
+  image: faisselle.svg
 
 # --- Fruit ---
 
@@ -199,6 +218,7 @@
   carbs: 12
   fat: 0.6
   fiber: 1.3
+  image: apple-compote.svg
 
 # 1 piece = 120 g without skin. Ciqual 13005.
 - name: Banane
@@ -208,6 +228,7 @@
   carbs: 23.6
   fat: 0.3
   fiber: 3.2
+  image: banana.svg
 
 # Ciqual 13025.
 - name: Mangue en morceaux
@@ -217,6 +238,7 @@
   carbs: 14.3
   fat: 0.3
   fiber: 1.6
+  image: mango-pieces.svg
 
 # Ciqual 13015.
 - name: Framboises
@@ -226,6 +248,7 @@
   carbs: 5.8
   fat: 0.8
   fiber: 4.3
+  image: raspberries.svg
 
 # Ciqual 13002.
 - name: Ananas en morceaux
@@ -235,3 +258,4 @@
   carbs: 11.7
   fat: 0.3
   fiber: 1.2
+  image: pineapple-pieces.svg
