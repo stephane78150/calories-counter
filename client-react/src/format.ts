@@ -59,10 +59,6 @@ export const totalsLabels: [keyof NutritionalTotals, string][] = [
   ['fiber', 'Fibres'],
 ]
 
-/** Every value but the calories, on one line: « Protéines 13,6 g · Glucides 0,6 g · … ». */
-export const detailsLabel = (values: NutritionalTotals) =>
-  totalsLabels
-    .filter(([key]) => key !== 'calories')
-    // Non-breaking spaces: a line may only break between two values.
-    .map(([key, label]) => `${label} ${grams(values[key])}`.replaceAll(' ', '\u00a0'))
-    .join(' · ')
+/** Every value but the calories, each with its label: [["Protéines", "13,6 g"], ["Glucides", "0,6 g"], …]. */
+export const nutrientColumns = (values: NutritionalTotals): [string, string][] =>
+  totalsLabels.filter(([key]) => key !== 'calories').map(([key, label]) => [label, grams(values[key])])

@@ -1,4 +1,4 @@
-import { Given, Then, When } from '@cucumber/cucumber'
+import { Given, Then, When, type DataTable } from '@cucumber/cucumber'
 import assert from 'node:assert/strict'
 import { BASE_URL, foodCard, type CalorieWorld } from '../support/world.ts'
 
@@ -125,6 +125,11 @@ Then('la fiche {string} montre un emplacement sans illustration', async function
   await foodCard(this, food).getByRole('img', { name: "Pas d'illustration", exact: true }).waitFor({ state: 'visible' })
 })
 
-Then('la fiche {string} détaille {string}', async function (this: CalorieWorld, food: string, details: string) {
-  await foodCard(this, food).getByText(details, { exact: true }).waitFor({ state: 'visible' })
+Then('le tableau de la fiche {string} contient :', async function (this: CalorieWorld, food: string, expected: DataTable) {
+  const table = foodCard(this, food).getByRole('table')
+  await table.waitFor({ state: 'visible' })
+  // The text as written, not as styled: the headers may be shown in capitals.
+  const headers = await table.getByRole('columnheader').allTextContents()
+  const values = await table.getByRole('cell').allTextContents()
+  assert.deepEqual([headers, values].map((row) => row.map((text) => text.trim())), expected.raw())
 })

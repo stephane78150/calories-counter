@@ -28,6 +28,16 @@ Fonctionnalité: Saisir et supprimer une consommation
     Alors je ne vois plus l'aliment "Œuf dur"
     Et je vois le total du jour "525 kcal"
 
+  Scénario: La croix d'une fiche supprime la consommation au clavier
+    Étant donné que la journée du "2026-12-08" est enregistrée
+    Et que je suis connecté
+    Quand j'ouvre la journée du "2026-12-08"
+    Et que j'atteins au clavier le bouton "Supprimer" de la fiche "Œuf dur"
+    Alors ce bouton montre qu'il a le focus
+    Quand j'appuie sur Entrée
+    Alors je ne vois plus l'aliment "Œuf dur"
+    Et je vois le total du jour "525 kcal"
+
   Scénario: Une quantité refusée affiche son message et n'enregistre rien
     Étant donné que je suis connecté
     Quand j'ouvre la journée du "2026-12-09"

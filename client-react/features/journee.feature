@@ -18,7 +18,9 @@ Fonctionnalité: Voir une journée
     Quand j'ouvre la journée du "2026-12-08"
     Alors la fiche "Œuf dur" montre son illustration
     Et je vois l'aliment "Œuf dur" en "2 pièces" pour "134 kcal"
-    Et la fiche "Œuf dur" détaille "Protéines 13,6 g · Glucides 0,6 g · Lipides 8,6 g · Fibres 0,0 g"
+    Et le tableau de la fiche "Œuf dur" contient :
+      | Protéines | Glucides | Lipides | Fibres |
+      | 13,6 g    | 0,6 g    | 8,6 g   | 0,0 g  |
 
   Scénario: Un aliment sans illustration a un emplacement neutre sur sa fiche
     Étant donné que la journée du "2026-12-08" est enregistrée

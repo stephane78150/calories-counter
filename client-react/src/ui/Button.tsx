@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from 'react'
+import type { ButtonHTMLAttributes, ReactNode } from 'react'
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger'
 
@@ -9,6 +9,9 @@ const variants: Record<ButtonVariant, string> = {
   danger: 'text-danger hover:bg-danger-soft',
 }
 
+const baseClass =
+  'inline-flex items-center justify-center rounded-control transition-colors duration-150 focus-visible:shadow-control-focus focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50'
+
 /** The one button of the app: a variant sets its role, the size is shared. */
 export function Button({
   variant = 'primary',
@@ -16,11 +19,28 @@ export function Button({
   type = 'button',
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant }) {
+  return <button type={type} className={`${baseClass} gap-2 px-4 py-2 text-sm font-medium ${variants[variant]} ${className}`} {...props} />
+}
+
+/**
+ * A square button that shows only an icon. Its `label` is its accessible name and its tooltip, so the button is
+ * named even though its text is not shown.
+ */
+export function IconButton({
+  label,
+  variant = 'ghost',
+  className = '',
+  children,
+  ...props
+}: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type' | 'title' | 'aria-label'> & {
+  label: string
+  variant?: ButtonVariant
+  children: ReactNode
+}) {
   return (
-    <button
-      type={type}
-      className={`inline-flex items-center justify-center gap-2 rounded-control px-4 py-2 text-sm font-medium transition-colors duration-150 focus-visible:shadow-control-focus focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]} ${className}`}
-      {...props}
-    />
+    <button type="button" title={label} className={`${baseClass} size-9 shrink-0 ${variants[variant]} ${className}`} {...props}>
+      {children}
+      <span className="sr-only">{label}</span>
+    </button>
   )
 }

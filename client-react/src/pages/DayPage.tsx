@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { deleteIntake, foodImageUrl, getDay, getFoods, type DayView, type FoodView } from '../api'
-import { MEAL_LABELS, detailsLabel, grams, kcal, longDate, quantityLabel, todayIso, totalsLabels } from '../format'
+import { MEAL_LABELS, nutrientColumns, grams, kcal, longDate, quantityLabel, todayIso, totalsLabels } from '../format'
 import { Alert } from '../ui/Alert'
-import { Button } from '../ui/Button'
 import { Card, SectionTitle } from '../ui/Card'
 import { Field, controlClass } from '../ui/Field'
 import { FoodCard } from '../ui/FoodCard'
@@ -112,20 +111,17 @@ export function DayPage() {
                   <span className="font-medium tabular-nums text-brand-800">{kcal(meal.total.calories)}</span>
                 </h2>
                 {meal.intakes.length > 0 ? (
-                  <ul className="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-3">
+                  <ul className="flex flex-col gap-3">
                     {meal.intakes.map((intake) => (
                       <li key={intake.id}>
                         <FoodCard
                           name={intake.food}
                           imageUrl={illustrated.has(intake.food) ? foodImageUrl(intake.food) : undefined}
                           quantity={quantityLabel(intake)}
+                          unit={intake.unit}
                           calories={kcal(intake.values.calories)}
-                          details={detailsLabel(intake.values)}
-                          action={
-                            <Button variant="danger" className="px-2 py-1 text-xs" onClick={() => removeIntake(intake.id)}>
-                              Supprimer
-                            </Button>
-                          }
+                          values={nutrientColumns(intake.values)}
+                          onRemove={() => removeIntake(intake.id)}
                         />
                       </li>
                     ))}

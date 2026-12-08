@@ -56,11 +56,14 @@ export interface NutritionalTotals {
   fiber: number
 }
 
+/** The Unit a Food is counted in: grams, or pieces such as eggs. */
+export type Unit = 'g' | 'piece'
+
 export interface IntakeView {
   id: number
   food: string
   quantity: number
-  unit: 'g' | 'piece'
+  unit: Unit
   values: NutritionalTotals
 }
 
@@ -98,7 +101,7 @@ export async function getHistory(): Promise<HistoryRow[]> {
 
 export interface FoodView {
   name: string
-  unit: 'g' | 'piece'
+  unit: Unit
   hasImage: boolean
 }
 
