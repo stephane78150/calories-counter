@@ -15,6 +15,10 @@ Food counted in grams, weighed dry (before cooking) when it gets cooked.
 Food counted in whole units or fractions, such as an egg or a yogurt.
 _Avoid_: Portion
 
+**Day**:
+The record of one date: its activity, exercise expenditure and hunger note. The aggregate root for these values: it enforces their rules, and nothing else changes them.
+_Avoid_: Journal entry, record
+
 **Meal**:
 One of the four moments of a day: breakfast, lunch, dinner, snack.
 

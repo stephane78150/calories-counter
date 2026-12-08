@@ -1,8 +1,10 @@
+using CaloriesCounter.Data;
+using CaloriesCounter.Domain;
 using YamlDotNet.Core;
 using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.NamingConventions;
 
-namespace CaloriesCounter.Data;
+namespace CaloriesCounter.Repositories;
 
 /// <summary>Entry of foods.yaml. Values per 100 g (unit "g") or per piece (unit "piece").</summary>
 public record Food(string Name, string Unit, decimal Calories, decimal Protein, decimal Carbs, decimal Fat, decimal Fiber)
@@ -37,12 +39,12 @@ public record ExerciseRates(decimal CaloriesPer60MinutesSwimming, decimal Calori
     // Used by the YAML reader, which then sets each field.
     public ExerciseRates() : this(0, 0) { }
 
-    public decimal Expenditure(int swimmingMinutes, int steps) =>
-        CaloriesPer60MinutesSwimming * swimmingMinutes / 60 + CaloriesPer10000Steps * steps / 10000;
+    public decimal Expenditure(Activity activity) =>
+        CaloriesPer60MinutesSwimming * activity.SwimmingMinutes / 60 + CaloriesPer10000Steps * activity.Steps / 10000;
 }
 
-/// <summary>Reads the YAML files on each call: a change is picked up by reloading the page.</summary>
-public class Reference(IWebHostEnvironment environment)
+/// <summary>Reads the YAML files in a folder on each call: a change is picked up by reloading the page.</summary>
+public class ReferenceRepository(string folder) : IReferenceRepository
 {
     public List<Food> Foods()
     {
@@ -57,12 +59,26 @@ public class Reference(IWebHostEnvironment environment)
 
     public ExerciseRates Rates() => ReadYaml<ExerciseRates>("exercise_rates.yaml");
 
+    // Every problem with a file is reported the same way: an InvalidDataException with a French message.
     private T ReadYaml<T>(string file)
     {
         var deserializer = new DeserializerBuilder()
             .WithNamingConvention(CamelCaseNamingConvention.Instance)
             .Build();
-        var content = File.ReadAllText(Path.Combine(environment.ContentRootPath, file));
+        string content;
+        try
+        {
+            content = File.ReadAllText(Path.Combine(folder, file));
+        }
+        catch (FileNotFoundException e)
+        {
+            throw new InvalidDataException($"{file} est introuvable.", e);
+        }
+        catch (IOException e)
+        {
+            throw new InvalidDataException($"{file} est illisible.", e);
+        }
+
         try
         {
             return deserializer.Deserialize<T>(content) ?? throw new InvalidDataException($"{file} est vide.");

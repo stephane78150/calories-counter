@@ -17,13 +17,3 @@ public class Intake
     public decimal Fat { get; set; }
     public decimal Fiber { get; set; }
 }
-
-/// <summary>Activity and hunger note of a date.</summary>
-public class Day
-{
-    public DateOnly Date { get; set; }
-    public int SwimmingMinutes { get; set; }
-    public int Steps { get; set; }
-    public decimal ExerciseExpenditure { get; set; }
-    public string HungerNote { get; set; } = "";
-}

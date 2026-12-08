@@ -42,7 +42,7 @@ else
             .Select(g => new { Date = g.Key, Total = g.Sum(i => i.Calories) })
             .ToDictionaryAsync(x => x.Date, x => x.Total);
         var days = await db.Days
-            .Where(d => d.SwimmingMinutes > 0 || d.Steps > 0 || d.HungerNote != "")
+            .Where(d => d.Activity.SwimmingMinutes > 0 || d.Activity.Steps > 0 || d.HungerNote != "")
             .ToDictionaryAsync(d => d.Date);
 
         rows = calories.Keys.Union(days.Keys)

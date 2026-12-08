@@ -1,6 +1,8 @@
 @page "/"
+@using CaloriesCounter.Domain
 @inject IDbContextFactory<AppDbContext> DbFactory
-@inject Reference Reference
+@inject IReferenceRepository Reference
+@inject DayService Days
 @inject NavigationManager Navigation
 
 <PageTitle>Journée</PageTitle>
@@ -71,12 +73,20 @@
 </table>
 
 <h2>Activité</h2>
-<label>Natation (minutes) <input type="number" min="0" @bind="day.SwimmingMinutes" @bind:after="SaveActivity" /></label>
-<label>Pas <input type="number" min="0" @bind="day.Steps" @bind:after="SaveActivity" /></label>
-<p>Dépense sportive : <strong>@day.ExerciseExpenditure.ToString("N0") kcal</strong></p>
+@if (activityError is not null)
+{
+    <p class="error">@activityError</p>
+}
+<label>Natation (minutes) <input type="number" min="0" max="1440" @bind="swimmingMinutes" @bind:after="SaveActivity" /></label>
+<label>Pas <input type="number" min="0" max="200000" @bind="steps" @bind:after="SaveActivity" /></label>
+<p>Dépense sportive : <strong>@exerciseExpenditure.ToString("N0") kcal</strong></p>
 
 <h2>Note de faim</h2>
-<textarea rows="3" maxlength="1000" placeholder="Ex. : fringale à 17h" @bind="day.HungerNote" @bind:after="SaveDay"></textarea>
+@if (noteError is not null)
+{
+    <p class="error">@noteError</p>
+}
+<textarea rows="3" maxlength="1000" placeholder="Ex. : fringale à 17h" @bind="hungerNote" @bind:after="SaveHungerNote"></textarea>
 <p class="muted">L'activité et la note sont enregistrées dès que vous quittez le champ.</p>
 
 @code {
@@ -86,7 +96,12 @@
     private DateOnly date;
     private List<Food> foods = [];
     private List<Intake> intakes = [];
-    private Day day = new();
+    private int swimmingMinutes;
+    private int steps;
+    private decimal exerciseExpenditure;
+    private string hungerNote = "";
+    private string? activityError;
+    private string? noteError;
     private Meal meal = Meal.Breakfast;
     private string foodName = "";
     private decimal? quantity;
@@ -103,14 +118,21 @@
         {
             foods = Reference.Foods();
         }
-        catch (Exception e) when (e is IOException or InvalidDataException)
+        catch (InvalidDataException e)
         {
             error = e.Message;
         }
 
+        activityError = null;
+        noteError = null;
+        var stored = await Days.GetDay(date);
+        swimmingMinutes = stored.Activity.SwimmingMinutes;
+        steps = stored.Activity.Steps;
+        exerciseExpenditure = stored.ExerciseExpenditure;
+        hungerNote = stored.HungerNote;
+
         await using var db = await DbFactory.CreateDbContextAsync();
         intakes = await db.Intakes.Where(i => i.Date == date).OrderBy(i => i.Id).ToListAsync();
-        day = await db.Days.FindAsync(date) ?? new Day { Date = date };
     }
 
     private void ChangeDate(ChangeEventArgs e)
@@ -142,29 +164,29 @@
 
     private async Task SaveActivity()
     {
-        day.SwimmingMinutes = Math.Clamp(day.SwimmingMinutes, 0, 1440);
-        day.Steps = Math.Clamp(day.Steps, 0, 200_000);
         try
         {
-            day.ExerciseExpenditure = Reference.Rates().Expenditure(day.SwimmingMinutes, day.Steps);
+            var saved = await Days.RecordActivity(date, swimmingMinutes, steps);
+            exerciseExpenditure = saved.ExerciseExpenditure;
+            activityError = null;
         }
-        catch (Exception e) when (e is IOException or InvalidDataException)
+        catch (Exception e) when (e is InvalidValueException or InvalidDataException)
         {
-            error = e.Message;
-            return;
+            activityError = e.Message;
         }
-        await SaveDay();
     }
 
-    private async Task SaveDay()
+    private async Task SaveHungerNote()
     {
-        var edited = day;
-        await using var db = await DbFactory.CreateDbContextAsync();
-        if (await db.Days.AnyAsync(d => d.Date == edited.Date))
-            db.Days.Update(edited);
-        else
-            db.Days.Add(edited);
-        await db.SaveChangesAsync();
+        try
+        {
+            await Days.RecordHungerNote(date, hungerNote);
+            noteError = null;
+        }
+        catch (InvalidValueException e)
+        {
+            noteError = e.Message;
+        }
     }
 
     private static string Label(Meal m) => m switch

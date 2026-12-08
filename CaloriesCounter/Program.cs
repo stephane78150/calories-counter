@@ -2,6 +2,8 @@ using System.Diagnostics;
 using System.Globalization;
 using CaloriesCounter.Components;
 using CaloriesCounter.Data;
+using CaloriesCounter.Repositories;
+using CaloriesCounter.Services;
 using Microsoft.EntityFrameworkCore;
 
 CultureInfo.DefaultThreadCurrentCulture = CultureInfo.DefaultThreadCurrentUICulture = new CultureInfo("fr-FR");
@@ -12,7 +14,9 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 builder.Services.AddDbContextFactory<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("Journal")));
-builder.Services.AddSingleton<Reference>();
+builder.Services.AddSingleton<IReferenceRepository>(new ReferenceRepository(builder.Environment.ContentRootPath));
+builder.Services.AddScoped<IDayRepository, DayRepository>();
+builder.Services.AddScoped<DayService>();
 
 var app = builder.Build();
 

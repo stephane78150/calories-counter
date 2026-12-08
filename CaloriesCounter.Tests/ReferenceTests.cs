@@ -1,20 +1,18 @@
 using System.Globalization;
-using CaloriesCounter.Data;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.FileProviders;
+using CaloriesCounter.Repositories;
 
 namespace CaloriesCounter.Tests;
 
 public sealed class ReferenceTests : IDisposable
 {
     private readonly string folder = Directory.CreateTempSubdirectory("reference").FullName;
-    private readonly Reference reference;
+    private readonly IReferenceRepository reference;
 
     public ReferenceTests()
     {
         // Same culture as the application, where the decimal separator is a comma.
         CultureInfo.CurrentCulture = new CultureInfo("fr-FR");
-        reference = new Reference(new ContentRoot(folder));
+        reference = new ReferenceRepository(folder);
     }
 
     public void Dispose() => Directory.Delete(folder, recursive: true);
@@ -50,6 +48,14 @@ public sealed class ReferenceTests : IDisposable
             """);
 
         Assert.Equal(new ExerciseRates(500, 400), reference.Rates());
+    }
+
+    [Fact]
+    public void A_missing_file_is_reported_in_French_with_its_name()
+    {
+        var error = Assert.Throws<InvalidDataException>(() => reference.Rates());
+
+        Assert.Equal("exercise_rates.yaml est introuvable.", error.Message);
     }
 
     [Fact]
@@ -146,7 +152,7 @@ public sealed class ReferenceTests : IDisposable
     [Fact]
     public void The_shipped_files_hold_the_reference_data()
     {
-        var shipped = new Reference(new ContentRoot(AppContext.BaseDirectory));
+        var shipped = new ReferenceRepository(AppContext.BaseDirectory);
 
         var foods = shipped.Foods();
 
@@ -154,15 +160,5 @@ public sealed class ReferenceTests : IDisposable
         Assert.Contains(new Food("Œuf", "piece", 75, 6.5m, 0.5m, 5, 0), foods);
         Assert.Contains(new Food("Riz (sec)", "g", 350, 7, 78, 1, 1.5m), foods);
         Assert.Equal(new ExerciseRates(500, 400), shipped.Rates());
-    }
-
-    private sealed class ContentRoot(string path) : IWebHostEnvironment
-    {
-        public string ContentRootPath { get; set; } = path;
-        public string ApplicationName { get; set; } = "";
-        public string EnvironmentName { get; set; } = "";
-        public string WebRootPath { get; set; } = "";
-        public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
-        public IFileProvider WebRootFileProvider { get; set; } = new NullFileProvider();
     }
 }
