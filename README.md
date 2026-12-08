@@ -18,6 +18,10 @@ npm run dev
 
 The app is then at http://localhost:5173. The dev server forwards `/api` calls to the application on http://localhost:5053; set `CALORIES_COUNTER_URL` to use another address.
 
+### Opening the .NET code
+
+Open `api-dotnet/CaloriesCounter.slnx` in Visual Studio: the solution holds the application and its test project.
+
 ### Password
 
 Signing in asks for a single password, read from the `CALORIES_COUNTER_PASSWORD` environment variable. It defaults to `local-test-only`, which is public: only use the default on your own machine. Set the variable before starting the application to change it.

@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="CaloriesCounter.Tests/CaloriesCounter.Tests.csproj" />
+  <Project Path="CaloriesCounter/CaloriesCounter.csproj" />
+</Solution>
