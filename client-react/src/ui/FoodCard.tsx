@@ -52,8 +52,8 @@ function CrossIcon() {
 }
 
 /**
- * One food eaten, as a horizontal card: its illustration on the left, then its name, its quantity and its calories,
- * and the rest of its values as a small table. Without an `imageUrl`, a neutral placeholder takes the place of the
+ * One food eaten, as a horizontal card: its illustration on the left, then its name and its quantity, its calories on
+ * the right, and the rest of its values as a small table. Without an `imageUrl`, a neutral placeholder takes the place of the
  * illustration. With `onRemove`, a cross in the top right corner, named « Supprimer », removes it.
  */
 export function FoodCard({
@@ -78,9 +78,10 @@ export function FoodCard({
   return (
     <article
       aria-label={name}
-      // Three layouts: the table under everything on a phone, under the name beside the picture on a tablet, and in
-      // a column of its own between the name and the cross on a wide screen, so the width of the card is used.
-      className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-4 gap-y-3 p-4 [grid-template-areas:'picture_food_remove'_'values_values_values'] sm:[grid-template-areas:'picture_food_remove'_'picture_values_values'] lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,24rem)_auto] lg:items-center lg:[grid-template-areas:'picture_food_values_remove'] ${surfaceClass}`}
+      // The calories are always on the right, by the cross. Three layouts: on a phone, the quantity and the table
+      // run under the picture, for room; on a tablet they sit beside it, under the name; on a wide screen the table
+      // has a column of its own, so the width of the card is used.
+      className={`grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-4 gap-y-2 p-4 [grid-template-areas:'picture_name_name_remove'_'quantity_quantity_calories_calories'_'values_values_values_values'] sm:[grid-template-areas:'picture_name_name_remove'_'picture_quantity_calories_calories'_'picture_values_values_values'] lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,1.25fr)_auto_auto] lg:[grid-template-areas:'picture_name_values_calories_remove'_'picture_quantity_values_calories_remove'] ${surfaceClass}`}
     >
       {imageUrl ? (
         <img src={imageUrl} alt={`Illustration : ${name}`} className={pictureClass} />
@@ -93,21 +94,17 @@ export function FoodCard({
         </span>
       )}
 
-      <div className="flex min-w-0 flex-col gap-2 [grid-area:food]">
-        <h3 className="font-semibold text-ink [overflow-wrap:anywhere]">{name}</h3>
-        <p className="flex flex-wrap items-center gap-2 text-sm tabular-nums">
-          <span className="inline-flex items-center gap-1.5 rounded-control border border-line-strong bg-surface px-2.5 py-1 font-medium text-ink-soft">
-            {unit === 'g' ? <GramsIcon /> : <PiecesIcon />}
-            {quantity}
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-control bg-brand-100 px-2.5 py-1 font-semibold text-brand-800">
-            <FlameIcon />
-            {calories}
-          </span>
-        </p>
-      </div>
+      <h3 className="self-start font-semibold text-ink [grid-area:name] [overflow-wrap:anywhere] lg:self-end">{name}</h3>
+      <p className="inline-flex items-center gap-1.5 justify-self-start self-start whitespace-nowrap rounded-control border border-line-strong bg-surface px-2.5 py-1 text-sm font-medium tabular-nums text-ink-soft [grid-area:quantity]">
+        {unit === 'g' ? <GramsIcon /> : <PiecesIcon />}
+        {quantity}
+      </p>
+      <p className="inline-flex items-center gap-1.5 justify-self-end self-start whitespace-nowrap rounded-control bg-brand-100 px-3 py-1 font-semibold tabular-nums text-brand-800 [grid-area:calories] lg:self-center lg:py-1.5">
+        <FlameIcon />
+        {calories}
+      </p>
 
-      <table className="w-full table-fixed border-collapse text-center text-sm tabular-nums [grid-area:values]">
+      <table className="w-full table-fixed border-collapse text-center text-sm tabular-nums [grid-area:values] max-lg:mt-1">
         <thead>
           <tr>
             {values.map(([label]) => (
@@ -129,7 +126,7 @@ export function FoodCard({
       </table>
 
       {onRemove && (
-        <IconButton label="Supprimer" variant="danger" className="-mr-2 -mt-2 [grid-area:remove] lg:self-start" onClick={onRemove}>
+        <IconButton label="Supprimer" variant="danger" className="-mr-2 -mt-2 self-start [grid-area:remove]" onClick={onRemove}>
           <CrossIcon />
         </IconButton>
       )}
