@@ -8,6 +8,32 @@ public class DayService(IDayRepository days, IReferenceRepository reference)
 {
     public async Task<Day> GetDay(DateOnly date) => await days.Find(date) ?? new Day(date);
 
+    public List<Food> Foods() => reference.Foods();
+
+    /// <summary>
+    /// Checks the food and the quantity before loading the day, so a rejected intake saves nothing.
+    /// The values are copied from the reference food when the intake is recorded.
+    /// </summary>
+    public async Task<Day> AddIntake(DateOnly date, Meal meal, string foodName, decimal quantity)
+    {
+        var food = reference.Foods().FirstOrDefault(f => f.Name == foodName)
+            ?? throw new InvalidValueException("Choisissez un aliment dans la liste.");
+        var amount = new Quantity(quantity);
+
+        var day = await GetDay(date);
+        day.AddIntake(new Intake(meal, food.Name, food.Measure, amount, food.Values));
+        await days.Save(day);
+        return day;
+    }
+
+    public async Task<Day> DeleteIntake(DateOnly date, int intakeId)
+    {
+        var day = await GetDay(date);
+        day.RemoveIntake(intakeId);
+        await days.Save(day);
+        return day;
+    }
+
     /// <summary>
     /// Validates the activity first, then reads the rates: a rejected value or a broken rates file
     /// leaves the stored day untouched.

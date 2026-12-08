@@ -1,5 +1,5 @@
 @page "/historique"
-@inject IDbContextFactory<AppDbContext> DbFactory
+@inject HistoryService Histories
 
 <PageTitle>Historique</PageTitle>
 
@@ -30,28 +30,10 @@ else
 }
 
 @code {
-    private record Row(DateOnly Date, decimal Calories, decimal Expenditure, string Note);
-
-    private List<Row>? rows;
+    private IReadOnlyList<HistoryRow>? rows;
 
     protected override async Task OnInitializedAsync()
     {
-        await using var db = await DbFactory.CreateDbContextAsync();
-        var calories = await db.Intakes
-            .GroupBy(i => i.Date)
-            .Select(g => new { Date = g.Key, Total = g.Sum(i => i.Calories) })
-            .ToDictionaryAsync(x => x.Date, x => x.Total);
-        var days = await db.Days
-            .Where(d => d.Activity.SwimmingMinutes > 0 || d.Activity.Steps > 0 || d.HungerNote != "")
-            .ToDictionaryAsync(d => d.Date);
-
-        rows = calories.Keys.Union(days.Keys)
-            .OrderDescending()
-            .Select(date => new Row(
-                date,
-                calories.GetValueOrDefault(date),
-                days.GetValueOrDefault(date)?.ExerciseExpenditure ?? 0,
-                days.GetValueOrDefault(date)?.HungerNote ?? ""))
-            .ToList();
+        rows = await Histories.Rows();
     }
 }

@@ -16,8 +16,11 @@ Food counted in whole units or fractions, such as an egg or a yogurt.
 _Avoid_: Portion
 
 **Day**:
-The record of one date: its activity, exercise expenditure and hunger note. The aggregate root for these values: it enforces their rules, and nothing else changes them.
+The record of one date: its intakes, activity, exercise expenditure and hunger note. The aggregate root for these values: it enforces their rules, and nothing else changes them.
 _Avoid_: Journal entry, record
+
+**Nutritional values**:
+The calories, protein, carbs, fat and fiber of a food, or of an intake or a day. They scale with the quantity and add up.
 
 **Meal**:
 One of the four moments of a day: breakfast, lunch, dinner, snack.

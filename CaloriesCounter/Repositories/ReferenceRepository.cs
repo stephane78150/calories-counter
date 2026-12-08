@@ -1,4 +1,3 @@
-using CaloriesCounter.Data;
 using CaloriesCounter.Domain;
 using YamlDotNet.Core;
 using YamlDotNet.Serialization;
@@ -14,23 +13,11 @@ public record Food(string Name, string Unit, decimal Calories, decimal Protein, 
 
     public bool IsWeighed => Unit == "g";
 
-    public Intake Consume(DateOnly date, Meal meal, decimal quantity)
-    {
-        var factor = IsWeighed ? quantity / 100 : quantity;
-        return new Intake
-        {
-            Date = date,
-            Meal = meal,
-            Food = Name,
-            Unit = Unit,
-            Quantity = quantity,
-            Calories = Calories * factor,
-            Protein = Protein * factor,
-            Carbs = Carbs * factor,
-            Fat = Fat * factor,
-            Fiber = Fiber * factor,
-        };
-    }
+    /// <summary>The nutritional values per 100 g or per piece, as the domain uses them.</summary>
+    public NutritionalValues Values => new(Calories, Protein, Carbs, Fat, Fiber);
+
+    /// <summary>The unit as the domain uses it.</summary>
+    public CaloriesCounter.Domain.Unit Measure => CaloriesCounter.Domain.Unit.Parse(Unit);
 }
 
 /// <summary>Content of exercise_rates.yaml.</summary>

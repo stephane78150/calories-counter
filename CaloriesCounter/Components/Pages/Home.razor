@@ -1,7 +1,6 @@
 @page "/"
 @using CaloriesCounter.Domain
-@inject IDbContextFactory<AppDbContext> DbFactory
-@inject IReferenceRepository Reference
+@using CaloriesCounter.Repositories
 @inject DayService Days
 @inject NavigationManager Navigation
 
@@ -16,6 +15,10 @@
 }
 
 <h2>Ajouter une consommation</h2>
+@if (intakeError is not null)
+{
+    <p class="error">@intakeError</p>
+}
 <form @onsubmit="Add">
     <label>Repas
         <select @bind="meal">
@@ -35,15 +38,15 @@
         </select>
     </label>
     <label>Quantité (@(Selected is { IsWeighed: false } ? "pièces" : "g"))
-        <input type="number" min="0.1" max="10000" step="any" @bind="quantity" />
+        <input type="number" step="any" @bind="quantity" />
     </label>
-    <button type="submit" disabled="@(Selected is null || quantity is not (> 0 and <= 10000))">Ajouter</button>
+    <button type="submit" disabled="@(Selected is null)">Ajouter</button>
 </form>
 
 @foreach (var m in Enum.GetValues<Meal>())
 {
-    var mealIntakes = intakes.Where(i => i.Meal == m).ToList();
-    <h3>@Label(m) — @mealIntakes.Sum(i => i.Calories).ToString("N0") kcal</h3>
+    var mealIntakes = day.Intakes.Where(i => i.Meal == m).ToList();
+    <h3>@Label(m) — @day.TotalFor(m).Calories.ToString("N0") kcal</h3>
     @if (mealIntakes.Count > 0)
     {
         <table>
@@ -51,8 +54,8 @@
             {
                 <tr @key="i.Id">
                     <td>@i.Food</td>
-                    <td class="number">@i.Quantity.ToString("0.##") @(i.Unit == "g" ? "g" : "pièce(s)")</td>
-                    <td class="number">@i.Calories.ToString("N0") kcal</td>
+                    <td class="number">@i.Quantity.Value.ToString("0.##") @(i.Unit.IsWeighed ? "g" : "pièce(s)")</td>
+                    <td class="number">@i.Values.Calories.ToString("N0") kcal</td>
                     <td><button type="button" @onclick="() => Delete(i)">Supprimer</button></td>
                 </tr>
             }
@@ -64,11 +67,11 @@
 <table>
     <tr><th>Calories</th><th>Protéines</th><th>Glucides</th><th>Lipides</th><th>Fibres</th></tr>
     <tr>
-        <td class="number">@intakes.Sum(i => i.Calories).ToString("N0") kcal</td>
-        <td class="number">@intakes.Sum(i => i.Protein).ToString("N1") g</td>
-        <td class="number">@intakes.Sum(i => i.Carbs).ToString("N1") g</td>
-        <td class="number">@intakes.Sum(i => i.Fat).ToString("N1") g</td>
-        <td class="number">@intakes.Sum(i => i.Fiber).ToString("N1") g</td>
+        <td class="number">@day.Total.Calories.ToString("N0") kcal</td>
+        <td class="number">@day.Total.Protein.ToString("N1") g</td>
+        <td class="number">@day.Total.Carbs.ToString("N1") g</td>
+        <td class="number">@day.Total.Fat.ToString("N1") g</td>
+        <td class="number">@day.Total.Fiber.ToString("N1") g</td>
     </tr>
 </table>
 
@@ -94,14 +97,15 @@
     public string? RequestedDate { get; set; }
 
     private DateOnly date;
+    private Day day = new(DateOnly.FromDateTime(DateTime.Today));
     private List<Food> foods = [];
-    private List<Intake> intakes = [];
     private int swimmingMinutes;
     private int steps;
     private decimal exerciseExpenditure;
     private string hungerNote = "";
     private string? activityError;
     private string? noteError;
+    private string? intakeError;
     private Meal meal = Meal.Breakfast;
     private string foodName = "";
     private decimal? quantity;
@@ -116,7 +120,7 @@
         error = null;
         try
         {
-            foods = Reference.Foods();
+            foods = Days.Foods();
         }
         catch (InvalidDataException e)
         {
@@ -125,14 +129,12 @@
 
         activityError = null;
         noteError = null;
-        var stored = await Days.GetDay(date);
-        swimmingMinutes = stored.Activity.SwimmingMinutes;
-        steps = stored.Activity.Steps;
-        exerciseExpenditure = stored.ExerciseExpenditure;
-        hungerNote = stored.HungerNote;
-
-        await using var db = await DbFactory.CreateDbContextAsync();
-        intakes = await db.Intakes.Where(i => i.Date == date).OrderBy(i => i.Id).ToListAsync();
+        intakeError = null;
+        day = await Days.GetDay(date);
+        swimmingMinutes = day.Activity.SwimmingMinutes;
+        steps = day.Activity.Steps;
+        exerciseExpenditure = day.ExerciseExpenditure;
+        hungerNote = day.HungerNote;
     }
 
     private void ChangeDate(ChangeEventArgs e)
@@ -143,23 +145,22 @@
 
     private async Task Add()
     {
-        if (Selected is not { } food || quantity is not (> 0 and <= 10000) || quantity is not { } q)
-            return;
-
-        var intake = food.Consume(date, meal, q);
-        await using var db = await DbFactory.CreateDbContextAsync();
-        db.Intakes.Add(intake);
-        await db.SaveChangesAsync();
-        intakes.Add(intake);
-        foodName = "";
-        quantity = null;
+        intakeError = null;
+        try
+        {
+            day = await Days.AddIntake(date, meal, foodName, quantity ?? 0);
+            foodName = "";
+            quantity = null;
+        }
+        catch (Exception e) when (e is InvalidValueException or InvalidDataException)
+        {
+            intakeError = e.Message;
+        }
     }
 
     private async Task Delete(Intake intake)
     {
-        await using var db = await DbFactory.CreateDbContextAsync();
-        await db.Intakes.Where(i => i.Id == intake.Id).ExecuteDeleteAsync();
-        intakes.Remove(intake);
+        day = await Days.DeleteIntake(date, intake.Id);
     }
 
     private async Task SaveActivity()

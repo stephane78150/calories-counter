@@ -17,6 +17,7 @@ builder.Services.AddDbContextFactory<AppDbContext>(options =>
 builder.Services.AddSingleton<IReferenceRepository>(new ReferenceRepository(builder.Environment.ContentRootPath));
 builder.Services.AddScoped<IDayRepository, DayRepository>();
 builder.Services.AddScoped<DayService>();
+builder.Services.AddScoped<HistoryService>();
 
 var app = builder.Build();
 
