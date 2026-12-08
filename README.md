@@ -1,6 +1,6 @@
 # Calorie counter
 
-ASP.NET Core web API (.NET 10) and Entity Framework Core on SQL Server LocalDB, with a React app in `client-react/`. Vocabulary: `GLOSSARY.md`.
+ASP.NET Core web API (.NET 11) and Entity Framework Core on SQL Server LocalDB, with a React app in `client-react/`. Vocabulary: `GLOSSARY.md`.
 
 ## Run
 
