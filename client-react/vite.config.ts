@@ -10,7 +10,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   // The built app is served by the application from its wwwroot (ADR 0009).
   build: {
-    outDir: '../CaloriesCounter/wwwroot',
+    outDir: '../api-dotnet/CaloriesCounter/wwwroot',
     emptyOutDir: true,
   },
   server: {

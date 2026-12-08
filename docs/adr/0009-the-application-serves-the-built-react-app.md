@@ -1,6 +1,6 @@
 # The application serves the built React app from its wwwroot
 
-`npm run build` in `client-react/` writes the React app into `CaloriesCounter/wwwroot` (set in `client-react/vite.config.ts`), and `start.cmd` runs that build before it starts the application. The application serves those files as they are. A catch-all fallback answers every page address with `index.html`, so a reload or a deep link opens the app. An address under `/api` that matches no controller is a 404, and a file address that does not exist is a 404 too: the fallback only takes addresses without a dot.
+`npm run build` in `client-react/` writes the React app into `api-dotnet/CaloriesCounter/wwwroot` (set in `client-react/vite.config.ts`), and `start.cmd` runs that build before it starts the application. The application serves those files as they are. A catch-all fallback answers every page address with `index.html`, so a reload or a deep link opens the app. An address under `/api` that matches no controller is a 404, and a file address that does not exist is a 404 too: the fallback only takes addresses without a dot.
 
 ## Consequences
 
