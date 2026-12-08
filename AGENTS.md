@@ -16,6 +16,8 @@ Use French anywhere else only when the user specifically asks for it.
 
 Issues are tracked in this repo's GitHub Issues, using the `gh` CLI. See `docs/agents/issue-tracker.md`.
 
+Close an issue as soon as the commit that delivers it is written. Do not wait for the code to be pushed or for a pull request to be merged. Comment on the issue with the commit hash when closing it.
+
 ### Triage labels
 
 The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
