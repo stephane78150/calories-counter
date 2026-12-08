@@ -2,21 +2,21 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { RequireSession, SessionProvider } from './session'
 import { Shell } from './pages/Shell'
 import { SignInPage } from './pages/SignInPage'
-import { HistoriquePage, JourneePage } from './pages/PlaceholderPages'
+import { HistoryPage, DayPage } from './pages/PlaceholderPages'
 
 export default function App() {
   return (
     <BrowserRouter>
       <SessionProvider>
         <Routes>
-          <Route path="/connexion" element={<SignInPage />} />
+          <Route path="/sign-in" element={<SignInPage />} />
           <Route element={<RequireSession />}>
             <Route element={<Shell />}>
-              <Route path="/journee" element={<JourneePage />} />
-              <Route path="/historique" element={<HistoriquePage />} />
+              <Route path="/day" element={<DayPage />} />
+              <Route path="/history" element={<HistoryPage />} />
             </Route>
           </Route>
-          <Route path="*" element={<Navigate to="/journee" replace />} />
+          <Route path="*" element={<Navigate to="/day" replace />} />
         </Routes>
       </SessionProvider>
     </BrowserRouter>

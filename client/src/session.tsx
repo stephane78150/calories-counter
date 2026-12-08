@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Navigate, Outlet } from 'react-router-dom'
-import { isSignedIn, setUnauthorizedHandler, signOut as endSession } from './api'
+import { isSignedIn, setUnauthorizedHandler, signOut as endSession, UnauthorizedError } from './api'
 import { SessionContext, useSession, type SessionContextValue, type SessionState } from './useSession'
 
 /** Keeps track of whether the user is signed in, and checks it again on every page load. */
@@ -17,7 +17,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     state,
     markSignedIn: () => setState('signed-in'),
     signOut: async () => {
-      await endSession()
+      try {
+        await endSession()
+      } catch (error) {
+        // An expired session is already signed out: the 401 handler has run.
+        if (!(error instanceof UnauthorizedError)) throw error
+      }
       setState('signed-out')
     },
   }
@@ -29,6 +34,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 export function RequireSession() {
   const { state } = useSession()
   if (state === 'checking') return <p className="p-6 text-slate-500">Chargement…</p>
-  if (state === 'signed-out') return <Navigate to="/connexion" replace />
+  if (state === 'signed-out') return <Navigate to="/sign-in" replace />
   return <Outlet />
 }

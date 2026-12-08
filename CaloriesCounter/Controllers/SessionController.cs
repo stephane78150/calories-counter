@@ -38,5 +38,5 @@ public class SessionController(SessionService sessions) : ControllerBase
     }
 
     [HttpGet]
-    public IActionResult AmISignedIn() => NoContent();
+    public IActionResult GetSession() => NoContent();
 }

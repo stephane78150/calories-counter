@@ -11,7 +11,7 @@ export function Shell() {
 
   async function endSession() {
     await signOut()
-    navigate('/connexion', { replace: true })
+    navigate('/sign-in', { replace: true })
   }
 
   return (
@@ -19,10 +19,10 @@ export function Shell() {
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-white px-6 py-3">
         <span className="font-semibold">Compteur de calories</span>
         <nav className="flex gap-2">
-          <NavLink to="/journee" className={linkClass}>
+          <NavLink to="/day" className={linkClass}>
             Journée
           </NavLink>
-          <NavLink to="/historique" className={linkClass}>
+          <NavLink to="/history" className={linkClass}>
             Historique
           </NavLink>
         </nav>

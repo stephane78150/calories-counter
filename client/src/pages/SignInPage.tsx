@@ -10,7 +10,7 @@ export function SignInPage() {
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
-  if (state === 'signed-in') return <Navigate to="/journee" replace />
+  if (state === 'signed-in') return <Navigate to="/day" replace />
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -19,7 +19,7 @@ export function SignInPage() {
     setSubmitting(false)
     if (accepted) {
       markSignedIn()
-      navigate('/journee', { replace: true })
+      navigate('/day', { replace: true })
       return
     }
     setError('Mot de passe incorrect.')

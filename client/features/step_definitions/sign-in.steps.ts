@@ -5,13 +5,13 @@ import { BASE_URL, type CalorieWorld } from '../support/world.ts'
 const passwordField = (world: CalorieWorld) => world.page.getByLabel('Mot de passe')
 
 async function signInWith(world: CalorieWorld, password: string) {
-  await world.page.goto(`${BASE_URL}/connexion`)
+  await world.page.goto(`${BASE_URL}/sign-in`)
   await passwordField(world).fill(password)
   await world.page.getByRole('button', { name: 'Se connecter' }).click()
 }
 
 Given('I open the sign-in page', async function (this: CalorieWorld) {
-  await this.page.goto(`${BASE_URL}/connexion`)
+  await this.page.goto(`${BASE_URL}/sign-in`)
   await passwordField(this).waitFor({ state: 'visible' })
 })
 
@@ -21,7 +21,7 @@ Given('I am signed in', async function (this: CalorieWorld) {
 })
 
 Given('I am not signed in', async function (this: CalorieWorld) {
-  await this.page.goto(`${BASE_URL}/connexion`)
+  await this.page.goto(`${BASE_URL}/sign-in`)
   await passwordField(this).waitFor({ state: 'visible' })
 })
 
@@ -63,5 +63,5 @@ Then('I see the error {string}', async function (this: CalorieWorld, message: st
 
 Then('I am on the sign-in page', async function (this: CalorieWorld) {
   await passwordField(this).waitFor({ state: 'visible' })
-  assert.match(this.page.url(), /\/connexion$/)
+  assert.match(this.page.url(), /\/sign-in$/)
 })
