@@ -1,0 +1,57 @@
+@page "/historique"
+@inject IDbContextFactory<AppDbContext> DbFactory
+
+<PageTitle>Historique</PageTitle>
+
+<h1>Historique</h1>
+
+@if (lignes is null)
+{
+    <p>Chargement…</p>
+}
+else if (lignes.Count == 0)
+{
+    <p>Aucune journée enregistrée.</p>
+}
+else
+{
+    <table>
+        <tr><th>Date</th><th>Calories absorbées</th><th>Dépense sportive</th><th>Note de faim</th></tr>
+        @foreach (var l in lignes)
+        {
+            <tr>
+                <td><a href="?date=@l.Date.ToString("yyyy-MM-dd")">@l.Date.ToString("ddd dd/MM/yyyy")</a></td>
+                <td class="nombre">@l.Calories.ToString("N0") kcal</td>
+                <td class="nombre">@l.Depense.ToString("N0") kcal</td>
+                <td class="note">@l.Note</td>
+            </tr>
+        }
+    </table>
+}
+
+@code {
+    private record Ligne(DateOnly Date, decimal Calories, decimal Depense, string Note);
+
+    private List<Ligne>? lignes;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        var calories = await db.Consommations
+            .GroupBy(c => c.Date)
+            .Select(g => new { Date = g.Key, Total = g.Sum(c => c.Calories) })
+            .ToDictionaryAsync(x => x.Date, x => x.Total);
+        var journees = await db.Journees
+            .Where(j => j.MinutesNatation > 0 || j.Pas > 0 || j.NoteFaim != "")
+            .ToDictionaryAsync(j => j.Date);
+
+        lignes = calories.Keys.Union(journees.Keys)
+            .OrderDescending()
+            .Select(d => new Ligne(
+                d,
+                calories.GetValueOrDefault(d),
+                journees.GetValueOrDefault(d)?.DepenseSportive ?? 0,
+                journees.GetValueOrDefault(d)?.NoteFaim ?? ""))
+            .ToList();
+    }
+}

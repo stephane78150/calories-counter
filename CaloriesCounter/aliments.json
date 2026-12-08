@@ -1,0 +1,14 @@
+[
+  { "nom": "Flocons d'avoine", "unite": "g", "calories": 370, "proteines": 13, "glucides": 60, "lipides": 7, "fibres": 10 },
+  { "nom": "Riz (sec)", "unite": "g", "calories": 350, "proteines": 7, "glucides": 78, "lipides": 1, "fibres": 1.5 },
+  { "nom": "Pâtes (sèches)", "unite": "g", "calories": 360, "proteines": 12, "glucides": 72, "lipides": 1.5, "fibres": 3 },
+  { "nom": "Lentilles (sèches)", "unite": "g", "calories": 340, "proteines": 25, "glucides": 50, "lipides": 1.5, "fibres": 15 },
+  { "nom": "Pain complet", "unite": "g", "calories": 250, "proteines": 9, "glucides": 45, "lipides": 3, "fibres": 7 },
+  { "nom": "Blanc de poulet", "unite": "g", "calories": 110, "proteines": 23, "glucides": 0, "lipides": 2, "fibres": 0 },
+  { "nom": "Haricots verts", "unite": "g", "calories": 30, "proteines": 2, "glucides": 4, "lipides": 0.2, "fibres": 3.5 },
+  { "nom": "Huile d'olive", "unite": "g", "calories": 900, "proteines": 0, "glucides": 0, "lipides": 100, "fibres": 0 },
+  { "nom": "Amandes", "unite": "g", "calories": 600, "proteines": 21, "glucides": 10, "lipides": 52, "fibres": 12 },
+  { "nom": "Œuf", "unite": "piece", "calories": 75, "proteines": 6.5, "glucides": 0.5, "lipides": 5, "fibres": 0 },
+  { "nom": "Yaourt nature", "unite": "piece", "calories": 60, "proteines": 5, "glucides": 6, "lipides": 2, "fibres": 0 },
+  { "nom": "Pomme", "unite": "piece", "calories": 80, "proteines": 0.5, "glucides": 18, "lipides": 0.3, "fibres": 3.5 }
+]
