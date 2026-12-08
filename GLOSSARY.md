@@ -1,41 +1,41 @@
-# Compteur de calories
+# Calorie counter
 
-Suivi quotidien de ce qui est mangé, de la faim ressentie et de l'activité physique, dans le cadre d'un régime.
+Daily tracking of what is eaten, the hunger felt and the physical activity, as part of a diet.
 
 ## Language
 
-**Aliment**:
-Entrée de la liste de référence, plat ou ingrédient consommé régulièrement, avec ses calories, protéines, glucides, lipides et fibres.
-_Avoid_: Plat, ingrédient, produit
+**Food**:
+Entry of the reference list, a dish or ingredient eaten regularly, with its calories, protein, carbs, fat and fiber.
+_Avoid_: Dish, ingredient, product
 
-**Aliment au poids**:
-Aliment compté en grammes, pesé sec (avant cuisson) quand il se cuit.
+**Weighed food**:
+Food counted in grams, weighed dry (before cooking) when it gets cooked.
 
-**Aliment à la pièce**:
-Aliment compté en unités entières ou en fractions, comme un œuf ou un yaourt.
+**Counted food**:
+Food counted in whole units or fractions, such as an egg or a yogurt.
 _Avoid_: Portion
 
-**Repas**:
-L'un des quatre moments d'une journée : petit-déjeuner, déjeuner, dîner, collation.
+**Meal**:
+One of the four moments of a day: breakfast, lunch, dinner, snack.
 
-**Consommation**:
-Une quantité d'un aliment prise à un repas.
-_Avoid_: Ligne, saisie
+**Intake**:
+A quantity of a food taken at a meal.
+_Avoid_: Line, entry
 
-**Hors liste**:
-Consommation sans aliment de référence, décrite par un libellé et des valeurs estimées.
-_Avoid_: Écart, extra
+**Off-list intake**:
+Intake with no reference food, described by a label and estimated values.
+_Avoid_: Cheat, extra
 
-**Note de faim**:
-Commentaire libre sur la faim ressentie au cours d'une journée.
-_Avoid_: Niveau de faim, score
+**Hunger note**:
+Free comment on the hunger felt during a day.
+_Avoid_: Hunger level, score
 
-**Activité**:
-Les minutes de natation et le nombre de pas d'une journée.
+**Activity**:
+The swimming minutes and the step count of a day.
 
-**Dépense sportive**:
-Estimation des calories brûlées par l'activité d'une journée.
-_Avoid_: Calories brûlées, bilan
+**Exercise expenditure**:
+Estimate of the calories burned by the activity of a day.
+_Avoid_: Calories burned, balance
 
-**Historique**:
-Résumé jour par jour : calories absorbées, dépense sportive et note de faim.
+**History**:
+Day-by-day summary: calories eaten, exercise expenditure and hunger note.

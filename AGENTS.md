@@ -1,5 +1,8 @@
 # AGENTS.md
 
+## Language
+Use English everywhere; do not use French words unless specifically requested. Two exceptions stay in French: on-screen text and food names. Do not translate them.
+
 ## Agent skills
 
 ### Issue tracker

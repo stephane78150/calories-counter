@@ -1,28 +1,28 @@
-# Compteur de calories
+# Calorie counter
 
-Application Blazor (.NET 10) + Entity Framework Core sur SQL Server LocalDB. Vocabulaire : `GLOSSARY.md`.
+Blazor (.NET 10) + Entity Framework Core application on SQL Server LocalDB. Vocabulary: `GLOSSARY.md`.
 
-## Lancer
+## Run
 
-Double-cliquer sur `lancer.cmd` : le navigateur s'ouvre sur http://localhost:5053. Fermer la fenêtre noire arrête l'application.
+Double-click `lancer.cmd`: the browser opens on http://localhost:5053. Closing the console window stops the application.
 
-## Modifier les données de référence
+## Edit the reference data
 
-Les deux fichiers sont dans `CaloriesCounter/`. Recharger la page (F5) suffit après une modification.
+Both files are in `CaloriesCounter/`. Reloading the page (F5) is enough after a change.
 
-- `aliments.json` : `unite` vaut `"g"` (valeurs pour 100 g) ou `"piece"` (valeurs par pièce). Les décimales s'écrivent avec un point.
-- `activites_sportives.json` : dépense pour 60 minutes de natation et pour 10 000 pas.
+- `aliments.json`: `unite` is `"g"` (values per 100 g) or `"piece"` (values per piece). Decimals are written with a dot.
+- `activites_sportives.json`: expenditure for 60 minutes of swimming and for 10,000 steps.
 
-Les valeurs sont copiées à la saisie : modifier un fichier ne change pas les journées déjà enregistrées.
+Values are copied when recorded: editing a file does not change the days already saved.
 
-## Base de données
+## Database
 
-Base `CaloriesCounter` sur `(localdb)\MSSQLLocalDB`, créée au premier lancement.
+`CaloriesCounter` database on `(localdb)\MSSQLLocalDB`, created on first launch.
 
-Pour tout effacer (par exemple après les essais), application arrêtée :
+To erase everything (after trying things out, for instance), with the application stopped:
 
 ```
 sqlcmd -S "(localdb)\MSSQLLocalDB" -Q "DROP DATABASE CaloriesCounter"
 ```
 
-La base est créée sans migrations EF Core : si le modèle de données change, il faudra la recréer ou passer aux migrations.
+The database is created without EF Core migrations: if the data model changes, it has to be recreated or the project has to move to migrations.
