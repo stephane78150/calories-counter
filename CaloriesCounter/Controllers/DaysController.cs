@@ -16,6 +16,12 @@ public class DaysController(DayService days) : ControllerBase
     /// <summary>The body of an intake to add: the meal name, the food name and the quantity.</summary>
     public record IntakeRequest(string? Meal, string? Food, decimal? Quantity);
 
+    /// <summary>The body of the activity of a day: the swimming minutes and the steps.</summary>
+    public record ActivityRequest(int? SwimmingMinutes, int? Steps);
+
+    /// <summary>The body of the hunger note of a day.</summary>
+    public record HungerNoteRequest(string? Note);
+
     [HttpGet("{date}")]
     public async Task<IActionResult> GetDay(string date)
     {
@@ -58,6 +64,41 @@ public class DaysController(DayService days) : ControllerBase
         }
 
         return Ok(DayView.From(await days.DeleteIntake(parsed, intakeId)));
+    }
+
+    /// <summary>Records the activity and answers the Day, whose exercise expenditure is then the new one.</summary>
+    [HttpPut("{date}/activity")]
+    public async Task<IActionResult> RecordActivity(string date, [FromBody] ActivityRequest request)
+    {
+        if (!TryParseDate(date, out var parsed))
+        {
+            return BadDate();
+        }
+
+        if (request.SwimmingMinutes is null || request.Steps is null)
+        {
+            return BadRequest(new ErrorBody("Renseignez les minutes de natation et le nombre de pas."));
+        }
+
+        return Ok(DayView.From(await days.RecordActivity(parsed, request.SwimmingMinutes.Value, request.Steps.Value)));
+    }
+
+    /// <summary>Records the hunger note only: it never writes the activity of the day.</summary>
+    [HttpPut("{date}/hunger-note")]
+    public async Task<IActionResult> RecordHungerNote(string date, [FromBody] HungerNoteRequest request)
+    {
+        if (!TryParseDate(date, out var parsed))
+        {
+            return BadDate();
+        }
+
+        if (request.Note is null)
+        {
+            return BadRequest(new ErrorBody("Renseignez la note de faim."));
+        }
+
+        await days.RecordHungerNote(parsed, request.Note);
+        return NoContent();
     }
 
     private static bool TryParseDate(string date, out DateOnly parsed) =>

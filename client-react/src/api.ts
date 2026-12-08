@@ -126,6 +126,30 @@ export async function addIntake(date: string, input: IntakeInput): Promise<DayVi
   return response.json()
 }
 
+/** Records the activity of a date (null for a field left empty) and answers the Day with its new expenditure. */
+export async function recordActivity(
+  date: string,
+  activity: { swimmingMinutes: number | null; steps: number | null },
+): Promise<DayView> {
+  const response = await request(`/api/days/${date}/activity`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(activity),
+  })
+  if (!response.ok) throw await refusal(response)
+  return response.json()
+}
+
+/** Records the hunger note of a date. It never changes the activity of the day. */
+export async function recordHungerNote(date: string, note: string): Promise<void> {
+  const response = await request(`/api/days/${date}/hunger-note`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ note }),
+  })
+  if (!response.ok) throw await refusal(response)
+}
+
 /** Deletes an intake of a date and answers the Day with its new totals. */
 export async function deleteIntake(date: string, intakeId: number): Promise<DayView> {
   const response = await request(`/api/days/${date}/intakes/${intakeId}`, { method: 'DELETE' })

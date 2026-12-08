@@ -92,7 +92,10 @@ Then('je vois la dépense sportive {string}', async function (this: CalorieWorld
 })
 
 Then('je vois la note de faim {string}', async function (this: CalorieWorld, note: string) {
-  await this.page.getByText(note, { exact: true }).waitFor({ state: 'visible' })
+  // The note is an editable field, so its value is what the page shows.
+  const field = this.page.getByLabel('Note de faim', { exact: true })
+  await field.waitFor({ state: 'visible' })
+  assert.equal(await field.inputValue(), note)
 })
 
 Then('la date affichée est aujourd\'hui', async function (this: CalorieWorld) {

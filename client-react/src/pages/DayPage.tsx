@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { deleteIntake, getDay, type DayView } from '../api'
-import { MEAL_LABELS, grams, kcal, longDate, number, quantityLabel, todayIso, totalsLabels } from '../format'
+import { MEAL_LABELS, grams, kcal, longDate, quantityLabel, todayIso, totalsLabels } from '../format'
+import { ActivitySection } from './ActivitySection'
 import { AddIntakeForm } from './AddIntakeForm'
 
 const messageOf = (failure: unknown) => (failure instanceof Error ? failure.message : 'Une erreur est survenue.')
@@ -134,19 +135,7 @@ export function DayPage() {
             </table>
           </section>
 
-          <section aria-label="Activité" className="flex flex-col gap-2">
-            <h2 className="text-lg font-semibold">Activité</h2>
-            <p>Natation (minutes) : {number(day.activity.swimmingMinutes)}</p>
-            <p>Pas : {number(day.activity.steps)}</p>
-            <p>
-              Dépense sportive : <strong>{kcal(day.exerciseExpenditure)}</strong>
-            </p>
-          </section>
-
-          <section aria-label="Note de faim" className="flex flex-col gap-2">
-            <h2 className="text-lg font-semibold">Note de faim</h2>
-            <p className="whitespace-pre-line">{day.hungerNote || 'Aucune note pour cette journée.'}</p>
-          </section>
+          <ActivitySection key={date} date={date} day={day} onSaved={showDay} />
         </>
       )}
     </div>

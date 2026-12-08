@@ -112,3 +112,33 @@ export const removeIntake = (stored: StoredDay, id: number): StoredDay => ({
   ...stored,
   intakes: stored.intakes.filter((intake) => intake.id !== id),
 })
+
+// The rates of exercise_rates.yaml: the expenditure of 60 minutes of swimming, and of 10,000 steps.
+const SWIMMING_KCAL_PER_60_MIN = 500
+const STEPS_KCAL_PER_10000 = 400
+
+/** Records the activity: the values are checked first, then the expenditure is computed from the rates. */
+export function recordActivity(stored: StoredDay, swimmingMinutes: number | null | undefined, steps: number | null | undefined): StoredDay {
+  if (swimmingMinutes == null || steps == null) {
+    throw new MockRejection(400, 'Renseignez les minutes de natation et le nombre de pas.')
+  }
+  if (!(swimmingMinutes >= 0 && swimmingMinutes <= 1440)) {
+    throw new MockRejection(400, 'Les minutes de natation doivent être comprises entre 0 et 1440.')
+  }
+  if (!(steps >= 0 && steps <= 200000)) {
+    throw new MockRejection(400, 'Le nombre de pas doit être compris entre 0 et 200000.')
+  }
+  return {
+    ...stored,
+    activity: { swimmingMinutes, steps },
+    exerciseExpenditure:
+      (SWIMMING_KCAL_PER_60_MIN * swimmingMinutes) / 60 + (STEPS_KCAL_PER_10000 * steps) / 10000,
+  }
+}
+
+/** Records the hunger note only: the activity of the day is left as it is. */
+export function recordHungerNote(stored: StoredDay, note: string | null | undefined): StoredDay {
+  if (note == null) throw new MockRejection(400, 'Renseignez la note de faim.')
+  if (note.length > 1000) throw new MockRejection(400, 'La note de faim ne peut pas dépasser 1000 caractères.')
+  return { ...stored, hungerNote: note }
+}

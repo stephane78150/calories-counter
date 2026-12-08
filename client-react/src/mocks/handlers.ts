@@ -6,6 +6,8 @@ import {
   addIntake,
   dayView,
   isIsoDate,
+  recordActivity,
+  recordHungerNote,
   removeIntake,
   type StoredDay,
 } from './days'
@@ -68,6 +70,33 @@ export const handlers = [
       const day = addIntake(storedDay(date), body.meal, body.food, body.quantity)
       saveDay(date, day)
       return json(dayView(date, day))
+    } catch (error) {
+      if (error instanceof MockRejection) return rejected(error)
+      throw error
+    }
+  }),
+  http.put('/api/days/:date/activity', async ({ params, request }) => {
+    if (!isSignedIn()) return unauthorized()
+    const date = String(params.date)
+    if (!isIsoDate(date)) return badDate()
+    const body = (await request.json()) as { swimmingMinutes?: number | null; steps?: number | null }
+    try {
+      const day = recordActivity(storedDay(date), body.swimmingMinutes, body.steps)
+      saveDay(date, day)
+      return json(dayView(date, day))
+    } catch (error) {
+      if (error instanceof MockRejection) return rejected(error)
+      throw error
+    }
+  }),
+  http.put('/api/days/:date/hunger-note', async ({ params, request }) => {
+    if (!isSignedIn()) return unauthorized()
+    const date = String(params.date)
+    if (!isIsoDate(date)) return badDate()
+    const body = (await request.json()) as { note?: string | null }
+    try {
+      saveDay(date, recordHungerNote(storedDay(date), body.note))
+      return new HttpResponse(null, { status: 204 })
     } catch (error) {
       if (error instanceof MockRejection) return rejected(error)
       throw error

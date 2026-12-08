@@ -17,6 +17,19 @@ When("j'ajoute la consommation", async function (this: CalorieWorld) {
   await this.page.getByRole('button', { name: 'Ajouter', exact: true }).click()
 })
 
+// Saving happens when the user leaves a field, so each entry ends by leaving it.
+When('je saisis {string} dans le champ {string}', async function (this: CalorieWorld, value: string, field: string) {
+  const input = this.page.getByLabel(field, { exact: true })
+  await input.fill(value)
+  await input.blur()
+})
+
+When('je saisis la note de faim {string}', async function (this: CalorieWorld, note: string) {
+  const field = this.page.getByLabel('Note de faim', { exact: true })
+  await field.fill(note)
+  await field.blur()
+})
+
 When("je supprime l'aliment {string}", async function (this: CalorieWorld, food: string) {
   await this.page.getByRole('row').filter({ hasText: food }).getByRole('button', { name: 'Supprimer', exact: true }).click()
 })
