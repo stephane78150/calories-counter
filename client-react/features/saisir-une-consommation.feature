@@ -1,0 +1,38 @@
+# language: fr
+Fonctionnalité: Saisir et supprimer une consommation
+
+  Scénario: Ajouter un aliment à un repas met la journée à jour
+    Étant donné que je suis connecté
+    Quand j'ouvre la journée du "2026-12-09"
+    Et que je choisis le repas "Déjeuner"
+    Et que je choisis l'aliment "Riz complet (sec)"
+    Et que je saisis la quantité "150"
+    Et que j'ajoute la consommation
+    Alors je vois l'aliment "Riz complet (sec)" en "150 g" pour "525 kcal"
+    Et je vois le repas "Déjeuner — 525 kcal"
+    Et je vois le total du jour "525 kcal"
+
+  Scénario: Le libellé de la quantité suit l'aliment choisi
+    Étant donné que je suis connecté
+    Quand j'ouvre la journée du "2026-12-09"
+    Et que je choisis l'aliment "Œuf dur"
+    Alors le champ de quantité s'appelle "Quantité (pièces)"
+    Et que je choisis l'aliment "Riz complet (sec)"
+    Alors le champ de quantité s'appelle "Quantité (g)"
+
+  Scénario: Supprimer une consommation la retire de la journée
+    Étant donné que la journée du "2026-12-08" est enregistrée
+    Et que je suis connecté
+    Quand j'ouvre la journée du "2026-12-08"
+    Et que je supprime l'aliment "Œuf dur"
+    Alors je ne vois plus l'aliment "Œuf dur"
+    Et je vois le total du jour "525 kcal"
+
+  Scénario: Une quantité refusée affiche son message et n'enregistre rien
+    Étant donné que je suis connecté
+    Quand j'ouvre la journée du "2026-12-09"
+    Et que je choisis l'aliment "Riz complet (sec)"
+    Et que je saisis la quantité "0"
+    Et que j'ajoute la consommation
+    Alors je vois l'erreur "La quantité doit être supérieure à 0 et au plus égale à 10000."
+    Et je vois le total du jour "0 kcal"

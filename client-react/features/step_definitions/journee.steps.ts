@@ -2,29 +2,30 @@ import { Given, Then, When } from '@cucumber/cucumber'
 import assert from 'node:assert/strict'
 import { BASE_URL, type CalorieWorld } from '../support/world.ts'
 
-// A recorded day, as the API returns it. The values are worked out by hand from foods.yaml,
-// so the page is checked against figures that do not come from the code under test:
-// 2 Œuf dur (67 kcal each) at breakfast; 150 g of Riz complet (sec) (350 kcal per 100 g) at lunch.
-const zero = { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 }
-
-function recordedDay(date: string) {
+// A recorded day, as the mock stores it (what the API keeps: the intakes, the activity and the note).
+// The values are worked out by hand from foods.yaml, so the page is checked against figures that
+// do not come from the code under test: 2 Œuf dur (67 kcal each) at breakfast, and 150 g of
+// Riz complet (sec) (350 kcal per 100 g) at lunch. The totals are computed by the mock, as the API does.
+function recordedDay() {
   return {
-    date,
-    meals: [
+    intakes: [
       {
+        id: 1,
         meal: 'Breakfast',
-        total: { calories: 134, protein: 13.6, carbs: 0.6, fat: 8.6, fiber: 0 },
-        intakes: [{ id: 1, food: 'Œuf dur', quantity: 2, unit: 'piece', values: { calories: 134, protein: 13.6, carbs: 0.6, fat: 8.6, fiber: 0 } }],
+        food: 'Œuf dur',
+        quantity: 2,
+        unit: 'piece',
+        values: { calories: 134, protein: 13.6, carbs: 0.6, fat: 8.6, fiber: 0 },
       },
       {
+        id: 2,
         meal: 'Lunch',
-        total: { calories: 525, protein: 10.5, carbs: 107.1, fat: 4.2, fiber: 7.5 },
-        intakes: [{ id: 2, food: 'Riz complet (sec)', quantity: 150, unit: 'g', values: { calories: 525, protein: 10.5, carbs: 107.1, fat: 4.2, fiber: 7.5 } }],
+        food: 'Riz complet (sec)',
+        quantity: 150,
+        unit: 'g',
+        values: { calories: 525, protein: 10.5, carbs: 107.1, fat: 4.2, fiber: 7.5 },
       },
-      { meal: 'Dinner', total: zero, intakes: [] },
-      { meal: 'Snack', total: zero, intakes: [] },
     ],
-    total: { calories: 659, protein: 24.1, carbs: 107.7, fat: 12.8, fiber: 7.5 },
     activity: { swimmingMinutes: 60, steps: 10000 },
     exerciseExpenditure: 900,
     hungerNote: 'Fringale à 17h',
@@ -48,7 +49,7 @@ Given('la journée du {string} est enregistrée', async function (this: CalorieW
         localStorage.setItem(key, JSON.stringify(days))
       }
     },
-    { date, day: recordedDay(date) },
+    { date, day: recordedDay() },
   )
 })
 

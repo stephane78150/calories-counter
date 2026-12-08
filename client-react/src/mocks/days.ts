@@ -1,0 +1,114 @@
+// Stands in for the API's day logic in the mock (ADR 0006): it answers as the API does, with the same messages.
+// Only a few foods are known here, with the values of foods.yaml (per 100 g for "g", per piece for "piece").
+
+export type Unit = 'g' | 'piece'
+export type MealName = 'Breakfast' | 'Lunch' | 'Dinner' | 'Snack'
+export interface Values {
+  calories: number
+  protein: number
+  carbs: number
+  fat: number
+  fiber: number
+}
+
+export interface StoredIntake {
+  id: number
+  meal: MealName
+  food: string
+  quantity: number
+  unit: Unit
+  values: Values
+}
+
+export interface StoredDay {
+  intakes: StoredIntake[]
+  activity: { swimmingMinutes: number; steps: number }
+  exerciseExpenditure: number
+  hungerNote: string
+}
+
+export const MEALS: MealName[] = ['Breakfast', 'Lunch', 'Dinner', 'Snack']
+
+export const FOODS: { name: string; unit: Unit; values: Values }[] = [
+  { name: 'Œuf dur', unit: 'piece', values: { calories: 67, protein: 6.8, carbs: 0.3, fat: 4.3, fiber: 0 } },
+  { name: 'Riz complet (sec)', unit: 'g', values: { calories: 350, protein: 7, carbs: 71.4, fat: 2.8, fiber: 5 } },
+]
+
+export const EMPTY_DAY: StoredDay = {
+  intakes: [],
+  activity: { swimmingMinutes: 0, steps: 0 },
+  exerciseExpenditure: 0,
+  hungerNote: '',
+}
+
+const ZERO: Values = { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 }
+
+const sum = (values: Values[]): Values =>
+  values.reduce(
+    (total, v) => ({
+      calories: total.calories + v.calories,
+      protein: total.protein + v.protein,
+      carbs: total.carbs + v.carbs,
+      fat: total.fat + v.fat,
+      fiber: total.fiber + v.fiber,
+    }),
+    ZERO,
+  )
+
+/** A rejected request: the status and the French message the API would send. */
+export class MockRejection extends Error {
+  readonly status: number
+
+  constructor(status: number, message: string) {
+    super(message)
+    this.status = status
+  }
+}
+
+export const isIsoDate = (date: string) => /^\d{4}-\d{2}-\d{2}$/.test(date) && !Number.isNaN(Date.parse(date))
+
+/** The Day as the API returns it: every meal, with its intakes and totals. */
+export function dayView(date: string, stored: StoredDay) {
+  return {
+    date,
+    meals: MEALS.map((meal) => {
+      const intakes = stored.intakes.filter((intake) => intake.meal === meal)
+      return {
+        meal,
+        total: sum(intakes.map((intake) => intake.values)),
+        intakes: intakes.map(({ id, food, quantity, unit, values }) => ({ id, food, quantity, unit, values })),
+      }
+    }),
+    total: sum(stored.intakes.map((intake) => intake.values)),
+    activity: stored.activity,
+    exerciseExpenditure: stored.exerciseExpenditure,
+    hungerNote: stored.hungerNote,
+  }
+}
+
+/** Adds an intake the way DayService does: the food first, then the quantity, then the values are copied. */
+export function addIntake(stored: StoredDay, meal: unknown, food: unknown, quantity: unknown): StoredDay {
+  if (meal == null || food == null || quantity == null) {
+    throw new MockRejection(400, "Renseignez le repas, l'aliment et la quantité.")
+  }
+  if (!MEALS.includes(meal as MealName)) throw new MockRejection(400, 'Choisissez un repas dans la liste.')
+  const reference = FOODS.find((f) => f.name === food)
+  if (!reference) throw new MockRejection(400, 'Choisissez un aliment dans la liste.')
+  const amount = Number(quantity)
+  if (!(amount > 0 && amount <= 10000)) {
+    throw new MockRejection(400, 'La quantité doit être supérieure à 0 et au plus égale à 10000.')
+  }
+
+  const factor = reference.unit === 'g' ? amount / 100 : amount
+  const values = Object.fromEntries(Object.entries(reference.values).map(([k, v]) => [k, v * factor])) as unknown as Values
+  const id = Math.max(0, ...stored.intakes.map((intake) => intake.id)) + 1
+  return {
+    ...stored,
+    intakes: [...stored.intakes, { id, meal: meal as MealName, food: reference.name, quantity: amount, unit: reference.unit, values }],
+  }
+}
+
+export const removeIntake = (stored: StoredDay, id: number): StoredDay => ({
+  ...stored,
+  intakes: stored.intakes.filter((intake) => intake.id !== id),
+})

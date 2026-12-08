@@ -1,7 +1,14 @@
 // Formatting of the values the API returns: the totals are computed by the API, the SPA only shows them.
 // Same wording and number format as the former Blazor pages (French).
 
-import type { IntakeView, NutritionalTotals } from './api'
+import type { IntakeView, MealName, NutritionalTotals } from './api'
+
+export const MEAL_LABELS: Record<MealName, string> = {
+  Breakfast: 'Petit-déjeuner',
+  Lunch: 'Déjeuner',
+  Dinner: 'Dîner',
+  Snack: 'Collation',
+}
 
 const integer = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 })
 const oneDecimal = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })

@@ -1,29 +1,34 @@
 import { http, HttpResponse, passthrough } from 'msw'
+import {
+  EMPTY_DAY,
+  FOODS,
+  MockRejection,
+  addIntake,
+  dayView,
+  isIsoDate,
+  removeIntake,
+  type StoredDay,
+} from './days'
 
 // The password the acceptance tests sign in with: the application's default (ADR 0004).
 export const MOCK_PASSWORD = 'local-test-only'
 
 // Stands in for the session cookie: kept in localStorage so it survives a page reload, as the cookie does.
 const SESSION_KEY = 'mock-session'
-
 const isSignedIn = () => localStorage.getItem(SESSION_KEY) === 'signed-in'
 
 // Stands in for the database: the recorded days, keyed by date (yyyy-mm-dd), kept in localStorage.
 const DAYS_KEY = 'mock-days'
+const readDays = (): Record<string, StoredDay> => JSON.parse(localStorage.getItem(DAYS_KEY) ?? '{}')
+const storedDay = (date: string): StoredDay => readDays()[date] ?? EMPTY_DAY
+const saveDay = (date: string, day: StoredDay) => {
+  localStorage.setItem(DAYS_KEY, JSON.stringify({ ...readDays(), [date]: day }))
+}
 
-const readDays = (): Record<string, unknown> => JSON.parse(localStorage.getItem(DAYS_KEY) ?? '{}')
-
-const ZERO = { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 }
-
-// What the API answers for a date with nothing recorded: every meal, with no intakes.
-const emptyDay = (date: string) => ({
-  date,
-  meals: ['Breakfast', 'Lunch', 'Dinner', 'Snack'].map((meal) => ({ meal, total: ZERO, intakes: [] })),
-  total: ZERO,
-  activity: { swimmingMinutes: 0, steps: 0 },
-  exerciseExpenditure: 0,
-  hungerNote: '',
-})
+const json = (body: object, status = 200) => HttpResponse.json(body, { status })
+const rejected = (error: MockRejection) => json({ message: error.message }, error.status)
+const unauthorized = () => new HttpResponse(null, { status: 401 })
+const badDate = () => json({ message: 'La date doit être au format aaaa-mm-jj.' }, 400)
 
 export const handlers = [
   http.post('/api/session', async ({ request }) => {
@@ -41,11 +46,40 @@ export const handlers = [
     localStorage.removeItem(SESSION_KEY)
     return new HttpResponse(null, { status: 204 })
   }),
+  http.get('/api/foods', () => {
+    if (!isSignedIn()) return unauthorized()
+    const foods = [...FOODS]
+      .sort((a, b) => a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' }))
+      .map(({ name, unit }) => ({ name, unit }))
+    return json(foods)
+  }),
   http.get('/api/days/:date', ({ params }) => {
-    if (!isSignedIn()) return new HttpResponse(null, { status: 401 })
+    if (!isSignedIn()) return unauthorized()
     const date = String(params.date)
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return new HttpResponse(null, { status: 400 })
-    return HttpResponse.json(readDays()[date] ?? emptyDay(date))
+    if (!isIsoDate(date)) return badDate()
+    return json(dayView(date, storedDay(date)))
+  }),
+  http.post('/api/days/:date/intakes', async ({ params, request }) => {
+    if (!isSignedIn()) return unauthorized()
+    const date = String(params.date)
+    if (!isIsoDate(date)) return badDate()
+    const body = (await request.json()) as { meal?: unknown; food?: unknown; quantity?: unknown }
+    try {
+      const day = addIntake(storedDay(date), body.meal, body.food, body.quantity)
+      saveDay(date, day)
+      return json(dayView(date, day))
+    } catch (error) {
+      if (error instanceof MockRejection) return rejected(error)
+      throw error
+    }
+  }),
+  http.delete('/api/days/:date/intakes/:id', ({ params }) => {
+    if (!isSignedIn()) return unauthorized()
+    const date = String(params.date)
+    if (!isIsoDate(date)) return badDate()
+    const day = removeIntake(storedDay(date), Number(params.id))
+    saveDay(date, day)
+    return json(dayView(date, day))
   }),
   // Everything else (the app's own pages and assets) goes to the Vite dev server.
   http.all('*', () => passthrough()),

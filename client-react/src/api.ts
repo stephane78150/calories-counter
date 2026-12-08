@@ -81,9 +81,54 @@ export interface DayView {
   hungerNote: string
 }
 
+export interface FoodView {
+  name: string
+  unit: 'g' | 'piece'
+}
+
+/** A request the API refused: its message is the French text to show (ADR 0008). */
+export class ApiError extends Error {}
+
+async function refusal(response: Response): Promise<ApiError> {
+  const body = (await response.json().catch(() => null)) as { message?: unknown } | null
+  return new ApiError(typeof body?.message === 'string' ? body.message : `Erreur ${response.status}.`)
+}
+
 /** The Day of a date (yyyy-mm-dd). A date with nothing recorded comes back empty. */
 export async function getDay(date: string): Promise<DayView> {
   const response = await request(`/api/days/${date}`)
-  if (!response.ok) throw new Error(`La journée n'a pas pu être chargée (${response.status}).`)
+  if (!response.ok) throw await refusal(response)
+  return response.json()
+}
+
+/** The foods a meal can take, by name. */
+export async function getFoods(): Promise<FoodView[]> {
+  const response = await request('/api/foods')
+  if (!response.ok) throw await refusal(response)
+  return response.json()
+}
+
+export interface IntakeInput {
+  meal: MealName
+  food: string
+  /** null when the field is left empty: the API then answers that a field is missing. */
+  quantity: number | null
+}
+
+/** Records an intake on a date and answers the Day with its new totals. */
+export async function addIntake(date: string, input: IntakeInput): Promise<DayView> {
+  const response = await request(`/api/days/${date}/intakes`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  })
+  if (!response.ok) throw await refusal(response)
+  return response.json()
+}
+
+/** Deletes an intake of a date and answers the Day with its new totals. */
+export async function deleteIntake(date: string, intakeId: number): Promise<DayView> {
+  const response = await request(`/api/days/${date}/intakes/${intakeId}`, { method: 'DELETE' })
+  if (!response.ok) throw await refusal(response)
   return response.json()
 }

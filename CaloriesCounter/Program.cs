@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using CaloriesCounter.Controllers;
 using CaloriesCounter.Data;
 using CaloriesCounter.Repositories;
 using CaloriesCounter.Services;
@@ -41,7 +42,11 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     });
 builder.Services.AddAuthorization();
 // Controllers require a session by default; only the ones marked [AllowAnonymous] are open.
-builder.Services.AddControllers(options => options.Filters.Add(new AuthorizeFilter()));
+builder.Services.AddControllers(options =>
+{
+    options.Filters.Add(new AuthorizeFilter());
+    options.Filters.Add<ApiErrorFilter>();
+});
 
 var app = builder.Build();
 

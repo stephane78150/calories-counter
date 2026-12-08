@@ -1,22 +1,19 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { getDay, type DayView, type MealName } from '../api'
-import { grams, kcal, longDate, number, quantityLabel, todayIso, totalsLabels } from '../format'
+import { deleteIntake, getDay, type DayView } from '../api'
+import { MEAL_LABELS, grams, kcal, longDate, number, quantityLabel, todayIso, totalsLabels } from '../format'
+import { AddIntakeForm } from './AddIntakeForm'
 
-const MEAL_LABELS: Record<MealName, string> = {
-  Breakfast: 'Petit-déjeuner',
-  Lunch: 'Déjeuner',
-  Dinner: 'Dîner',
-  Snack: 'Collation',
-}
+const messageOf = (failure: unknown) => (failure instanceof Error ? failure.message : 'Une erreur est survenue.')
 
-/** « Journée »: the Day of a date, read-only for now. Without a date in the address, it shows today. */
+/** « Journée »: the Day of a date. Without a date in the address, it shows today. */
 export function DayPage() {
   const params = useParams()
   const navigate = useNavigate()
   const date = params.date ?? todayIso()
-  // The result is kept with its date: a Day of another date is never shown while the new one loads.
+  // The Day is kept with its date: a Day of another date is never shown while the new one loads.
   const [result, setResult] = useState<{ date: string; day?: DayView; error?: string } | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
 
   useEffect(() => {
     let current = true
@@ -25,9 +22,7 @@ export function DayPage() {
         if (current) setResult({ date, day })
       })
       .catch((failure: unknown) => {
-        if (current) {
-          setResult({ date, error: failure instanceof Error ? failure.message : 'La journée n\'a pas pu être chargée.' })
-        }
+        if (current) setResult({ date, error: messageOf(failure) })
       })
     return () => {
       current = false
@@ -37,6 +32,20 @@ export function DayPage() {
   const current = result?.date === date ? result : null
   const day = current?.day ?? null
   const error = current?.error ?? null
+
+  const showDay = (updated: DayView) => {
+    setActionError(null)
+    setResult({ date, day: updated })
+  }
+
+  async function removeIntake(intakeId: number) {
+    setActionError(null)
+    try {
+      showDay(await deleteIntake(date, intakeId))
+    } catch (failure) {
+      setActionError(messageOf(failure))
+    }
+  }
 
   return (
     <div className="flex flex-col gap-8">
@@ -65,6 +74,14 @@ export function DayPage() {
 
       {day && (
         <>
+          <AddIntakeForm date={date} onAdded={showDay} />
+
+          {actionError && (
+            <p role="alert" className="text-sm text-red-600">
+              {actionError}
+            </p>
+          )}
+
           {day.meals.map((meal) => (
             <section key={meal.meal} aria-label={MEAL_LABELS[meal.meal]} className="flex flex-col gap-2">
               <h2 className="text-lg font-semibold">{`${MEAL_LABELS[meal.meal]} — ${kcal(meal.total.calories)}`}</h2>
@@ -76,6 +93,15 @@ export function DayPage() {
                         <td className="py-2">{intake.food}</td>
                         <td className="py-2 text-right tabular-nums">{quantityLabel(intake)}</td>
                         <td className="py-2 text-right tabular-nums">{kcal(intake.values.calories)}</td>
+                        <td className="py-2 text-right">
+                          <button
+                            type="button"
+                            onClick={() => removeIntake(intake.id)}
+                            className="rounded px-2 py-1 text-slate-700 hover:bg-slate-200"
+                          >
+                            Supprimer
+                          </button>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
