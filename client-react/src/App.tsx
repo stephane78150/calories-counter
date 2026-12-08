@@ -3,7 +3,7 @@ import { RequireSession, SessionProvider } from './session'
 import { Shell } from './pages/Shell'
 import { SignInPage } from './pages/SignInPage'
 import { DayPage } from './pages/DayPage'
-import { HistoryPage } from './pages/PlaceholderPages'
+import { HistoryPage } from './pages/HistoryPage'
 
 export default function App() {
   return (

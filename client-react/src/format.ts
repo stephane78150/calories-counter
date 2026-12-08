@@ -35,6 +35,14 @@ export function longDate(isoDate: string): string {
   })
 }
 
+/** A yyyy-mm-dd date as History shows it: « mar. 08/12/2026 ». */
+export function shortDate(isoDate: string): string {
+  const [year, month, day] = isoDate.split('-').map(Number)
+  const weekday = new Date(Date.UTC(year, month - 1, day)).toLocaleDateString('fr-FR', { weekday: 'short', timeZone: 'UTC' })
+  const pad = (value: number) => String(value).padStart(2, '0')
+  return `${weekday} ${pad(day)}/${pad(month)}/${year}`
+}
+
 /** Today's date on this computer, as yyyy-mm-dd. */
 export function todayIso(): string {
   const now = new Date()

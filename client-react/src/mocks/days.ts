@@ -86,6 +86,21 @@ export function dayView(date: string, stored: StoredDay) {
   }
 }
 
+/** The History rows, newest first: the recorded days only, with their totals (HistoryService). */
+export function historyRows(days: Record<string, StoredDay>) {
+  const isRecorded = (day: StoredDay) =>
+    day.intakes.length > 0 || day.activity.swimmingMinutes > 0 || day.activity.steps > 0 || day.hungerNote !== ''
+  return Object.entries(days)
+    .filter(([, day]) => isRecorded(day))
+    .sort(([a], [b]) => (a < b ? 1 : a > b ? -1 : 0))
+    .map(([date, day]) => ({
+      date,
+      calories: dayView(date, day).total.calories,
+      expenditure: day.exerciseExpenditure,
+      note: day.hungerNote,
+    }))
+}
+
 /** Adds an intake the way DayService does: the food first, then the quantity, then the values are copied. */
 export function addIntake(stored: StoredDay, meal: unknown, food: unknown, quantity: unknown): StoredDay {
   if (meal == null || food == null || quantity == null) {

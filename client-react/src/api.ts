@@ -81,6 +81,21 @@ export interface DayView {
   hungerNote: string
 }
 
+/** One row of History: a recorded day with its totals (HistoryRow in the API). */
+export interface HistoryRow {
+  date: string
+  calories: number
+  expenditure: number
+  note: string
+}
+
+/** The recorded days, newest first. */
+export async function getHistory(): Promise<HistoryRow[]> {
+  const response = await request('/api/history')
+  if (!response.ok) throw await refusal(response)
+  return response.json()
+}
+
 export interface FoodView {
   name: string
   unit: 'g' | 'piece'

@@ -5,6 +5,7 @@ import {
   MockRejection,
   addIntake,
   dayView,
+  historyRows,
   isIsoDate,
   recordActivity,
   recordHungerNote,
@@ -54,6 +55,10 @@ export const handlers = [
       .sort((a, b) => a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' }))
       .map(({ name, unit }) => ({ name, unit }))
     return json(foods)
+  }),
+  http.get('/api/history', () => {
+    if (!isSignedIn()) return unauthorized()
+    return json(historyRows(readDays()))
   }),
   http.get('/api/days/:date', ({ params }) => {
     if (!isSignedIn()) return unauthorized()
