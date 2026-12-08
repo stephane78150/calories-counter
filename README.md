@@ -6,6 +6,50 @@ Blazor (.NET 10) + Entity Framework Core application on SQL Server LocalDB. Voca
 
 Double-click `start.cmd`: the browser opens on http://localhost:5053. Closing the console window stops the application.
 
+## Run the React app
+
+The React app (`client/`, TypeScript, Vite, Tailwind CSS) talks to the web API of the application. It needs Node.js (LTS) as well as .NET. Start the application first (above), then, in another console:
+
+```
+cd client
+npm install
+npm run dev
+```
+
+The app is then at http://localhost:5173. The dev server forwards `/api` calls to the application on http://localhost:5053; set `CALORIES_COUNTER_URL` to use another address.
+
+### Password
+
+Signing in asks for a single password, read from the `CALORIES_COUNTER_PASSWORD` environment variable. It defaults to `local-test-only`, which is public: only use the default on your own machine. Set the variable before starting the application to change it.
+
+## Tests
+
+### API tests (C#)
+
+```
+dotnet test CaloriesCounter.Tests
+```
+
+These start the application in memory on a throwaway LocalDB database, which is dropped afterwards.
+
+### Acceptance tests (React app)
+
+Run once, to install the browser used by the tests:
+
+```
+cd client
+npx playwright install chromium
+```
+
+Then:
+
+```
+cd client
+npm run test:acceptance
+```
+
+The tests start their own dev server in mock mode, on port 5174: the API is mocked in the browser, so the application does not need to run.
+
 ## Edit the reference data
 
 Both files are in `CaloriesCounter/`, written in YAML. Reloading the page (F5) is enough after a change. Decimals are written with a dot: a comma is rejected, with an error naming the file and the line.
@@ -14,12 +58,6 @@ Both files are in `CaloriesCounter/`, written in YAML. Reloading the page (F5) i
 - `exercise_rates.yaml`: `caloriesPer60MinutesSwimming` and `caloriesPer10000Steps`, the expenditure for 60 minutes of swimming and for 10,000 steps.
 
 Values are copied when recorded: editing a file does not change the days already saved.
-
-## Tests
-
-```
-dotnet test CaloriesCounter.Tests
-```
 
 ## Database
 
