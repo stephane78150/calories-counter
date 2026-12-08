@@ -1,5 +1,5 @@
 // Formatting of the values the API returns: the totals are computed by the API, the SPA only shows them.
-// Same wording and number format as the former Blazor pages (French).
+// French wording and number format, as the pages have always shown them.
 
 import type { IntakeView, MealName, NutritionalTotals } from './api'
 

@@ -4,7 +4,7 @@ ASP.NET Core web API (.NET 10) and Entity Framework Core on SQL Server LocalDB, 
 
 ## Run
 
-Double-click `start.cmd`: the application starts on http://localhost:5053 and the browser opens there. Closing the console window stops the application. The application only serves the web API for now: the Blazor pages were removed, and the React app will be served by the application once issue #14 is done.
+Double-click `start.cmd`: it builds the React app (the first time, it also runs `npm install` in `client-react/`), then starts the application on http://localhost:5053 and opens the browser there. The application serves both the React app and the web API on that one address. Closing the console window stops the application. The build output goes to `CaloriesCounter/wwwroot`, which git ignores (ADR 0009).
 
 ## Run the React app
 
@@ -52,7 +52,7 @@ The tests start their own dev server in mock mode, on port 5174: the API is mock
 
 ## Edit the reference data
 
-Both files are in `CaloriesCounter/`, written in YAML. The pages that show this data are being rebuilt in React (issues #10 to #13), so changes are visible there once they land. Decimals are written with a dot: a comma is rejected, with an error naming the file and the line.
+Both files are in `CaloriesCounter/`, written in YAML. Changes are visible in the React app on the next page load. Decimals are written with a dot: a comma is rejected, with an error naming the file and the line.
 
 - `foods.yaml`: one block per food, one field per line: `name`, `unit`, `calories`, `protein`, `carbs`, `fat` and `fiber`. `unit` is `g` (values per 100 g) or `piece` (values per piece).
 - `exercise_rates.yaml`: `caloriesPer60MinutesSwimming` and `caloriesPer10000Steps`, the expenditure for 60 minutes of swimming and for 10,000 steps.

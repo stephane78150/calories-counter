@@ -10,16 +10,17 @@ namespace CaloriesCounter.Tests.Api;
 /// Runs the whole application in memory. The database is a throwaway one, created for this factory
 /// and deleted when it is disposed, so the application's own database is never touched.
 /// When <paramref name="foodsYaml"/> or <paramref name="ratesYaml"/> is given, the application reads that content
-/// instead of its own file, from a throwaway folder that is deleted with the factory.
+/// instead of its own file. When <paramref name="withReactApp"/> is set, the application serves a stand-in React app
+/// (a wwwroot folder with an index.html). Both use a throwaway content folder, deleted with the factory.
 /// </summary>
-public class ApiFactory(string? password = null, string? foodsYaml = null, string? ratesYaml = null) : WebApplicationFactory<Program>
+public class ApiFactory(string? password = null, string? foodsYaml = null, string? ratesYaml = null, bool withReactApp = false) : WebApplicationFactory<Program>
 {
     private readonly string connectionString =
         $"Server=(localdb)\\MSSQLLocalDB;Database=CaloriesCounter_Tests_{Guid.NewGuid():N};Trusted_Connection=True";
 
-    private readonly string? referenceFolder = foodsYaml is null && ratesYaml is null
+    private readonly string? contentFolder = foodsYaml is null && ratesYaml is null && !withReactApp
         ? null
-        : CreateReferenceFolder(foodsYaml, ratesYaml);
+        : CreateContentFolder(foodsYaml, ratesYaml, withReactApp);
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -29,9 +30,13 @@ public class ApiFactory(string? password = null, string? foodsYaml = null, strin
             settings["CALORIES_COUNTER_PASSWORD"] = password;
         }
         builder.ConfigureAppConfiguration(config => config.AddInMemoryCollection(settings));
-        if (referenceFolder is not null)
+        if (contentFolder is not null)
         {
-            builder.UseContentRoot(referenceFolder);
+            builder.UseContentRoot(contentFolder);
+            if (withReactApp)
+            {
+                builder.UseWebRoot(Path.Combine(contentFolder, "wwwroot"));
+            }
         }
     }
 
@@ -43,19 +48,26 @@ public class ApiFactory(string? password = null, string? foodsYaml = null, strin
             var options = new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(connectionString).Options;
             using var db = new AppDbContext(options);
             db.Database.EnsureDeleted();
-            if (referenceFolder is not null && Directory.Exists(referenceFolder))
+            if (contentFolder is not null && Directory.Exists(contentFolder))
             {
-                Directory.Delete(referenceFolder, recursive: true);
+                Directory.Delete(contentFolder, recursive: true);
             }
         }
     }
 
-    // The files that are not replaced are copied from the shipped ones.
-    private static string CreateReferenceFolder(string? foodsYaml, string? ratesYaml)
+    // The reference files that are not replaced are copied from the shipped ones.
+    private static string CreateContentFolder(string? foodsYaml, string? ratesYaml, bool withReactApp)
     {
-        var folder = Directory.CreateTempSubdirectory("calories-reference").FullName;
+        var folder = Directory.CreateTempSubdirectory("calories-content").FullName;
         CopyOrWrite("foods.yaml", foodsYaml, folder);
         CopyOrWrite("exercise_rates.yaml", ratesYaml, folder);
+        if (withReactApp)
+        {
+            var wwwroot = Directory.CreateDirectory(Path.Combine(folder, "wwwroot")).FullName;
+            Directory.CreateDirectory(Path.Combine(wwwroot, "assets"));
+            File.WriteAllText(Path.Combine(wwwroot, "index.html"), "<!doctype html><title>Compteur de calories</title>");
+            File.WriteAllText(Path.Combine(wwwroot, "assets", "app.js"), "console.log('app');");
+        }
         return folder;
     }
 

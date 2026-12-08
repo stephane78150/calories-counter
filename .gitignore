@@ -480,3 +480,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Build output of the React app, served by the application (ADR 0009)
+CaloriesCounter/wwwroot/

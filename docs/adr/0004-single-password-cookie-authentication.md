@@ -7,3 +7,4 @@ The application has a single user and no user store: signing in takes only a pas
 - The default password is public: it is only suitable for running the application locally.
 - A request without a valid session gets a 401 response, never a redirect.
 - SameSite=Strict is the protection against cross-site request forgery.
+- The React app's pages are served without a session. Its route guard sends a visitor without a session to the sign-in page (ADR 0009).

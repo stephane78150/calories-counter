@@ -56,10 +56,19 @@ using (var db = app.Services.GetRequiredService<IDbContextFactory<AppDbContext>>
     db.Database.EnsureCreated();
 }
 
+// The React app, built into wwwroot (ADR 0009). Its files are served before routing, as they are: they are public.
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+// Every page address answers the React app, so that reloads and deep links work (ADR 0009). It is an address
+// without a dot and outside the API: a file address (with a dot) is left to the static files, and an unknown
+// API address keeps its 404.
+app.MapFallbackToFile("{*path:regex(^(?!api(/|$))[^.]*$)}", "index.html");
 
 // Used by start.cmd.
 if (args.Contains("--open"))
