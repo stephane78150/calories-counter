@@ -9,6 +9,12 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.*" />
+    <PackageReference Include="YamlDotNet" Version="18.1.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Reference data: copied next to the application, as the Web SDK only does that for JSON. -->
+    <Content Include="*.yaml" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

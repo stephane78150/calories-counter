@@ -1,0 +1,5 @@
+# Calories (kcal) burned for 60 minutes of swimming and for 10,000 steps.
+# Write decimals with a dot, never with a comma.
+
+caloriesPer60MinutesSwimming: 500
+caloriesPer10000Steps: 400

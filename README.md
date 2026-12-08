@@ -8,12 +8,18 @@ Double-click `start.cmd`: the browser opens on http://localhost:5053. Closing th
 
 ## Edit the reference data
 
-Both files are in `CaloriesCounter/`. Reloading the page (F5) is enough after a change.
+Both files are in `CaloriesCounter/`, written in YAML. Reloading the page (F5) is enough after a change. Decimals are written with a dot: a comma is rejected, with an error naming the file and the line.
 
-- `foods.json`: each food has `name`, `unit`, `calories`, `protein`, `carbs`, `fat` and `fiber`. `unit` is `"g"` (values per 100 g) or `"piece"` (values per piece). Decimals are written with a dot.
-- `exercise_rates.json`: `caloriesPer60MinutesSwimming` and `caloriesPer10000Steps`, the expenditure for 60 minutes of swimming and for 10,000 steps.
+- `foods.yaml`: one block per food, one field per line: `name`, `unit`, `calories`, `protein`, `carbs`, `fat` and `fiber`. `unit` is `g` (values per 100 g) or `piece` (values per piece).
+- `exercise_rates.yaml`: `caloriesPer60MinutesSwimming` and `caloriesPer10000Steps`, the expenditure for 60 minutes of swimming and for 10,000 steps.
 
 Values are copied when recorded: editing a file does not change the days already saved.
+
+## Tests
+
+```
+dotnet test CaloriesCounter.Tests
+```
 
 ## Database
 
