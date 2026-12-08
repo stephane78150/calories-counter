@@ -2,7 +2,7 @@ import type { Unit } from '../api'
 import { IconButton } from './Button'
 import { surfaceClass } from './Card'
 
-const pictureClass = 'size-16 shrink-0 rounded-card sm:row-span-2 sm:size-24'
+const pictureClass = 'size-16 shrink-0 rounded-card [grid-area:picture] sm:size-24'
 const iconProps = {
   'aria-hidden': true,
   viewBox: '0 0 24 24',
@@ -78,7 +78,9 @@ export function FoodCard({
   return (
     <article
       aria-label={name}
-      className={`relative grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 gap-y-3 p-4 ${surfaceClass}`}
+      // Three layouts: the table under everything on a phone, under the name beside the picture on a tablet, and in
+      // a column of its own between the name and the cross on a wide screen, so the width of the card is used.
+      className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-4 gap-y-3 p-4 [grid-template-areas:'picture_food_remove'_'values_values_values'] sm:[grid-template-areas:'picture_food_remove'_'picture_values_values'] lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,24rem)_auto] lg:items-center lg:[grid-template-areas:'picture_food_values_remove'] ${surfaceClass}`}
     >
       {imageUrl ? (
         <img src={imageUrl} alt={`Illustration : ${name}`} className={pictureClass} />
@@ -91,7 +93,7 @@ export function FoodCard({
         </span>
       )}
 
-      <div className={`flex min-w-0 flex-col gap-2 ${onRemove ? 'pr-10' : ''}`}>
+      <div className="flex min-w-0 flex-col gap-2 [grid-area:food]">
         <h3 className="font-semibold text-ink [overflow-wrap:anywhere]">{name}</h3>
         <p className="flex flex-wrap items-center gap-2 text-sm tabular-nums">
           <span className="inline-flex items-center gap-1.5 rounded-control border border-line-strong bg-surface px-2.5 py-1 font-medium text-ink-soft">
@@ -105,8 +107,7 @@ export function FoodCard({
         </p>
       </div>
 
-      {/* Beside the picture from a small tablet on, under it on a phone, where the four columns need the full width. */}
-      <table className="col-span-2 w-full table-fixed border-collapse text-center text-sm tabular-nums sm:col-span-1 sm:col-start-2 sm:max-w-md">
+      <table className="w-full table-fixed border-collapse text-center text-sm tabular-nums [grid-area:values]">
         <thead>
           <tr>
             {values.map(([label]) => (
@@ -128,7 +129,7 @@ export function FoodCard({
       </table>
 
       {onRemove && (
-        <IconButton label="Supprimer" variant="danger" className="absolute right-2 top-2" onClick={onRemove}>
+        <IconButton label="Supprimer" variant="danger" className="-mr-2 -mt-2 [grid-area:remove] lg:self-start" onClick={onRemove}>
           <CrossIcon />
         </IconButton>
       )}
