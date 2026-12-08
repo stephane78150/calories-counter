@@ -1,7 +1,14 @@
 # AGENTS.md
 
 ## Language
-Use English everywhere; do not use French words unless specifically requested. Two exceptions stay in French: on-screen text and food names. Do not translate them.
+Write everything in English: code, identifiers, routes, comments, commit messages, issues, pull requests and documentation.
+
+Three things stay in French and are never translated:
+- On-screen text: what the app shows to the user, and the text the acceptance tests quote.
+- Food names.
+- Gherkin feature files (`client-react/features/`), written in French as ADR 0005 sets. Their keywords and steps are French too.
+
+Use French anywhere else only when the user specifically asks for it.
 
 ## Agent skills
 

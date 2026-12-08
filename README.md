@@ -1,17 +1,17 @@
 # Calorie counter
 
-Blazor (.NET 10) + Entity Framework Core application on SQL Server LocalDB. Vocabulary: `GLOSSARY.md`.
+ASP.NET Core web API (.NET 10) and Entity Framework Core on SQL Server LocalDB, with a React app in `client-react/`. Vocabulary: `GLOSSARY.md`.
 
 ## Run
 
-Double-click `start.cmd`: the browser opens on http://localhost:5053. Closing the console window stops the application.
+Double-click `start.cmd`: the application starts on http://localhost:5053 and the browser opens there. Closing the console window stops the application. The application only serves the web API for now: the Blazor pages were removed, and the React app will be served by the application once issue #14 is done.
 
 ## Run the React app
 
-The React app (`client/`, TypeScript, Vite, Tailwind CSS) talks to the web API of the application. It needs Node.js (LTS) as well as .NET. Start the application first (above), then, in another console:
+The React app (`client-react/`, TypeScript, Vite, Tailwind CSS) talks to the web API of the application. It needs Node.js (LTS) as well as .NET. Start the application first (above), then, in another console:
 
 ```
-cd client
+cd client-react
 npm install
 npm run dev
 ```
@@ -37,14 +37,14 @@ These start the application in memory on a throwaway LocalDB database, which is 
 Run once, to install the browser used by the tests:
 
 ```
-cd client
+cd client-react
 npx playwright install chromium
 ```
 
 Then:
 
 ```
-cd client
+cd client-react
 npm run test:acceptance
 ```
 
@@ -52,7 +52,7 @@ The tests start their own dev server in mock mode, on port 5174: the API is mock
 
 ## Edit the reference data
 
-Both files are in `CaloriesCounter/`, written in YAML. Reloading the page (F5) is enough after a change. Decimals are written with a dot: a comma is rejected, with an error naming the file and the line.
+Both files are in `CaloriesCounter/`, written in YAML. The pages that show this data are being rebuilt in React (issues #10 to #13), so changes are visible there once they land. Decimals are written with a dot: a comma is rejected, with an error naming the file and the line.
 
 - `foods.yaml`: one block per food, one field per line: `name`, `unit`, `calories`, `protein`, `carbs`, `fat` and `fiber`. `unit` is `g` (values per 100 g) or `piece` (values per piece).
 - `exercise_rates.yaml`: `caloriesPer60MinutesSwimming` and `caloriesPer10000Steps`, the expenditure for 60 minutes of swimming and for 10,000 steps.

@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.Globalization;
-using CaloriesCounter.Components;
 using CaloriesCounter.Data;
 using CaloriesCounter.Repositories;
 using CaloriesCounter.Services;
@@ -14,8 +13,6 @@ CultureInfo.DefaultThreadCurrentCulture = CultureInfo.DefaultThreadCurrentUICult
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddRazorComponents()
-    .AddInteractiveServerComponents();
 builder.Services.AddDbContextFactory<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("Journal")));
 builder.Services.AddSingleton<IReferenceRepository>(new ReferenceRepository(builder.Environment.ContentRootPath));
@@ -54,20 +51,10 @@ using (var db = app.Services.GetRequiredService<IDbContextFactory<AppDbContext>>
     db.Database.EnsureCreated();
 }
 
-if (!app.Environment.IsDevelopment())
-{
-    app.UseExceptionHandler("/Error", createScopeForErrors: true);
-}
-app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
-
-app.UseAntiforgery();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapStaticAssets();
 app.MapControllers();
-app.MapRazorComponents<App>()
-    .AddInteractiveServerRenderMode();
 
 // Used by start.cmd.
 if (args.Contains("--open"))

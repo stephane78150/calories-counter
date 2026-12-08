@@ -1,6 +1,6 @@
 # Acceptance tests run the React application against an API mocked in the browser
 
-The Cucumber.js acceptance tests start the Vite dev server in mock mode, with `client/.env.test` setting `VITE_MOCK_API=true`. In that mode, MSW answers the SPA's API calls inside the browser, so no application is needed. Cucumber starts the dev server itself, on port 5174, so the tests do not depend on a server the developer runs by hand.
+The Cucumber.js acceptance tests start the Vite dev server in mock mode, with `client-react/.env.test` setting `VITE_MOCK_API=true`. In that mode, MSW answers the SPA's API calls inside the browser, so no application is needed. Cucumber starts the dev server itself, on port 5174, so the tests do not depend on a server the developer runs by hand.
 
 The mock stands in for the session cookie: it keeps the session in `localStorage`, so a page reload keeps the user signed in, as the real cookie does (ADR 0004).
 
