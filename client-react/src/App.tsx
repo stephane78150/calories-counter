@@ -2,7 +2,8 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { RequireSession, SessionProvider } from './session'
 import { Shell } from './pages/Shell'
 import { SignInPage } from './pages/SignInPage'
-import { HistoryPage, DayPage } from './pages/PlaceholderPages'
+import { DayPage } from './pages/DayPage'
+import { HistoryPage } from './pages/PlaceholderPages'
 
 export default function App() {
   return (
@@ -13,6 +14,7 @@ export default function App() {
           <Route element={<RequireSession />}>
             <Route element={<Shell />}>
               <Route path="/day" element={<DayPage />} />
+              <Route path="/day/:date" element={<DayPage />} />
               <Route path="/history" element={<HistoryPage />} />
             </Route>
           </Route>

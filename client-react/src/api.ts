@@ -46,3 +46,44 @@ export async function signIn(password: string): Promise<boolean> {
 export async function signOut(): Promise<void> {
   await request('/api/session', { method: 'DELETE' })
 }
+
+// The shapes the API returns (DayView and its parts in the API). Totals are computed by the API.
+export interface NutritionalTotals {
+  calories: number
+  protein: number
+  carbs: number
+  fat: number
+  fiber: number
+}
+
+export interface IntakeView {
+  id: number
+  food: string
+  quantity: number
+  unit: 'g' | 'piece'
+  values: NutritionalTotals
+}
+
+export type MealName = 'Breakfast' | 'Lunch' | 'Dinner' | 'Snack'
+
+export interface MealView {
+  meal: MealName
+  total: NutritionalTotals
+  intakes: IntakeView[]
+}
+
+export interface DayView {
+  date: string
+  meals: MealView[]
+  total: NutritionalTotals
+  activity: { swimmingMinutes: number; steps: number }
+  exerciseExpenditure: number
+  hungerNote: string
+}
+
+/** The Day of a date (yyyy-mm-dd). A date with nothing recorded comes back empty. */
+export async function getDay(date: string): Promise<DayView> {
+  const response = await request(`/api/days/${date}`)
+  if (!response.ok) throw new Error(`La journée n'a pas pu être chargée (${response.status}).`)
+  return response.json()
+}
