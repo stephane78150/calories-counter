@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getHistory, type HistoryRow } from '../api'
 import { kcal, shortDate } from '../format'
+import { Alert } from '../ui/Alert'
+import { Card } from '../ui/Card'
+import { cellClass, headCellClass, numericClass, tableClass } from '../ui/Table'
 
 /** « Historique »: the recorded days, newest first. Each date opens its Day. */
 export function HistoryPage() {
@@ -25,43 +28,44 @@ export function HistoryPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-xl font-semibold">Historique</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Historique</h1>
 
-      {result?.error && (
-        <p role="alert" className="text-sm text-red-600">
-          {result.error}
-        </p>
-      )}
+      {result?.error && <Alert>{result.error}</Alert>}
 
-      {!result && <p className="text-slate-500">Chargement…</p>}
+      {!result && <p className="text-muted">Chargement…</p>}
 
-      {result?.rows?.length === 0 && <p>Aucune journée enregistrée.</p>}
+      {result?.rows?.length === 0 && <Card>Aucune journée enregistrée.</Card>}
 
       {result?.rows && result.rows.length > 0 && (
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="text-left text-slate-600">
-              <th className="py-2 font-medium">Date</th>
-              <th className="py-2 text-right font-medium">Calories absorbées</th>
-              <th className="py-2 text-right font-medium">Dépense sportive</th>
-              <th className="py-2 font-medium">Note de faim</th>
-            </tr>
-          </thead>
-          <tbody>
-            {result.rows.map((row) => (
-              <tr key={row.date} className="border-t border-slate-200">
-                <td className="py-2">
-                  <Link to={`/day/${row.date}`} className="underline hover:text-slate-600">
-                    {shortDate(row.date)}
-                  </Link>
-                </td>
-                <td className="py-2 text-right tabular-nums">{kcal(row.calories)}</td>
-                <td className="py-2 text-right tabular-nums">{kcal(row.expenditure)}</td>
-                <td className="whitespace-pre-line py-2">{row.note}</td>
+        <Card flush className="overflow-x-auto">
+          <table className={tableClass}>
+            <thead>
+              <tr>
+                <th className={headCellClass}>Date</th>
+                <th className={`${headCellClass} text-right`}>Calories absorbées</th>
+                <th className={`${headCellClass} text-right`}>Dépense sportive</th>
+                <th className={headCellClass}>Note de faim</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {result.rows.map((row) => (
+                <tr key={row.date} className="transition-colors hover:bg-brand-50/60">
+                  <td className={cellClass}>
+                    <Link
+                      to={`/day/${row.date}`}
+                      className="font-medium text-brand-700 underline decoration-brand-200 underline-offset-4 hover:decoration-brand-600"
+                    >
+                      {shortDate(row.date)}
+                    </Link>
+                  </td>
+                  <td className={`${cellClass} ${numericClass}`}>{kcal(row.calories)}</td>
+                  <td className={`${cellClass} ${numericClass}`}>{kcal(row.expenditure)}</td>
+                  <td className={`${cellClass} whitespace-pre-line text-ink-soft`}>{row.note}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Card>
       )}
     </div>
   )

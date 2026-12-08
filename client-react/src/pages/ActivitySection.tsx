@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { recordActivity, recordHungerNote, type DayView } from '../api'
 import { kcal } from '../format'
+import { Alert } from '../ui/Alert'
+import { Card, SectionTitle } from '../ui/Card'
+import { Field, controlClass } from '../ui/Field'
 
 const messageOf = (failure: unknown) => (failure instanceof Error ? failure.message : 'Une erreur est survenue.')
 
@@ -37,17 +40,12 @@ export function ActivitySection({ date, day, onSaved }: { date: string; day: Day
   }
 
   return (
-    <>
-      <section aria-label="Activité" className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Activité</h2>
-        {activityError && (
-          <p role="alert" className="text-sm text-red-600">
-            {activityError}
-          </p>
-        )}
-        <div className="flex flex-wrap items-end gap-4">
-          <label className="flex flex-col gap-1 text-sm font-medium">
-            Natation (minutes)
+    <div className="grid gap-6 md:grid-cols-2">
+      <Card aria-label="Activité">
+        <SectionTitle>Activité</SectionTitle>
+        {activityError && <Alert>{activityError}</Alert>}
+        <div className="grid grid-cols-2 gap-4">
+          <Field label="Natation (minutes)">
             <input
               type="number"
               min={0}
@@ -55,11 +53,10 @@ export function ActivitySection({ date, day, onSaved }: { date: string; day: Day
               value={swimmingMinutes}
               onChange={(event) => setSwimmingMinutes(event.target.value)}
               onBlur={saveActivity}
-              className="w-32 rounded border border-slate-300 px-3 py-2 font-normal"
+              className={`${controlClass} tabular-nums`}
             />
-          </label>
-          <label className="flex flex-col gap-1 text-sm font-medium">
-            Pas
+          </Field>
+          <Field label="Pas">
             <input
               type="number"
               min={0}
@@ -67,22 +64,18 @@ export function ActivitySection({ date, day, onSaved }: { date: string; day: Day
               value={steps}
               onChange={(event) => setSteps(event.target.value)}
               onBlur={saveActivity}
-              className="w-40 rounded border border-slate-300 px-3 py-2 font-normal"
+              className={`${controlClass} tabular-nums`}
             />
-          </label>
+          </Field>
         </div>
-        <p>
-          Dépense sportive : <strong>{kcal(day.exerciseExpenditure)}</strong>
+        <p className="rounded-control bg-brand-50 px-4 py-3 text-sm text-ink-soft">
+          Dépense sportive : <strong className="font-semibold text-brand-800">{kcal(day.exerciseExpenditure)}</strong>
         </p>
-      </section>
+      </Card>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Note de faim</h2>
-        {noteError && (
-          <p role="alert" className="text-sm text-red-600">
-            {noteError}
-          </p>
-        )}
+      <Card>
+        <SectionTitle>Note de faim</SectionTitle>
+        {noteError && <Alert>{noteError}</Alert>}
         <textarea
           aria-label="Note de faim"
           rows={3}
@@ -90,10 +83,10 @@ export function ActivitySection({ date, day, onSaved }: { date: string; day: Day
           value={note}
           onChange={(event) => setNote(event.target.value)}
           onBlur={saveNote}
-          className="rounded border border-slate-300 px-3 py-2"
+          className={controlClass}
         />
-        <p className="text-sm text-slate-500">L'activité et la note sont enregistrées dès que vous quittez le champ.</p>
-      </section>
-    </>
+        <p className="text-xs text-muted">L'activité et la note sont enregistrées dès que vous quittez le champ.</p>
+      </Card>
+    </div>
   )
 }
