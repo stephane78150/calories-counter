@@ -8,4 +8,4 @@ The mock stands in for the session cookie: it keeps the session in `localStorage
 
 - The mock is written by hand and must answer as the API does (204 when signed in, 401 otherwise). ADR 0005 already notes that the two can drift.
 - Requests the mock does not handle pass through to the dev server.
-- Playwright needs its Chromium browser, installed once with `npx playwright install chromium`.
+- Playwright needs its Chromium browser, installed once with `pnpm exec playwright install chromium`.

@@ -1,0 +1,27 @@
+{
+  "name": "Calories Counter React",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:5-26-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/node:2": {
+      "version": "26",
+      "pnpmVersion": "12.21.0"
+    }
+  },
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/${localWorkspaceFolderBasename},type=bind",
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+  "remoteUser": "node",
+  "forwardPorts": [5173, 5174],
+  "portsAttributes": {
+    "5173": {
+      "label": "Vite dev server",
+      "onAutoForward": "notify"
+    },
+    "5174": {
+      "label": "Acceptance test server",
+      "onAutoForward": "silent"
+    }
+  },
+  "remoteEnv": {
+    "CALORIES_COUNTER_URL": "http://host.docker.internal:5053"
+  }
+}

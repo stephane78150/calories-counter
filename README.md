@@ -4,19 +4,23 @@ ASP.NET Core web API (.NET 11) and Entity Framework Core on SQL Server LocalDB, 
 
 ## Run
 
-Double-click `start.cmd`: it builds the React app (the first time, it also runs `npm install` in `client-react/`), then starts the application on http://localhost:5053 and opens the browser there. The application serves both the React app and the web API on that one address. Closing the console window stops the application. The build output goes to `api-dotnet/CaloriesCounter/wwwroot`, which git ignores (ADR 0009).
+Double-click `start.cmd`: it builds the React app (the first time, it also runs `pnpm install` in `client-react/`), then starts the application on http://localhost:5053 and opens the browser there. The application serves both the React app and the web API on that one address. Closing the console window stops the application. The build output goes to `api-dotnet/CaloriesCounter/wwwroot`, which git ignores (ADR 0009).
 
 ## Run the React app
 
-The React app (`client-react/`, TypeScript, Vite, Tailwind CSS) talks to the web API of the application. It needs Node.js (LTS) as well as .NET. Start the application first (above), then, in another console:
+The React app (`client-react/`, TypeScript, Vite, Tailwind CSS) talks to the web API of the application. It needs Node.js (LTS), pnpm, and .NET. Start the application first (above), then, in another console:
 
 ```
 cd client-react
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
 
 The app is then at http://localhost:5173. The dev server forwards `/api` calls to the application on http://localhost:5053; set `CALORIES_COUNTER_URL` to use another address.
+
+### React Dev Container
+
+`.devcontainer/devcontainer.json` defines a Node 26 container for the React app. To use it with WSL 2, enable the WSL 2 engine and your WSL distribution's integration in Docker Desktop, open the repository root in VS Code (so Git metadata is available in the container), and run **Dev Containers: Reopen in Container**. The container forwards ports 5173 and 5174. Start the API on the Windows host for `/api` requests; the container proxies them to `host.docker.internal:5053`.
 
 ### Opening the .NET code
 
@@ -42,14 +46,14 @@ Run once, to install the browser used by the tests:
 
 ```
 cd client-react
-npx playwright install chromium
+pnpm exec playwright install chromium
 ```
 
 Then:
 
 ```
 cd client-react
-npm run test:acceptance
+pnpm test:acceptance
 ```
 
 The tests start their own dev server in mock mode, on port 5174: the API is mocked in the browser, so the application does not need to run.
