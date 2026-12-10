@@ -4,7 +4,7 @@ The look of the React app is written with Tailwind CSS (v4) classes, used as the
 
 The palette is calm and food-related: `emerald` for actions and the active navigation, warm `stone` grays for surfaces, text and borders, `red` for errors, `blue` for the calories of a food card.
 
-The components that repeat across pages live in `client-react/src/ui/`: `Button` (and `IconButton`, a button that shows only an icon), `Field`, `QuantityInput` (one component per unit: pieces, grams, milliliters), `Card`, `Alert`, `FoodCard` and `ThemeToggle`. They are the only place where the classes of a button, a form control, a card, an error message or a food card are written. Pages compose them and only add layout (spacing, grid, flex) around them.
+The components that repeat across pages live in `client-react/src/ui/`: `Button` (and `IconButton`, a button that shows only an icon), `Field`, `QuantityInput` (one component per unit: pieces, grams, milliliters), `Card`, `Alert`, `FoodCard`, `LineChart` (ADR 0020) and `ThemeToggle`. They are the only place where the classes of a button, a form control, a card, an error message or a food card are written. Pages compose them and only add layout (spacing, grid, flex) around them.
 
 ## Consequences
 

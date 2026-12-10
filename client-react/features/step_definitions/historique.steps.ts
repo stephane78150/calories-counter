@@ -1,4 +1,4 @@
-import { Then, When } from '@cucumber/cucumber'
+import { Given, Then, When } from '@cucumber/cucumber'
 import assert from 'node:assert/strict'
 import { BASE_URL, type CalorieWorld } from '../support/world.ts'
 
@@ -34,3 +34,30 @@ Then(
     assert.ok(text.includes(note), `« ${note} » absent de la ligne : ${text}`)
   },
 )
+
+// The page reads today from the browser clock: it is fixed, so the 7 days of the chart are known.
+Given('nous sommes le {string}', async function (this: CalorieWorld, date: string) {
+  await this.page.clock.setFixedTime(new Date(`${date}T12:00:00`))
+})
+
+const points = (world: CalorieWorld, series: string) =>
+  world.page.getByRole('img', { name: new RegExp(`^${series}, `) })
+
+Then('la courbe {string} a 7 points, du {string} au {string}', async function (this: CalorieWorld, series: string, first: string, last: string) {
+  const found = points(this, series)
+  await found.first().waitFor({ state: 'visible' })
+  const names = await found.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('aria-label') ?? ''))
+  assert.equal(names.length, 7)
+  assert.ok(names[0].startsWith(`${series}, ${first} :`), names[0])
+  assert.ok(names[6].startsWith(`${series}, ${last} :`), names[6])
+})
+
+Then('la courbe {string} vaut {string} le {string}', async function (this: CalorieWorld, series: string, value: string, date: string) {
+  await this.page.getByRole('img', { name: `${series}, ${date} : ${value}`, exact: true }).waitFor({ state: 'visible' })
+})
+
+Then('la légende de la courbe nomme {string} et {string}', async function (this: CalorieWorld, first: string, second: string) {
+  const legend = this.page.getByRole('listitem').filter({ hasText: first })
+  await legend.waitFor({ state: 'visible' })
+  await this.page.getByRole('listitem').filter({ hasText: second }).waitFor({ state: 'visible' })
+})

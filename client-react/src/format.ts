@@ -53,6 +53,21 @@ export function shortDate(isoDate: string): string {
   return `${weekday} ${pad(day)}/${pad(month)}/${year}`
 }
 
+/** The `count` dates (yyyy-mm-dd) ending at `last`, oldest first. */
+export function lastDays(last: string, count: number): string[] {
+  const [year, month, day] = last.split('-').map(Number)
+  return Array.from({ length: count }, (_, index) => {
+    const date = new Date(Date.UTC(year, month - 1, day - (count - 1 - index)))
+    return date.toISOString().slice(0, 10)
+  })
+}
+
+/** A yyyy-mm-dd date as the axis of the chart shows it: « 08/12 ». */
+export function dayAndMonth(isoDate: string): string {
+  const [, month, day] = isoDate.split('-')
+  return `${day}/${month}`
+}
+
 /** Today's date on this computer, as yyyy-mm-dd. */
 export function todayIso(): string {
   const now = new Date()

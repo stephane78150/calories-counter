@@ -1,12 +1,26 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getHistory, type HistoryRow } from '../api'
-import { kcal, shortDate } from '../format'
+import { dayAndMonth, kcal, lastDays, shortDate, todayIso } from '../format'
 import { Alert } from '../ui/Alert'
-import { Card } from '../ui/Card'
+import { Card, SectionTitle } from '../ui/Card'
+import { LineChart } from '../ui/LineChart'
 import { cellClass, headCellClass, numericClass, tableClass } from '../ui/Table'
 
-/** « Historique »: the recorded days, newest first. Each date opens its Day. */
+const CHART_DAYS = 7
+
+/** The last 7 days ending today as chart points: a day with nothing recorded counts as zero. */
+function weekOf(rows: HistoryRow[]) {
+  const days = lastDays(todayIso(), CHART_DAYS)
+  const byDate = new Map(rows.map((row) => [row.date, row]))
+  return {
+    labels: days.map(dayAndMonth),
+    calories: days.map((date) => byDate.get(date)?.calories ?? 0),
+    expenditure: days.map((date) => byDate.get(date)?.expenditure ?? 0),
+  }
+}
+
+/** « Historique »: a chart of the last 7 days, then the recorded days, newest first. Each date opens its Day. */
 export function HistoryPage() {
   const [result, setResult] = useState<{ rows?: HistoryRow[]; error?: string } | null>(null)
 
@@ -33,6 +47,8 @@ export function HistoryPage() {
       {result?.error && <Alert>{result.error}</Alert>}
 
       {!result && <p className="text-stone-600">Chargement…</p>}
+
+      {result?.rows && <WeekChart rows={result.rows} />}
 
       {result?.rows?.length === 0 && <Card>Aucune journée enregistrée.</Card>}
 
@@ -68,5 +84,37 @@ export function HistoryPage() {
         </Card>
       )}
     </div>
+  )
+}
+
+function WeekChart({ rows }: { rows: HistoryRow[] }) {
+  const week = weekOf(rows)
+  return (
+    <Card aria-label="Courbe des 7 derniers jours">
+      <SectionTitle>7 derniers jours</SectionTitle>
+      <LineChart
+        title="Calories absorbées et dépense sportive des 7 derniers jours"
+        labels={week.labels}
+        series={[
+          {
+            name: 'Calories absorbées',
+            values: week.calories,
+            lineClass: 'stroke-blue-600',
+            pointClass: 'fill-blue-600',
+            swatchClass: 'bg-blue-600',
+            format: kcal,
+          },
+          {
+            name: 'Dépense sportive',
+            values: week.expenditure,
+            lineClass: 'stroke-emerald-600',
+            pointClass: 'fill-emerald-600',
+            swatchClass: 'bg-emerald-600',
+            dashed: true,
+            format: kcal,
+          },
+        ]}
+      />
+    </Card>
   )
 }
