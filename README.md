@@ -4,7 +4,7 @@ ASP.NET Core web API (.NET 11) and Entity Framework Core on SQL Server LocalDB, 
 
 ## Run
 
-Double-click `start.cmd`: it builds the React app (the first time, it also runs `pnpm install` in `client-react/`), then starts the application on http://localhost:5053 and opens the browser there. The application serves both the React app and the web API on that one address. Closing the console window stops the application. The build output goes to `api-dotnet/CaloriesCounter/wwwroot`, which git ignores (ADR 0009).
+On Windows, double-click `start.cmd`. In Linux or the dev container, run `./start.sh`. Both build the React app (including installing dependencies in `client-react/`), then start the application on http://localhost:5053. The application serves both the React app and the web API on that one address. Stop it with Ctrl+C (or close the Windows console). The build output goes to `api-dotnet/CaloriesCounter/wwwroot`, which git ignores (ADR 0009).
 
 ## Run the React app
 
@@ -20,7 +20,7 @@ The app is then at http://localhost:5173. The dev server forwards `/api` calls t
 
 ### React Dev Container
 
-`.devcontainer/devcontainer.json` defines a Node 26 container for the React app. To use it with WSL 2, enable the WSL 2 engine and your WSL distribution's integration in Docker Desktop, open the repository root in VS Code (so Git metadata is available in the container), and run **Dev Containers: Reopen in Container**. The container forwards ports 5173 and 5174. Start the API on the Windows host for `/api` requests; the container proxies them to `host.docker.internal:5053`.
+`.devcontainer/devcontainer.json` defines a Node 26 and .NET 11 development container, with SQL Server 2022 running in a separate local Docker Compose service. Before the first start, copy `.devcontainer/.env.example` to `.devcontainer/.env` and set `MSSQL_SA_PASSWORD` to a strong local password; the file is git-ignored. To use it with WSL 2, enable the WSL 2 engine and your WSL distribution's integration in Docker Desktop, open the repository root in VS Code (so Git metadata is available in the container), and run **Dev Containers: Reopen in Container**. Ports 5173 and 5174 are for the React app and acceptance tests, 5053 is the API, and 1433 is SQL Server. Run the API inside the container with `dotnet run --project api-dotnet/CaloriesCounter --launch-profile http`; the React dev server proxies API requests to it. API tests use the same SQL Server service when run in the container. Its data persists in a Docker volume; to erase it, stop the container and run `docker compose -f .devcontainer/docker-compose.yml down -v`.
 
 ### Opening the .NET code
 

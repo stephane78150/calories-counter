@@ -1,6 +1,7 @@
 using CaloriesCounter.Data;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 
@@ -17,8 +18,7 @@ namespace CaloriesCounter.Tests.Api;
 public class ApiFactory(string? password = null, string? foodsYaml = null, string? ratesYaml = null, bool withReactApp = false,
     Dictionary<string, string>? images = null) : WebApplicationFactory<Program>
 {
-    private readonly string connectionString =
-        $"Server=(localdb)\\MSSQLLocalDB;Database=CaloriesCounter_Tests_{Guid.NewGuid():N};Trusted_Connection=True";
+    private readonly string connectionString = CreateConnectionString();
 
     private readonly string? contentFolder = foodsYaml is null && ratesYaml is null && !withReactApp && images is null
         ? null
@@ -102,5 +102,16 @@ public class ApiFactory(string? password = null, string? foodsYaml = null, strin
         {
             File.WriteAllText(target, content);
         }
+    }
+
+    private static string CreateConnectionString()
+    {
+        var configuredConnectionString = Environment.GetEnvironmentVariable("ConnectionStrings__Journal")
+            ?? @"Server=(localdb)\MSSQLLocalDB;Database=CaloriesCounter;Trusted_Connection=True";
+        var connectionString = new SqlConnectionStringBuilder(configuredConnectionString)
+        {
+            InitialCatalog = $"CaloriesCounter_Tests_{Guid.NewGuid():N}"
+        };
+        return connectionString.ConnectionString;
     }
 }

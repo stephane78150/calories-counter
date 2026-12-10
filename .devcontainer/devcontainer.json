@@ -1,16 +1,19 @@
 {
-  "name": "Calories Counter React",
-  "image": "mcr.microsoft.com/devcontainers/typescript-node:5-26-bookworm",
+  "name": "Calories Counter",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspaces",
   "features": {
     "ghcr.io/devcontainers/features/node:2": {
       "version": "26",
       "pnpmVersion": "12.21.0"
+    },
+    "ghcr.io/devcontainers/features/dotnet:2": {
+      "version": "11.0"
     }
   },
-  "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/${localWorkspaceFolderBasename},type=bind",
-  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
   "remoteUser": "node",
-  "forwardPorts": [5173, 5174],
+  "forwardPorts": [5173, 5174, 5053, 1433],
   "portsAttributes": {
     "5173": {
       "label": "Vite dev server",
@@ -19,9 +22,18 @@
     "5174": {
       "label": "Acceptance test server",
       "onAutoForward": "silent"
+    },
+    "5053": {
+      "label": "Calories Counter API",
+      "onAutoForward": "notify"
+    },
+    "1433": {
+      "label": "SQL Server",
+      "onAutoForward": "silent"
     }
   },
   "remoteEnv": {
-    "CALORIES_COUNTER_URL": "http://host.docker.internal:5053"
+    "CALORIES_COUNTER_URL": "http://localhost:5053",
+    "ConnectionStrings__Journal": "Server=sqlserver,1433;Database=CaloriesCounter;User Id=sa;Password=${containerEnv:MSSQL_SA_PASSWORD};Encrypt=True;TrustServerCertificate=True"
   }
 }
