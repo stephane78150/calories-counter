@@ -64,6 +64,14 @@ Then('le champ de quantité s\'appelle {string}', async function (this: CalorieW
   await this.page.getByLabel(label, { exact: true }).waitFor({ state: 'visible' })
 })
 
+Then('je ne vois pas de champ de quantité', async function (this: CalorieWorld) {
+  assert.equal(await this.page.getByLabel(/^Quantité/).count(), 0)
+})
+
+Then('le champ {string} contient {string}', async function (this: CalorieWorld, label: string, value: string) {
+  assert.equal(await this.page.getByLabel(label, { exact: true }).inputValue(), value)
+})
+
 Then("je ne vois plus l'aliment {string}", async function (this: CalorieWorld, food: string) {
   await foodCard(this, food).waitFor({ state: 'detached' })
 })

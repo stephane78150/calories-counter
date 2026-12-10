@@ -5,12 +5,17 @@ import { Alert } from '../ui/Alert'
 import { Button } from '../ui/Button'
 import { Card, SectionTitle } from '../ui/Card'
 import { Field, controlClass } from '../ui/Field'
+import { QuantityInput } from '../ui/QuantityInput'
 
 const MEALS = Object.keys(MEAL_LABELS) as MealName[]
 
 const messageOf = (failure: unknown) => (failure instanceof Error ? failure.message : 'Une erreur est survenue.')
 
-/** The « Ajouter une consommation » form of a Day: a meal, a food and a quantity. The API checks the values. */
+/**
+ * The « Ajouter une consommation » form of a Day, in two steps: the user picks a meal and a food, then the quantity
+ * input that fits the unit of the food appears, starting from its default quantity, and the user confirms.
+ * The API checks the values.
+ */
 export function AddIntakeForm({
   date,
   foods,
@@ -29,7 +34,12 @@ export function AddIntakeForm({
   const [submitting, setSubmitting] = useState(false)
 
   const selected = foods.find((candidate) => candidate.name === food)
-  const quantityLabel = selected?.unit === 'piece' ? 'Quantité (pièces)' : selected?.unit === 'ml' ? 'Quantité (ml)' : 'Quantité (g)'
+
+  function chooseFood(name: string) {
+    setFood(name)
+    const chosen = foods.find((candidate) => candidate.name === name)
+    setQuantity(chosen ? String(chosen.defaultQuantity) : '')
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -63,7 +73,7 @@ export function AddIntakeForm({
           </select>
         </Field>
         <Field label="Aliment">
-          <select value={food} onChange={(event) => setFood(event.target.value)} className={controlClass}>
+          <select value={food} onChange={(event) => chooseFood(event.target.value)} className={controlClass}>
             <option value="">— choisir —</option>
             {foods.map((candidate) => (
               <option key={candidate.name} value={candidate.name}>
@@ -72,16 +82,8 @@ export function AddIntakeForm({
             ))}
           </select>
         </Field>
-        <Field label={quantityLabel}>
-          <input
-            type="number"
-            step="any"
-            value={quantity}
-            onChange={(event) => setQuantity(event.target.value)}
-            className={`${controlClass} tabular-nums`}
-          />
-        </Field>
-        <Button type="submit" disabled={!food || submitting}>
+        {selected && <QuantityInput unit={selected.unit} value={quantity} onChange={setQuantity} />}
+        <Button type="submit" disabled={!selected || submitting} className="sm:col-start-4">
           Ajouter
         </Button>
       </form>

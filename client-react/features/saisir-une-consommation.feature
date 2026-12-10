@@ -12,6 +12,17 @@ Fonctionnalité: Saisir et supprimer une consommation
     Et je vois le repas "Déjeuner — 525 kcal"
     Et je vois le total du jour "525 kcal"
 
+  Scénario: La quantité par défaut de chaque aliment remplit le champ
+    Étant donné que je suis connecté
+    Quand j'ouvre la journée du "2026-12-09"
+    Alors je ne vois pas de champ de quantité
+    Quand je choisis l'aliment "Riz complet (sec)"
+    Alors le champ "Quantité (g)" contient "100"
+    Quand je choisis l'aliment "Œuf dur"
+    Alors le champ "Quantité (pièces)" contient "1"
+    Quand je choisis l'aliment "Lait demi-écrémé (mug)"
+    Alors le champ "Quantité (ml)" contient "250"
+
   Scénario: Le libellé de la quantité suit l'aliment choisi
     Étant donné que je suis connecté
     Quand j'ouvre la journée du "2026-12-09"
