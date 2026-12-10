@@ -1,7 +1,7 @@
 ---
 name: database-migration
 description: Write a database migration to change the schema or the existing data, in the database
-----
+---
 - Use the migration provided natively by entity framework
 - Try to be database independant when possible (SQL-SERVER is the one we use currently)
 - Migrate existing data when required by schema changes (eg. intialize with a default value if the column becomes NOT NULL, delete invalid rows before adding a constraint).
