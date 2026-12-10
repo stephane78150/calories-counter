@@ -22,6 +22,8 @@
   /* Neutrals: a warm off-white page, and warm grays for text and borders. */
   --color-canvas: oklch(0.98 0.005 85);
   --color-surface: oklch(1 0 0);
+  /* The background of a food card: a light gray, to set it apart from the white cards. */
+  --color-tile: oklch(0.95 0.004 85);
   --color-line: oklch(0.91 0.008 85);
   --color-line-strong: oklch(0.83 0.01 85);
   --color-muted: oklch(0.52 0.015 70);

@@ -1,7 +1,10 @@
 import type { HTMLAttributes, ReactNode } from 'react'
 
-/** The look of every card surface: corners, border, background and shadow. */
-export const surfaceClass = 'rounded-card border border-line bg-surface shadow-card'
+/** The shape of every card surface: corners, border and shadow. */
+export const surfaceShapeClass = 'rounded-card border border-line shadow-card'
+
+/** The look of a card surface: its shape on the white surface. */
+export const surfaceClass = `${surfaceShapeClass} bg-surface`
 
 /**
  * A surface that groups one part of a page. Its padding is the design default;
