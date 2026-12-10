@@ -8,7 +8,8 @@
  * palette is the default, the dark one replaces it under `html[data-theme='dark']`. The `@theme inline` block maps each
  * property to the color token that the utilities (bg-surface, text-ink, ...) use.
  */
-:root {
+:root,
+.theme-light {
   /* Brand: a fresh green, used for actions and the active navigation. */
   --c-brand-50: oklch(0.97 0.02 160);
   --c-brand-100: oklch(0.93 0.05 160);
