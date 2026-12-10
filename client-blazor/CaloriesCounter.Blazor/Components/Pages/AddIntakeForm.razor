@@ -68,7 +68,7 @@
     private void ChooseFood(ChangeEventArgs e)
     {
         food = (string)e.Value!;
-        quantity = Selected is { } chosen ? chosen.DefaultQuantity.ToString(CultureInfo.InvariantCulture) : "";
+        quantity = Selected is { } chosen ? Format.Plain(chosen.DefaultQuantity) : "";
     }
 
     private async Task SubmitAsync()

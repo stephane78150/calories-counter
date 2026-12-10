@@ -1,0 +1,110 @@
+@using System.Globalization
+
+@*
+    A line chart written by hand in SVG, with no charting library (ADR 0020): one line per series over a shared list of
+    labels, a legend, and a text alternative. Every point is named, so a screen reader and the tests can read it.
+    The colors are Tailwind classes, so the dark mode recolors it (ADR 0015).
+*@
+<figure class="flex flex-col gap-3">
+    <ul class="flex flex-wrap gap-x-6 gap-y-1 text-sm font-semibold text-stone-700">
+        @foreach (var line in Series)
+        {
+            <li class="flex items-center gap-2">
+                <span aria-hidden="true" class="@($"h-1.5 w-7 rounded-full {line.SwatchClass}")"></span>
+                @line.Name
+            </li>
+        }
+    </ul>
+
+    <svg viewBox="0 0 @Width @Height" role="group" aria-labelledby="@($"{id}-title")" aria-describedby="@($"{id}-description")" class="h-auto w-full">
+        <title id="@($"{id}-title")">@Title</title>
+        <desc id="@($"{id}-description")">@Description</desc>
+
+        @for (var tick = 0; tick <= Ticks; tick++)
+        {
+            var value = top / Ticks * tick;
+            <g aria-hidden="true">
+                <line x1="@N(MarginLeft)" x2="@N(Width - MarginRight)" y1="@N(Y(value))" y2="@N(Y(value))" class="stroke-stone-200" stroke-width="1" />
+                <text x="@N(MarginLeft - 10)" y="@N(Y(value))" text-anchor="end" dominant-baseline="middle" class="fill-stone-600 text-[12px] tabular-nums">@Format.Integer(value)</text>
+            </g>
+        }
+
+        @for (var index = 0; index < Labels.Count; index++)
+        {
+            @* In a group: Razor reads a <text> that stands alone in a code block as its own pseudo tag. *@
+            <g aria-hidden="true">
+                <text x="@N(X(index))" y="@N(Height - MarginBottom + 22)" text-anchor="middle" class="fill-stone-600 text-[12px] tabular-nums">@Labels[index]</text>
+            </g>
+        }
+
+        @foreach (var line in Series)
+        {
+            <g>
+                <polyline aria-hidden="true"
+                          points="@string.Join(' ', line.Values.Select((value, index) => $"{N(X(index))},{N(Y(value))}"))"
+                          fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
+                          stroke-dasharray="@(line.Dashed ? "6 5" : null)"
+                          class="@line.LineClass" />
+                @for (var index = 0; index < line.Values.Count; index++)
+                {
+                    <circle role="img"
+                            aria-label="@($"{line.Name}, {Labels[index]} : {line.Format(line.Values[index])}")"
+                            cx="@N(X(index))" cy="@N(Y(line.Values[index]))" r="5"
+                            class="@($"{line.PointClass} stroke-stone-50")" stroke-width="2" />
+                }
+            </g>
+        }
+    </svg>
+</figure>
+
+@code {
+    private const int Width = 640;
+    private const int Height = 300;
+    private const int MarginTop = 16;
+    private const int MarginRight = 24;
+    private const int MarginBottom = 44;
+    private const int MarginLeft = 64;
+    private const int Ticks = 4;
+
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<string> Labels { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<ChartSeries> Series { get; set; } = [];
+
+    private readonly string id = Guid.NewGuid().ToString("N")[..8];
+    private decimal top;
+
+    private double PlotWidth => Width - MarginLeft - MarginRight;
+
+    private double PlotHeight => Height - MarginTop - MarginBottom;
+
+    protected override void OnParametersSet() => top = NiceMax(Series.SelectMany(line => line.Values).DefaultIfEmpty(0).Max());
+
+    private double X(int index) => MarginLeft + (Labels.Count == 1 ? PlotWidth / 2 : index / (double)(Labels.Count - 1) * PlotWidth);
+
+    private double Y(decimal value) => MarginTop + PlotHeight - (double)(value / top) * PlotHeight;
+
+    // The coordinates are written with a dot, whatever the culture is.
+    private static string N(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+
+    /// <summary>A round upper bound for the axis, so the grid lines fall on round numbers: 659 → 800, 1 234 → 1 500.</summary>
+    private static decimal NiceMax(decimal max)
+    {
+        if (max <= 0)
+        {
+            return 100;
+        }
+
+        var magnitude = (decimal)Math.Pow(10, Math.Floor(Math.Log10((double)max)));
+        var step = new decimal[] { 1, 2, 2.5m, 5, 10 }.Select(factor => factor * magnitude).First(candidate => candidate * Ticks >= max);
+        return step * Ticks;
+    }
+
+    private string Description =>
+        string.Join(' ', Series.Select(line =>
+            $"{line.Name} : {string.Join(", ", Labels.Select((label, index) => $"{label} {line.Format(line.Values[index])}"))}."));
+}

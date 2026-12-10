@@ -53,6 +53,9 @@ public sealed class ApiClient(HttpClient http)
     /// <summary>The Day of a date (yyyy-mm-dd). A date with nothing recorded comes back empty.</summary>
     public async Task<DayView> GetDayAsync(string date) => await GetAsync<DayView>($"api/days/{date}");
 
+    /// <summary>The recorded days, newest first.</summary>
+    public async Task<IReadOnlyList<HistoryRow>> GetHistoryAsync() => await GetAsync<List<HistoryRow>>("api/history");
+
     /// <summary>The reference foods, by name.</summary>
     public async Task<IReadOnlyList<FoodView>> GetFoodsAsync() => await GetAsync<List<FoodView>>("api/foods");
 
@@ -102,6 +105,30 @@ public sealed class ApiClient(HttpClient http)
     public async Task RecordHungerNoteAsync(string date, string note)
     {
         using var response = await http.PutAsJsonAsync($"api/days/{date}/hunger-note", new { note });
+        await EnsureAsync(response);
+    }
+
+    /// <summary>Adds a Food to the reference list and answers it.</summary>
+    public async Task<FoodView> AddFoodAsync(FoodInput input)
+    {
+        using var response = await http.PostAsJsonAsync("api/foods", input);
+        await EnsureAsync(response);
+        return (await response.Content.ReadFromJsonAsync<FoodView>())!;
+    }
+
+    /// <summary>Changes the default quantity and the values of a Food (its name and unit stay) and answers it.</summary>
+    public async Task<FoodView> EditFoodAsync(string name, FoodInput input)
+    {
+        using var response = await http.PutAsJsonAsync($"api/foods/{Uri.EscapeDataString(name)}",
+            new { input.DefaultQuantity, input.Calories, input.Protein, input.Carbs, input.Fat, input.Fiber });
+        await EnsureAsync(response);
+        return (await response.Content.ReadFromJsonAsync<FoodView>())!;
+    }
+
+    /// <summary>Deletes a Food and, with it, its Intakes.</summary>
+    public async Task DeleteFoodAsync(string name)
+    {
+        using var response = await http.DeleteAsync($"api/foods/{Uri.EscapeDataString(name)}");
         await EnsureAsync(response);
     }
 

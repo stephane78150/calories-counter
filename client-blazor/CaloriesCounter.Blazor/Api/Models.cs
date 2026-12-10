@@ -28,3 +28,7 @@ public sealed record FoodView(
 
 /// <summary>One row of History: a recorded day with its totals.</summary>
 public sealed record HistoryRow(string Date, decimal Calories, decimal Expenditure, string Note);
+
+/// <summary>The fields of a Food as the form sends them: null for a field left empty, which the API then refuses.</summary>
+public sealed record FoodInput(
+    string Name, string Unit, decimal? DefaultQuantity, decimal? Calories, decimal? Protein, decimal? Carbs, decimal? Fat, decimal? Fiber);

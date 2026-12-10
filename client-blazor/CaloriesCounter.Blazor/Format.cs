@@ -27,6 +27,13 @@ public static class Format
     /// <summary>A number with at most two decimals, in French: « 6,8 ».</summary>
     public static string Decimal(decimal value) => value.ToString("#,0.##", French);
 
+    /// <summary>A number as a form field holds it: no thousands separator, a dot for decimals, no trailing zeros (« 67 », « 48.4 »).</summary>
+    public static string Plain(decimal value) => value.ToString("0.############", CultureInfo.InvariantCulture);
+
+    /// <summary>The order of the Foods: French alphabetical order, ignoring case and accents.</summary>
+    public static readonly IComparer<string> FoodOrder = Comparer<string>.Create((a, b) =>
+        French.CompareInfo.Compare(a, b, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace));
+
     public static string Grams(decimal value) => $"{value.ToString("#,0.0", French)} g";
 
     /// <summary>The unit of a Food as the Foods page names it.</summary>

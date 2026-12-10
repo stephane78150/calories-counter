@@ -1,0 +1,94 @@
+@page "/history"
+@attribute [Authorize]
+@inherits ApiComponent
+@inject Browser Browser
+
+@* « Historique »: a chart of the last 7 days, then the recorded days, newest first. Each date opens its Day. *@
+<div class="flex flex-col gap-6">
+    <PageHeading>Historique</PageHeading>
+
+    @if (error is not null)
+    {
+        <Alert>@error</Alert>
+    }
+    else if (rows is null)
+    {
+        <p class="font-medium text-stone-600">Chargement…</p>
+    }
+    else
+    {
+        <Card aria-label="Courbe des 7 derniers jours">
+            <SectionTitle>7 derniers jours</SectionTitle>
+            <LineChart Title="Calories absorbées et dépense sportive des 7 derniers jours" Labels="week.Labels" Series="week.Series" />
+        </Card>
+
+        @if (rows.Count == 0)
+        {
+            <EmptyState>Aucune journée enregistrée.</EmptyState>
+        }
+        else
+        {
+            <Card Flush Class="overflow-x-auto">
+                <table class="@Styles.Table">
+                    <thead>
+                        <tr>
+                            <th class="@Styles.HeadCell">Date</th>
+                            <th class="@($"{Styles.HeadCell} text-right")">Calories absorbées</th>
+                            <th class="@($"{Styles.HeadCell} text-right")">Dépense sportive</th>
+                            <th class="@Styles.HeadCell">Note de faim</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in rows)
+                        {
+                            <tr @key="row.Date" class="transition-colors hover:bg-lime-50/60">
+                                <td class="@Styles.Cell">
+                                    <a href="@($"/day/{row.Date}")" class="font-bold text-lime-800 underline decoration-lime-300 decoration-2 underline-offset-4 hover:decoration-lime-600">@Format.ShortDate(row.Date)</a>
+                                </td>
+                                <td class="@($"{Styles.Cell} {Styles.Numeric}")">@Format.Kcal(row.Calories)</td>
+                                <td class="@($"{Styles.Cell} {Styles.Numeric}")">@Format.Kcal(row.Expenditure)</td>
+                                <td class="@($"{Styles.Cell} whitespace-pre-line text-stone-700")">@row.Note</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </Card>
+        }
+    }
+</div>
+
+@code {
+    private const int ChartDays = 7;
+
+    private IReadOnlyList<HistoryRow>? rows;
+    private string? error;
+    private Week week = new([], []);
+
+    /// <summary>The last 7 days ending today as chart points.</summary>
+    private sealed record Week(IReadOnlyList<string> Labels, IReadOnlyList<ChartSeries> Series);
+
+    protected override async Task OnInitializedAsync()
+    {
+        IReadOnlyList<HistoryRow> loaded = [];
+        if (await TryAsync(async () => loaded = await Api.GetHistoryAsync(), message => error = message))
+        {
+            week = WeekOf(loaded, await Browser.TodayAsync());
+            rows = loaded;
+        }
+    }
+
+    // A day with nothing recorded counts as zero.
+    private static Week WeekOf(IReadOnlyList<HistoryRow> rows, string today)
+    {
+        var days = Format.LastDays(today, ChartDays);
+        var byDate = rows.ToDictionary(row => row.Date);
+        return new Week(
+            days.Select(Format.DayAndMonth).ToList(),
+            [
+                new ChartSeries("Calories absorbées", days.Select(date => byDate.TryGetValue(date, out var row) ? row.Calories : 0).ToList(),
+                    LineClass: "stroke-orange-600", PointClass: "fill-orange-600", SwatchClass: "bg-orange-600", Format: Format.Kcal),
+                new ChartSeries("Dépense sportive", days.Select(date => byDate.TryGetValue(date, out var row) ? row.Expenditure : 0).ToList(),
+                    LineClass: "stroke-lime-700", PointClass: "fill-lime-700", SwatchClass: "bg-lime-700", Format: Format.Kcal, Dashed: true),
+            ]);
+    }
+}
