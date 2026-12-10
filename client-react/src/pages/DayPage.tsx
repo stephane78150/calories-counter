@@ -1,16 +1,14 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { deleteIntake, foodImageUrl, getDay, getFoods, type DayView, type FoodView } from '../api'
+import { deleteIntake, foodImageUrl, getDay, getFoods, type DayView, type FoodView, messageOf } from '../api'
 import { MEAL_LABELS, nutrientColumns, grams, kcal, longDate, quantityLabel, todayIso, totalsLabels } from '../format'
 import { Alert } from '../ui/Alert'
-import { Card, SectionTitle } from '../ui/Card'
+import { Card, EmptyState, PageTitle, SectionTitle } from '../ui/Card'
 import { Field, controlClass } from '../ui/Field'
 import { FoodCard } from '../ui/FoodCard'
 import { cellClass, headCellClass, tableClass } from '../ui/Table'
 import { ActivitySection } from './ActivitySection'
 import { AddIntakeForm } from './AddIntakeForm'
-
-const messageOf = (failure: unknown) => (failure instanceof Error ? failure.message : 'Une erreur est survenue.')
 
 /** « Journée »: the Day of a date. Without a date in the address, it shows today. */
 export function DayPage() {
@@ -77,10 +75,7 @@ export function DayPage() {
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <p className="text-xs font-semibold uppercase tracking-wide text-emerald-800">Journée</p>
-          <h1 className="text-2xl font-semibold capitalize tracking-tight">{longDate(date)}</h1>
-        </div>
+        <PageTitle eyebrow="Journée">{longDate(date)}</PageTitle>
         <Field label="Date">
           <input
             type="date"
@@ -106,10 +101,10 @@ export function DayPage() {
           <div className="grid gap-6">
             {day.meals.map((meal) => (
               <Card key={meal.meal} aria-label={MEAL_LABELS[meal.meal]} className="gap-3">
-                <h2 className="text-base font-semibold">
+                <SectionTitle>
                   {`${MEAL_LABELS[meal.meal]} — `}
-                  <span className="font-medium tabular-nums text-emerald-800">{kcal(meal.total.calories)}</span>
-                </h2>
+                  <span className="-ml-1.5 font-medium tabular-nums text-emerald-800">{kcal(meal.total.calories)}</span>
+                </SectionTitle>
                 {meal.intakes.length > 0 ? (
                   <ul className="flex flex-col gap-3">
                     {meal.intakes.map((intake) => (
@@ -127,7 +122,7 @@ export function DayPage() {
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-sm text-stone-600">Rien pour l'instant.</p>
+                  <EmptyState>Rien pour l'instant.</EmptyState>
                 )}
               </Card>
             ))}

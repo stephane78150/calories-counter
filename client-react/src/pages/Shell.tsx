@@ -1,18 +1,19 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useSession } from '../useSession'
 import { useTheme } from '../theme'
 import { Button } from '../ui/Button'
 import { ThemeToggle } from '../ui/ThemeToggle'
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 ${
-    isActive ? 'bg-emerald-700 text-white shadow-sm' : 'text-stone-700 hover:bg-emerald-50 hover:text-emerald-800'
+  `rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors duration-150 ${
+    isActive ? 'bg-emerald-700 text-white shadow-sm' : 'text-stone-700 hover:bg-stone-50 hover:text-emerald-800'
   }`
 
 /** The frame of every page once signed in: the brand, the navigation and the sign out button. */
 export function Shell() {
   const { signOut } = useSession()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const { theme, toggleTheme } = useTheme()
 
   async function endSession() {
@@ -21,8 +22,8 @@ export function Shell() {
   }
 
   return (
-    <div className="min-h-screen">
-      <header className="sticky top-0 z-10 border-b border-stone-200 bg-stone-50/90 backdrop-blur">
+    <div className="min-h-screen bg-linear-to-b from-emerald-50/60 to-transparent to-40%">
+      <header className="sticky top-0 z-10 border-b border-stone-200 bg-stone-50/80 shadow-sm shadow-stone-900/5 backdrop-blur">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-4 px-6 py-3">
           <div className="flex items-center gap-2.5">
             <span aria-hidden="true" className="grid size-8 place-items-center rounded-lg bg-emerald-100 text-emerald-800">
@@ -33,7 +34,7 @@ export function Shell() {
             </span>
             <span className="font-semibold tracking-tight text-stone-900">Compteur de calories</span>
           </div>
-          <nav className="flex gap-1.5">
+          <nav className="flex gap-1 rounded-xl bg-stone-100 p-1">
             <NavLink to="/day" className={linkClass}>
               Journée
             </NavLink>
@@ -52,8 +53,11 @@ export function Shell() {
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-4xl px-6 py-8">
-        <Outlet />
+      <main className="mx-auto max-w-4xl px-6 py-10">
+        {/* Keyed by the address, so each page rises into place when it opens. */}
+        <div key={pathname} className="motion-safe:animate-[rise_300ms_ease-out]">
+          <Outlet />
+        </div>
       </main>
     </div>
   )

@@ -1,14 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { addFood, deleteFood, editFood, getFoods, type FoodView, type Unit } from '../api'
+import { addFood, deleteFood, editFood, getFoods, type FoodView, type Unit, messageOf } from '../api'
 import { decimal, unitLabel, valuesPer } from '../format'
 import { Alert } from '../ui/Alert'
 import { Button, IconButton } from '../ui/Button'
-import { Card, SectionTitle } from '../ui/Card'
+import { Card, PageTitle, SectionTitle } from '../ui/Card'
 import { Field, controlClass } from '../ui/Field'
 import { iconProps } from '../ui/icons'
 import { cellClass, headCellClass, numericClass, tableClass } from '../ui/Table'
-
-const messageOf = (failure: unknown) => (failure instanceof Error ? failure.message : 'Une erreur est survenue.')
 
 function PencilIcon() {
   return (
@@ -158,7 +156,7 @@ export function FoodsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Aliments</h1>
+      <PageTitle>Aliments</PageTitle>
 
       {loadError && <Alert>{loadError}</Alert>}
       {actionError && <Alert>{actionError}</Alert>}
@@ -185,7 +183,7 @@ export function FoodsPage() {
             <tbody>
               {foods.map((food) => (
                 <tr key={food.name} className="transition-colors hover:bg-emerald-50/60">
-                  <th scope="row" className={`${cellClass} text-left font-medium text-stone-900`}>
+                  <th scope="row" className={`${cellClass} min-w-32 text-left font-medium text-stone-900`}>
                     {food.name}
                   </th>
                   <td className={cellClass}>{unitLabel(food.unit)}</td>
@@ -244,7 +242,9 @@ export function FoodsPage() {
               className={`${controlClass} tabular-nums`}
             />
           </Field>
-          <p className="self-end text-sm text-stone-600 sm:col-span-1">Valeurs pour {valuesPer(form.unit)}</p>
+          <p className="self-end rounded-lg bg-emerald-50 px-3 py-2.5 text-sm font-medium text-emerald-900 sm:col-span-1">
+            Valeurs pour {valuesPer(form.unit)}
+          </p>
           {NUTRIENT_FIELDS.map(([key, label]) => (
             <Field key={key} label={label}>
               <input

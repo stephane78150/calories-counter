@@ -38,8 +38,7 @@ public class FoodsController(DayService days) : ControllerBase
             return BadRequest(new ErrorBody("Renseignez le nom, l'unité, la quantité par défaut et les valeurs nutritionnelles."));
         }
 
-        var values = new NutritionalValues(request.Calories.Value, request.Protein.Value, request.Carbs.Value, request.Fat.Value, request.Fiber.Value);
-        var food = await days.AddFood(request.Name, request.Unit, request.DefaultQuantity.Value, values);
+        var food = await days.AddFood(request.Name, request.Unit, request.DefaultQuantity.Value, ValuesOf(request.Calories.Value, request.Protein.Value, request.Carbs.Value, request.Fat.Value, request.Fiber.Value));
         return Ok(FoodView.From(food));
     }
 
@@ -57,8 +56,8 @@ public class FoodsController(DayService days) : ControllerBase
             return BadRequest(new ErrorBody("Renseignez la quantité par défaut et les valeurs nutritionnelles."));
         }
 
-        var values = new NutritionalValues(request.Calories.Value, request.Protein.Value, request.Carbs.Value, request.Fat.Value, request.Fiber.Value);
-        var food = await days.ReviseFood(FoodName(name), request.DefaultQuantity.Value, values);
+        var food = await days.ReviseFood(FoodName(name), request.DefaultQuantity.Value,
+            ValuesOf(request.Calories.Value, request.Protein.Value, request.Carbs.Value, request.Fat.Value, request.Fiber.Value));
         return food is null ? NotFound() : Ok(FoodView.From(food));
     }
 
@@ -66,6 +65,9 @@ public class FoodsController(DayService days) : ControllerBase
     [HttpDelete("{name}")]
     public async Task<IActionResult> DeleteFood(string name) =>
         await days.DeleteFood(FoodName(name)) ? NoContent() : NotFound();
+
+    private static NutritionalValues ValuesOf(decimal calories, decimal protein, decimal carbs, decimal fat, decimal fiber) =>
+        new(calories, protein, carbs, fat, fiber);
 
     // Routing decodes every escape of a path segment except the slash, which a food name may hold.
     private static string FoodName(string segment) => segment.Replace("%2F", "/", StringComparison.OrdinalIgnoreCase);

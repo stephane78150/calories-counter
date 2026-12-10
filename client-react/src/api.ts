@@ -151,6 +151,9 @@ export async function addFood(input: FoodInput): Promise<FoodView> {
 /** The address of the illustration of a food that has one. */
 export const foodImageUrl = (name: string) => `/api/foods/${encodeURIComponent(name)}/image`
 
+/** The French text to show for a failure: the API's message, or a generic one. */
+export const messageOf = (failure: unknown) => (failure instanceof Error ? failure.message : 'Une erreur est survenue.')
+
 /** A request the API refused: its message is the French text to show (ADR 0008). */
 export class ApiError extends Error {}
 

@@ -108,3 +108,15 @@ html[data-theme='dark'] {
     letter-spacing: -0.01em;
   }
 }
+
+/* The entry of a page: it rises a few pixels while it fades in (used with motion-safe, so it is off for those who ask). */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

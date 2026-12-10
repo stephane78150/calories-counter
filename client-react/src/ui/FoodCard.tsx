@@ -82,7 +82,7 @@ export function FoodCard({
       // The calories are always on the right, by the cross. Three layouts: on a phone, the quantity and the table
       // run under the picture, for room; on a tablet they sit beside it, under the name; on a wide screen the table
       // has a column of its own, so the width of the card is used.
-      className={`grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-4 gap-y-2 p-4 [grid-template-areas:'picture_name_name_remove'_'quantity_quantity_calories_calories'_'values_values_values_values'] sm:[grid-template-areas:'picture_name_name_remove'_'picture_quantity_calories_calories'_'picture_values_values_values'] lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,1.25fr)_auto_auto] lg:[grid-template-areas:'picture_name_values_calories_remove'_'picture_quantity_values_calories_remove'] theme-light ${surfaceShapeClass} bg-stone-100 text-stone-900`}
+      className={`grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-4 gap-y-2 p-4 [grid-template-areas:'picture_name_name_remove'_'quantity_quantity_calories_calories'_'values_values_values_values'] sm:[grid-template-areas:'picture_name_name_remove'_'picture_quantity_calories_calories'_'picture_values_values_values'] lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,1.25fr)_auto_auto] lg:[grid-template-areas:'picture_name_values_calories_remove'_'picture_quantity_values_calories_remove'] theme-light ${surfaceShapeClass} bg-stone-100 text-stone-900 transition-shadow duration-200 hover:shadow-md`}
     >
       {imageUrl ? (
         <img src={imageUrl} alt={`Illustration : ${name}`} className={pictureClass} />

@@ -43,7 +43,15 @@ public class FoodRepository(IDbContextFactory<AppDbContext> dbFactory) : IFoodRe
     {
         await using var db = await dbFactory.CreateDbContextAsync();
         db.Foods.Add(food);
-        await db.SaveChangesAsync();
+        try
+        {
+            await db.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            // Another request added the same name between the check and the insert: the unique index refuses it.
+            throw new InvalidValueException("Un aliment porte déjà ce nom.");
+        }
     }
 
     public async Task Update(Food food)

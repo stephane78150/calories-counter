@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { addIntake, type DayView, type FoodView, type MealName } from '../api'
+import { addIntake, type DayView, type FoodView, type MealName, messageOf } from '../api'
 import { MEAL_LABELS } from '../format'
 import { Alert } from '../ui/Alert'
 import { Button } from '../ui/Button'
@@ -8,8 +8,6 @@ import { Field, controlClass } from '../ui/Field'
 import { QuantityInput } from '../ui/QuantityInput'
 
 const MEALS = Object.keys(MEAL_LABELS) as MealName[]
-
-const messageOf = (failure: unknown) => (failure instanceof Error ? failure.message : 'Une erreur est survenue.')
 
 /**
  * The « Ajouter une consommation » form of a Day, in two steps: the user picks a meal and a food, then the quantity

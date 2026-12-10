@@ -1,11 +1,9 @@
 import { useState } from 'react'
-import { recordActivity, recordHungerNote, type DayView } from '../api'
+import { recordActivity, recordHungerNote, type DayView, messageOf } from '../api'
 import { kcal } from '../format'
 import { Alert } from '../ui/Alert'
 import { Card, SectionTitle } from '../ui/Card'
 import { Field, controlClass } from '../ui/Field'
-
-const messageOf = (failure: unknown) => (failure instanceof Error ? failure.message : 'Une erreur est survenue.')
 
 // An empty field is sent as null: the API then answers that a field is missing.
 const toNumber = (value: string) => (value.trim() === '' ? null : Number(value))

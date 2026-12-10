@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { getHistory, type HistoryRow } from '../api'
 import { dayAndMonth, kcal, lastDays, shortDate, todayIso } from '../format'
 import { Alert } from '../ui/Alert'
-import { Card, SectionTitle } from '../ui/Card'
+import { Card, EmptyState, PageTitle, SectionTitle } from '../ui/Card'
 import { LineChart } from '../ui/LineChart'
 import { cellClass, headCellClass, numericClass, tableClass } from '../ui/Table'
 
@@ -42,7 +42,7 @@ export function HistoryPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Historique</h1>
+      <PageTitle>Historique</PageTitle>
 
       {result?.error && <Alert>{result.error}</Alert>}
 
@@ -50,7 +50,7 @@ export function HistoryPage() {
 
       {result?.rows && <WeekChart rows={result.rows} />}
 
-      {result?.rows?.length === 0 && <Card>Aucune journée enregistrée.</Card>}
+      {result?.rows?.length === 0 && <EmptyState>Aucune journée enregistrée.</EmptyState>}
 
       {result?.rows && result.rows.length > 0 && (
         <Card flush className="overflow-x-auto">
