@@ -26,6 +26,21 @@ public class FoodsApiTests
     }
 
     [Fact]
+    public async Task Every_food_has_a_default_quantity_and_the_mug_of_milk_is_counted_in_milliliters()
+    {
+        using var factory = new ApiFactory();
+        using var client = await SignedInClient(factory);
+
+        var foods = (await client.GetFromJsonAsync<JsonElement>("/api/foods")).EnumerateArray().ToList();
+
+        JsonElement Food(string name) => foods.Single(f => f.GetProperty("name").GetString() == name);
+        Food("Lait demi-écrémé (mug)").GetProperty("unit").GetString().Should().Be("ml");
+        Food("Lait demi-écrémé (mug)").GetProperty("defaultQuantity").GetDecimal().Should().Be(250);
+        Food("Riz complet (sec)").GetProperty("defaultQuantity").GetDecimal().Should().Be(100);
+        Food("Œuf dur").GetProperty("defaultQuantity").GetDecimal().Should().Be(1);
+    }
+
+    [Fact]
     public async Task Without_a_session_the_foods_are_refused_with_401()
     {
         using var factory = new ApiFactory();
@@ -55,7 +70,7 @@ public class FoodsApiTests
     public async Task The_image_of_a_food_is_returned_as_SVG()
     {
         using var factory = new ApiFactory(images: new() { ["bowl.svg"] = Svg });
-        await factory.AddFood(new Food("Skyr 3 %", Unit.Weighed, NutritionalValues.Zero, "bowl.svg"));
+        await factory.AddFood(new Food("Skyr 3 %", Unit.Weighed, new Quantity(100), NutritionalValues.Zero, "bowl.svg"));
         using var client = await SignedInClient(factory);
 
         var response = await client.GetAsync($"/api/foods/{Uri.EscapeDataString("Skyr 3 %")}/image");
@@ -69,7 +84,7 @@ public class FoodsApiTests
     public async Task The_image_of_a_food_with_a_slash_in_its_name_is_found()
     {
         using var factory = new ApiFactory(images: new() { ["milk.svg"] = Svg });
-        await factory.AddFood(new Food("Lait 1/2 écrémé", Unit.Weighed, NutritionalValues.Zero, "milk.svg"));
+        await factory.AddFood(new Food("Lait 1/2 écrémé", Unit.Weighed, new Quantity(100), NutritionalValues.Zero, "milk.svg"));
         using var client = await SignedInClient(factory);
 
         var response = await client.GetAsync($"/api/foods/{Uri.EscapeDataString("Lait 1/2 écrémé")}/image");
@@ -83,7 +98,7 @@ public class FoodsApiTests
     public async Task An_unknown_food_or_a_food_without_an_image_has_no_image_404(string name)
     {
         using var factory = new ApiFactory();
-        await factory.AddFood(new Food("Pomme", Unit.Counted, NutritionalValues.Zero));
+        await factory.AddFood(new Food("Pomme", Unit.Counted, new Quantity(1), NutritionalValues.Zero));
         using var client = await SignedInClient(factory);
 
         (await client.GetAsync($"/api/foods/{name}/image")).StatusCode.Should().Be(HttpStatusCode.NotFound);
@@ -102,7 +117,7 @@ public class FoodsApiTests
     public async Task The_list_tells_whether_each_food_has_an_image()
     {
         using var factory = new ApiFactory();
-        await factory.AddFood(new Food("Pomme", Unit.Counted, NutritionalValues.Zero));
+        await factory.AddFood(new Food("Pomme", Unit.Counted, new Quantity(1), NutritionalValues.Zero));
         using var client = await SignedInClient(factory);
 
         var foods = await client.GetFromJsonAsync<JsonElement>("/api/foods");

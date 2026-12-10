@@ -56,7 +56,7 @@ export const handlers = [
     if (!isSignedIn()) return unauthorized()
     const foods = [...FOODS]
       .sort((a, b) => a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' }))
-      .map(({ name, unit, hasImage }) => ({ name, unit, hasImage }))
+      .map(({ name, unit, defaultQuantity, hasImage }) => ({ name, unit, defaultQuantity, hasImage }))
     return json(foods)
   }),
   http.get('/api/foods/:name/image', ({ params }) => {

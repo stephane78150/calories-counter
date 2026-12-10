@@ -15,6 +15,15 @@ function GramsIcon() {
   )
 }
 
+/** A drop: a quantity in milliliters. */
+function MillilitersIcon() {
+  return (
+    <svg {...iconProps} className="size-4">
+      <path d="M12 3.5c3 3.6 5.5 6.4 5.5 9.6a5.5 5.5 0 0 1-11 0c0-3.2 2.5-6 5.5-9.6z" />
+    </svg>
+  )
+}
+
 /** Separate items: a quantity in pieces. */
 function PiecesIcon() {
   return (
@@ -88,7 +97,7 @@ export function FoodCard({
 
       <h3 className="self-start font-semibold text-stone-900 [grid-area:name] [overflow-wrap:anywhere] lg:self-end">{name}</h3>
       <p className="inline-flex items-center gap-1.5 justify-self-start self-start whitespace-nowrap rounded-lg border border-stone-300 bg-stone-50 px-2.5 py-1 text-sm font-medium tabular-nums text-stone-700 [grid-area:quantity]">
-        {unit === 'g' ? <GramsIcon /> : <PiecesIcon />}
+        {unit === 'g' ? <GramsIcon /> : unit === 'ml' ? <MillilitersIcon /> : <PiecesIcon />}
         {quantity}
       </p>
       <p className="inline-flex items-center gap-1.5 justify-self-end self-start whitespace-nowrap rounded-lg bg-blue-100 px-3 py-1 font-semibold tabular-nums text-blue-800 [grid-area:calories] lg:self-center lg:py-1.5">

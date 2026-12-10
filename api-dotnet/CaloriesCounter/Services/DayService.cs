@@ -22,7 +22,7 @@ public class DayService(IDayRepository days, IFoodRepository foods, IReferenceRe
 
     /// <summary>
     /// Checks the food and the quantity before loading the day, so a rejected intake saves nothing.
-    /// The values are copied from the reference food when the intake is recorded.
+    /// The intake points to the food: its values follow the food's current values (ADR 0019).
     /// </summary>
     public async Task<Day> AddIntake(DateOnly date, Meal meal, string foodName, decimal quantity)
     {
@@ -31,7 +31,7 @@ public class DayService(IDayRepository days, IFoodRepository foods, IReferenceRe
         var amount = new Quantity(quantity);
 
         var day = await GetDay(date);
-        day.AddIntake(new Intake(meal, food.Name, food.Unit, amount, food.Values));
+        day.AddIntake(new Intake(meal, food, amount));
         await days.Save(day);
         return day;
     }

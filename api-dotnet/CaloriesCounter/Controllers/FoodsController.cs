@@ -9,14 +9,14 @@ namespace CaloriesCounter.Controllers;
 public class FoodsController(DayService days) : ControllerBase
 {
     /// <summary>
-    /// A food as the SPA lists it: its name, its unit ("g" for grams, "piece" for whole units), and whether
+    /// A food as the SPA lists it: its name, its unit ("g" for grams, "ml" for milliliters, "piece" for whole units), its default quantity, and whether
     /// it has an image to ask for.
     /// </summary>
-    public readonly record struct FoodView(string Name, string Unit, bool HasImage);
+    public readonly record struct FoodView(string Name, string Unit, decimal DefaultQuantity, bool HasImage);
 
     [HttpGet]
     public async Task<IActionResult> ListFoods() =>
-        Ok((await days.Foods()).Select(food => new FoodView(food.Name, food.Unit.Symbol, food.HasImage)));
+        Ok((await days.Foods()).Select(food => new FoodView(food.Name, food.Unit.Symbol, food.DefaultQuantity.Value, food.HasImage)));
 
     /// <summary>The illustration of a food (ADR 0011).</summary>
     [HttpGet("{name}/image")]

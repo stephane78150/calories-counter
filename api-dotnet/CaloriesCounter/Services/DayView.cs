@@ -9,7 +9,7 @@ public record NutritionalTotals(decimal Calories, decimal Protein, decimal Carbs
         new(values.Calories, values.Protein, values.Carbs, values.Fat, values.Fiber);
 }
 
-/// <summary>An intake of a day: the food, its quantity and unit ("g" or "piece"), and its values.</summary>
+/// <summary>An intake of a day: the food, its quantity and unit ("g", "ml" or "piece"), and its values.</summary>
 public record IntakeView(int Id, string Food, decimal Quantity, string Unit, NutritionalTotals Values);
 
 /// <summary>One meal of a day, with its intakes and their total.</summary>
@@ -37,7 +37,7 @@ public record DayView(
                 NutritionalTotals.From(day.TotalFor(meal)),
                 day.Intakes
                     .Where(i => i.Meal == meal)
-                    .Select(i => new IntakeView(i.Id, i.Food, i.Quantity.Value, i.Unit.Symbol, NutritionalTotals.From(i.Values)))
+                    .Select(i => new IntakeView(i.Id, i.Name, i.Quantity.Value, i.Unit.Symbol, NutritionalTotals.From(i.Values)))
                     .ToList()))
             .ToList(),
         NutritionalTotals.From(day.Total),

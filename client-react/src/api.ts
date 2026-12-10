@@ -56,8 +56,8 @@ export interface NutritionalTotals {
   fiber: number
 }
 
-/** The Unit a Food is counted in: grams, or pieces such as eggs. */
-export type Unit = 'g' | 'piece'
+/** The Unit a Food is counted in: grams, milliliters, or pieces such as eggs. */
+export type Unit = 'g' | 'ml' | 'piece'
 
 export interface IntakeView {
   id: number
@@ -102,6 +102,8 @@ export async function getHistory(): Promise<HistoryRow[]> {
 export interface FoodView {
   name: string
   unit: Unit
+  /** The quantity the entry starts from: 100 g, 250 ml, 1 piece... */
+  defaultQuantity: number
   hasImage: boolean
 }
 

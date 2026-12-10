@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { BASE_URL, foodCard, type CalorieWorld } from '../support/world.ts'
 
 // A recorded day, as the mock stores it (what the API keeps: the intakes, the activity and the note).
-// The values are worked out by hand from foods.yaml, so the page is checked against figures that
+// The values are worked out by hand from the seeded foods, so the page is checked against figures that
 // do not come from the code under test: 2 Œuf dur (67 kcal each) at breakfast, and 150 g of
 // Riz complet (sec) (350 kcal per 100 g) at lunch. The totals are computed by the mock, as the API does.
 function recordedDay() {

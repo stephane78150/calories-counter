@@ -8,7 +8,7 @@ namespace CaloriesCounter.Tests.Services;
 public class DayIntakeServiceTests
 {
     private static readonly DateOnly Monday = new(2026, 12, 7);
-    private static readonly Food Egg = new("Œuf", Unit.Counted, new NutritionalValues(75, 6.5m, 0.5m, 5, 0));
+    private static readonly Food Egg = new("Œuf", Unit.Counted, new Quantity(1), new NutritionalValues(75, 6.5m, 0.5m, 5, 0));
 
     private readonly IDayRepository days = Substitute.For<IDayRepository>();
     private readonly IFoodRepository foods = Substitute.For<IFoodRepository>();
@@ -38,7 +38,7 @@ public class DayIntakeServiceTests
         await days.Received(1).Save(Arg.Is<Day>(d =>
             d.Intakes.Count == 1
             && d.Intakes[0].Meal == Meal.Lunch
-            && d.Intakes[0].Food == "Œuf"
+            && d.Intakes[0].Name == "Œuf"
             && d.Intakes[0].Values == new NutritionalValues(150, 13m, 1m, 10m, 0)));
     }
 

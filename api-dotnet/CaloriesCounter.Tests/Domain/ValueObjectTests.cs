@@ -32,6 +32,7 @@ public class UnitTests
     {
         Unit.Parse("g").Should().Be(Unit.Weighed);
         Unit.Parse("piece").Should().Be(Unit.Counted);
+        Unit.Parse("ml").Should().Be(Unit.Volume);
     }
 
     [Fact]
@@ -46,6 +47,12 @@ public class UnitTests
     public void A_weighed_food_scales_per_100_grams()
     {
         Unit.Weighed.FactorFor(new Quantity(150)).Should().Be(1.5m);
+    }
+
+    [Fact]
+    public void A_volume_food_scales_per_100_milliliters()
+    {
+        Unit.Volume.FactorFor(new Quantity(250)).Should().Be(2.5m);
     }
 
     [Fact]

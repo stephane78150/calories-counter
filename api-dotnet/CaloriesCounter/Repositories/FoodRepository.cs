@@ -17,6 +17,7 @@ public class FoodRepository(IDbContextFactory<AppDbContext> dbFactory) : IFoodRe
             food.Property(f => f.Name).HasMaxLength(100);
             food.HasIndex(f => f.Name).IsUnique();
             food.Property(f => f.Unit).HasConversion(u => u.Symbol, symbol => Unit.Parse(symbol)).HasMaxLength(10);
+            food.Property(f => f.DefaultQuantity).HasConversion(q => q.Value, value => new Quantity(value)).HasPrecision(12, 2);
             food.Property(f => f.Image).HasMaxLength(100);
             food.Ignore(f => f.HasImage);
             food.OwnsOne(f => f.Values, values =>

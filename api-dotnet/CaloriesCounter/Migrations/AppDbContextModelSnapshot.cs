@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261210151734_AddFoods";
+    public override string LastMigrationId => "20261210154438_IntakesReferenceFoods";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -53,6 +53,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
+                b.Property<decimal>("DefaultQuantity")
+                    .HasPrecision(12, 2)
+                    .HasColumnType("decimal(12,2)");
+
                 b.Property<string>("Image")
                     .HasMaxLength(100)
                     .HasColumnType("nvarchar(100)");
@@ -86,9 +90,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateOnly?>("Date")
                     .HasColumnType("date");
 
-                b.Property<string>("Food")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                b.Property<int?>("FoodId")
+                    .HasColumnType("int");
+
+                b.Property<string>("Label")
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
 
                 b.Property<int>("Meal")
                     .HasColumnType("int");
@@ -103,6 +110,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.HasIndex("Date");
+
+                b.HasIndex("FoodId");
 
                 b.ToTable("Intakes");
             });
@@ -185,7 +194,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("Date")
                     .OnDelete(DeleteBehavior.Cascade);
 
-                b.OwnsOne("CaloriesCounter.Domain.NutritionalValues", "Values", b1 =>
+                b.HasOne("CaloriesCounter.Domain.Food", "Food")
+                    .WithMany()
+                    .HasForeignKey("FoodId")
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                b.OwnsOne("CaloriesCounter.Domain.NutritionalValues", "OwnValues", b1 =>
                     {
                         b1.Property<int>("IntakeId")
                             .HasColumnType("int");
@@ -223,8 +237,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                             .HasForeignKey("IntakeId");
                     });
 
-                b.Navigation("Values")
-                    .IsRequired();
+                b.Navigation("Food");
+
+                b.Navigation("OwnValues");
             });
 
         modelBuilder.Entity("CaloriesCounter.Domain.Day", b =>

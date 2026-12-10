@@ -4,6 +4,7 @@ using System.Text.Json;
 using CaloriesCounter.Domain;
 using CaloriesCounter.Repositories;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace CaloriesCounter.Tests.Api;
@@ -32,6 +33,56 @@ public class IntakesApiTests
         intake.GetProperty("quantity").GetDecimal().Should().Be(150);
         intake.GetProperty("unit").GetString().Should().Be("g");
         body.GetProperty("total").GetProperty("calories").GetDecimal().Should().Be(525);
+    }
+
+    [Fact]
+    public async Task Adding_a_volume_food_records_its_values_per_100_milliliters()
+    {
+        using var factory = new ApiFactory();
+        using var client = await SignedInClient(factory);
+
+        var response = await client.PostAsJsonAsync($"/api/days/{Date}/intakes", new { meal = "Breakfast", food = "Lait demi-écrémé (mug)", quantity = 250 });
+
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var intake = body.GetProperty("meals")[0].GetProperty("intakes")[0];
+        intake.GetProperty("unit").GetString().Should().Be("ml");
+        intake.GetProperty("values").GetProperty("calories").GetDecimal().Should().Be(121);
+        intake.GetProperty("values").GetProperty("protein").GetDecimal().Should().Be(8.7m);
+    }
+
+    [Fact]
+    public async Task Changing_a_food_changes_the_totals_of_the_day_and_the_history()
+    {
+        using var factory = new ApiFactory();
+        using var client = await SignedInClient(factory);
+        await client.PostAsJsonAsync($"/api/days/{Date}/intakes", new { meal = "Breakfast", food = "Œuf dur", quantity = 2 });
+
+        await factory.ChangeDatabase(db => db.Foods.Where(f => f.Name == "Œuf dur")
+            .ExecuteUpdateAsync(s => s.SetProperty(f => f.Values.Calories, 100m)));
+
+        var day = await client.GetFromJsonAsync<JsonElement>($"/api/days/{Date}");
+        var history = await client.GetFromJsonAsync<JsonElement>("/api/history");
+        day.GetProperty("total").GetProperty("calories").GetDecimal().Should().Be(200);
+        day.GetProperty("meals")[0].GetProperty("intakes")[0].GetProperty("values").GetProperty("calories").GetDecimal().Should().Be(200);
+        history[0].GetProperty("calories").GetDecimal().Should().Be(200);
+    }
+
+    [Fact]
+    public async Task An_off_list_intake_keeps_its_own_values_when_foods_change()
+    {
+        using var factory = new ApiFactory();
+        using var scope = factory.Services.CreateScope();
+        var cake = new Day(DateOnly.Parse(Date, System.Globalization.CultureInfo.InvariantCulture));
+        cake.AddIntake(new Intake(Meal.Snack, "Part de gâteau", Unit.Counted, new Quantity(1), new NutritionalValues(250, 3, 30, 12, 1)));
+        await scope.ServiceProvider.GetRequiredService<IDayRepository>().Save(cake);
+        await factory.ChangeDatabase(db => db.Foods.ExecuteUpdateAsync(s => s.SetProperty(f => f.Values.Calories, 1m)));
+        using var client = await SignedInClient(factory);
+
+        var day = await client.GetFromJsonAsync<JsonElement>($"/api/days/{Date}");
+
+        var intake = day.GetProperty("meals")[3].GetProperty("intakes")[0];
+        intake.GetProperty("food").GetString().Should().Be("Part de gâteau");
+        day.GetProperty("total").GetProperty("calories").GetDecimal().Should().Be(250);
     }
 
     [Fact]

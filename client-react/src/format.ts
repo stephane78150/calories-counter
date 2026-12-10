@@ -18,9 +18,9 @@ export const kcal = (value: number) => `${integer.format(value)} kcal`
 export const number = (value: number) => integer.format(value)
 export const grams = (value: number) => `${oneDecimal.format(value)} g`
 
-/** « 40 g », « 2 pièces ». In French, a quantity is plural from 2. */
+/** « 40 g », « 250 ml », « 2 pièces ». In French, a quantity is plural from 2. */
 export const quantityLabel = (intake: IntakeView) => {
-  const unit = intake.unit === 'g' ? 'g' : intake.quantity >= 2 ? 'pièces' : 'pièce'
+  const unit = intake.unit !== 'piece' ? intake.unit : intake.quantity >= 2 ? 'pièces' : 'pièce'
   return `${quantityFormat.format(intake.quantity)} ${unit}`
 }
 

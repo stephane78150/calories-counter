@@ -1,7 +1,7 @@
 // Stands in for the API's day logic in the mock (ADR 0006): it answers as the API does, with the same messages.
-// Only a few foods are known here, with the values of foods.yaml (per 100 g for "g", per piece for "piece").
+// Only a few foods are known here, with the values of the seeded Foods (per 100 g for "g", per 100 ml for "ml", per piece for "piece").
 
-export type Unit = 'g' | 'piece'
+export type Unit = 'g' | 'ml' | 'piece'
 export type MealName = 'Breakfast' | 'Lunch' | 'Dinner' | 'Snack'
 export interface Values {
   calories: number
@@ -29,10 +29,11 @@ export interface StoredDay {
 
 export const MEALS: MealName[] = ['Breakfast', 'Lunch', 'Dinner', 'Snack']
 
-// « Riz complet (sec) » has no illustration here, unlike in foods.yaml, so the tests also see a food without one.
-export const FOODS: { name: string; unit: Unit; hasImage: boolean; values: Values }[] = [
-  { name: 'Œuf dur', unit: 'piece', hasImage: true, values: { calories: 67, protein: 6.8, carbs: 0.3, fat: 4.3, fiber: 0 } },
-  { name: 'Riz complet (sec)', unit: 'g', hasImage: false, values: { calories: 350, protein: 7, carbs: 71.4, fat: 2.8, fiber: 5 } },
+// « Riz complet (sec) » has no illustration here, unlike in the database, so the tests also see a food without one.
+export const FOODS: { name: string; unit: Unit; defaultQuantity: number; hasImage: boolean; values: Values }[] = [
+  { name: 'Lait demi-écrémé (mug)', unit: 'ml', defaultQuantity: 250, hasImage: true, values: { calories: 48.4, protein: 3.48, carbs: 5, fat: 1.6, fiber: 0 } },
+  { name: 'Œuf dur', unit: 'piece', defaultQuantity: 1, hasImage: true, values: { calories: 67, protein: 6.8, carbs: 0.3, fat: 4.3, fiber: 0 } },
+  { name: 'Riz complet (sec)', unit: 'g', defaultQuantity: 100, hasImage: false, values: { calories: 350, protein: 7, carbs: 71.4, fat: 2.8, fiber: 5 } },
 ]
 
 export const EMPTY_DAY: StoredDay = {
@@ -115,7 +116,7 @@ export function addIntake(stored: StoredDay, meal: unknown, food: unknown, quant
     throw new MockRejection(400, 'La quantité doit être supérieure à 0 et au plus égale à 10000.')
   }
 
-  const factor = reference.unit === 'g' ? amount / 100 : amount
+  const factor = reference.unit === 'piece' ? amount : amount / 100
   const values = Object.fromEntries(Object.entries(reference.values).map(([k, v]) => [k, v * factor])) as unknown as Values
   const id = Math.max(0, ...stored.intakes.map((intake) => intake.id)) + 1
   return {

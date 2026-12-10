@@ -29,7 +29,7 @@ export function AddIntakeForm({
   const [submitting, setSubmitting] = useState(false)
 
   const selected = foods.find((candidate) => candidate.name === food)
-  const quantityLabel = selected?.unit === 'piece' ? 'Quantité (pièces)' : 'Quantité (g)'
+  const quantityLabel = selected?.unit === 'piece' ? 'Quantité (pièces)' : selected?.unit === 'ml' ? 'Quantité (ml)' : 'Quantité (g)'
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()

@@ -20,6 +20,16 @@ Fonctionnalité: Saisir et supprimer une consommation
     Et que je choisis l'aliment "Riz complet (sec)"
     Alors le champ de quantité s'appelle "Quantité (g)"
 
+  Scénario: Ajouter une boisson comptée en millilitres
+    Étant donné que je suis connecté
+    Quand j'ouvre la journée du "2026-12-09"
+    Et que je choisis le repas "Petit-déjeuner"
+    Et que je choisis l'aliment "Lait demi-écrémé (mug)"
+    Alors le champ de quantité s'appelle "Quantité (ml)"
+    Quand je saisis la quantité "250"
+    Et que j'ajoute la consommation
+    Alors je vois l'aliment "Lait demi-écrémé (mug)" en "250 ml" pour "121 kcal"
+
   Scénario: Supprimer une consommation depuis sa fiche la retire de la journée
     Étant donné que la journée du "2026-12-08" est enregistrée
     Et que je suis connecté

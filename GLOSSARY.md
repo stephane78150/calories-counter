@@ -11,6 +11,12 @@ _Avoid_: Dish, ingredient, product
 **Weighed food**:
 Food counted in grams, weighed dry (before cooking) when it gets cooked.
 
+**Volume food**:
+Food counted in milliliters, such as a mug of milk. Its nutritional values are per 100 ml, as a Weighed food's are per 100 g.
+
+**Default quantity**:
+The quantity of a Food that the entry of an Intake starts from: 100 g, 250 ml, 1 piece.
+
 **Counted food**:
 Food counted in whole units or fractions, such as an egg or a yogurt.
 _Avoid_: Portion
@@ -26,11 +32,11 @@ The calories, protein, carbs, fat and fiber of a food, or of an intake or a day.
 One of the four moments of a day: breakfast, lunch, dinner, snack.
 
 **Intake**:
-A quantity of a food taken at a meal.
+A quantity of a food taken at a meal. It points to its Food: its nutritional values follow the Food's current values, and deleting the Food deletes the Intake.
 _Avoid_: Line, entry
 
 **Off-list intake**:
-Intake with no reference food, described by a label and estimated values.
+Intake with no reference food, described by a label and estimated values that it keeps.
 _Avoid_: Cheat, extra
 
 **Hunger note**:

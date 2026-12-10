@@ -43,6 +43,13 @@ public class ApiFactory(string? password = null, string? ratesYaml = null, bool 
         }
     }
 
+    /// <summary>Runs a change on the application's database, as another program or an old version would.</summary>
+    public async Task ChangeDatabase(Func<AppDbContext, Task> change)
+    {
+        await using var db = await Services.GetRequiredService<IDbContextFactory<AppDbContext>>().CreateDbContextAsync();
+        await change(db);
+    }
+
     /// <summary>Adds a food to the application's database, next to the seeded ones.</summary>
     public async Task AddFood(Food food)
     {
