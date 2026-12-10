@@ -5,7 +5,7 @@ export type Theme = 'light' | 'dark'
 /** The theme the system asks for. */
 const systemTheme = (): Theme => (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
 
-/** The theme in use: the `data-theme` attribute of the page, which the design tokens follow (ADR 0015). */
+/** The theme in use: the `data-theme` attribute of the page, which the CSS variables of the palette follow (ADR 0015). */
 const currentTheme = (): Theme => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')
 
 /** Puts the page in the theme the system asks for. Called once, before the first render. */

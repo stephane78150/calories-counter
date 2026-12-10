@@ -78,7 +78,7 @@ export function DayPage() {
     <div className="flex flex-col gap-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">Journée</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-emerald-800">Journée</p>
           <h1 className="text-2xl font-semibold capitalize tracking-tight">{longDate(date)}</h1>
         </div>
         <Field label="Date">
@@ -95,7 +95,7 @@ export function DayPage() {
 
       {error && <Alert>{error}</Alert>}
 
-      {!error && !day && <p className="text-muted">Chargement…</p>}
+      {!error && !day && <p className="text-stone-600">Chargement…</p>}
 
       {day && (
         <>
@@ -108,7 +108,7 @@ export function DayPage() {
               <Card key={meal.meal} aria-label={MEAL_LABELS[meal.meal]} className="gap-3">
                 <h2 className="text-base font-semibold">
                   {`${MEAL_LABELS[meal.meal]} — `}
-                  <span className="font-medium tabular-nums text-brand-800">{kcal(meal.total.calories)}</span>
+                  <span className="font-medium tabular-nums text-emerald-800">{kcal(meal.total.calories)}</span>
                 </h2>
                 {meal.intakes.length > 0 ? (
                   <ul className="flex flex-col gap-3">
@@ -127,7 +127,7 @@ export function DayPage() {
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-sm text-muted">Rien pour l'instant.</p>
+                  <p className="text-sm text-stone-600">Rien pour l'instant.</p>
                 )}
               </Card>
             ))}
@@ -146,7 +146,7 @@ export function DayPage() {
                 </tr>
               </thead>
               <tbody>
-                <tr className="text-base font-semibold tabular-nums text-ink">
+                <tr className="text-base font-semibold tabular-nums text-stone-900">
                   <td className={cellClass}>{kcal(day.total.calories)}</td>
                   <td className={cellClass}>{grams(day.total.protein)}</td>
                   <td className={cellClass}>{grams(day.total.carbs)}</td>

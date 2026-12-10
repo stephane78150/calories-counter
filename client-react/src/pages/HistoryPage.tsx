@@ -32,7 +32,7 @@ export function HistoryPage() {
 
       {result?.error && <Alert>{result.error}</Alert>}
 
-      {!result && <p className="text-muted">Chargement…</p>}
+      {!result && <p className="text-stone-600">Chargement…</p>}
 
       {result?.rows?.length === 0 && <Card>Aucune journée enregistrée.</Card>}
 
@@ -49,18 +49,18 @@ export function HistoryPage() {
             </thead>
             <tbody>
               {result.rows.map((row) => (
-                <tr key={row.date} className="transition-colors hover:bg-brand-50/60">
+                <tr key={row.date} className="transition-colors hover:bg-emerald-50/60">
                   <td className={cellClass}>
                     <Link
                       to={`/day/${row.date}`}
-                      className="font-medium text-brand-700 underline decoration-brand-200 underline-offset-4 hover:decoration-brand-600"
+                      className="font-medium text-emerald-800 underline decoration-emerald-200 underline-offset-4 hover:decoration-emerald-600"
                     >
                       {shortDate(row.date)}
                     </Link>
                   </td>
                   <td className={`${cellClass} ${numericClass}`}>{kcal(row.calories)}</td>
                   <td className={`${cellClass} ${numericClass}`}>{kcal(row.expenditure)}</td>
-                  <td className={`${cellClass} whitespace-pre-line text-ink-soft`}>{row.note}</td>
+                  <td className={`${cellClass} whitespace-pre-line text-stone-700`}>{row.note}</td>
                 </tr>
               ))}
             </tbody>

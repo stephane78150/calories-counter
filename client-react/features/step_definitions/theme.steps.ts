@@ -16,7 +16,7 @@ When("j'active le mode clair", async function (this: CalorieWorld) {
   await this.page.getByRole('button', { name: 'Activer le mode clair' }).click()
 })
 
-// The theme is the `data-theme` attribute of the page: the design tokens change with it.
+// The theme is the `data-theme` attribute of the page: the colors of the page change with it.
 async function assertTheme(world: CalorieWorld, theme: 'light' | 'dark') {
   await world.page.locator(`html[data-theme="${theme}"]`).waitFor({ state: 'attached', timeout: 3000 })
 }

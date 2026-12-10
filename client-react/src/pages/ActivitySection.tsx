@@ -68,8 +68,8 @@ export function ActivitySection({ date, day, onSaved }: { date: string; day: Day
             />
           </Field>
         </div>
-        <p className="rounded-control bg-brand-50 px-4 py-3 text-sm text-ink-soft">
-          Dépense sportive : <strong className="font-semibold text-brand-800">{kcal(day.exerciseExpenditure)}</strong>
+        <p className="rounded-lg bg-emerald-50 px-4 py-3 text-sm text-stone-700">
+          Dépense sportive : <strong className="font-semibold text-emerald-800">{kcal(day.exerciseExpenditure)}</strong>
         </p>
       </Card>
 
@@ -85,7 +85,7 @@ export function ActivitySection({ date, day, onSaved }: { date: string; day: Day
           onBlur={saveNote}
           className={controlClass}
         />
-        <p className="text-xs text-muted">L'activité et la note sont enregistrées dès que vous quittez le champ.</p>
+        <p className="text-xs text-stone-600">L'activité et la note sont enregistrées dès que vous quittez le champ.</p>
       </Card>
     </div>
   )

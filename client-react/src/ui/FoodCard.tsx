@@ -3,7 +3,7 @@ import { IconButton } from './Button'
 import { surfaceShapeClass } from './Card'
 import { iconProps } from './icons'
 
-const pictureClass = 'size-16 shrink-0 rounded-card [grid-area:picture] sm:size-24'
+const pictureClass = 'size-16 shrink-0 rounded-2xl [grid-area:picture] sm:size-24'
 
 /** A weight: a quantity in grams. */
 function GramsIcon() {
@@ -73,12 +73,12 @@ export function FoodCard({
       // The calories are always on the right, by the cross. Three layouts: on a phone, the quantity and the table
       // run under the picture, for room; on a tablet they sit beside it, under the name; on a wide screen the table
       // has a column of its own, so the width of the card is used.
-      className={`grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-4 gap-y-2 p-4 [grid-template-areas:'picture_name_name_remove'_'quantity_quantity_calories_calories'_'values_values_values_values'] sm:[grid-template-areas:'picture_name_name_remove'_'picture_quantity_calories_calories'_'picture_values_values_values'] lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,1.25fr)_auto_auto] lg:[grid-template-areas:'picture_name_values_calories_remove'_'picture_quantity_values_calories_remove'] theme-light ${surfaceShapeClass} bg-tile text-ink`}
+      className={`grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-4 gap-y-2 p-4 [grid-template-areas:'picture_name_name_remove'_'quantity_quantity_calories_calories'_'values_values_values_values'] sm:[grid-template-areas:'picture_name_name_remove'_'picture_quantity_calories_calories'_'picture_values_values_values'] lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,1.25fr)_auto_auto] lg:[grid-template-areas:'picture_name_values_calories_remove'_'picture_quantity_values_calories_remove'] theme-light ${surfaceShapeClass} bg-stone-100 text-stone-900`}
     >
       {imageUrl ? (
         <img src={imageUrl} alt={`Illustration : ${name}`} className={pictureClass} />
       ) : (
-        <span role="img" aria-label="Pas d'illustration" className={`${pictureClass} grid place-items-center bg-canvas text-line-strong`}>
+        <span role="img" aria-label="Pas d'illustration" className={`${pictureClass} grid place-items-center bg-stone-50 text-stone-300`}>
           <svg aria-hidden="true" viewBox="0 0 24 24" className="size-8 sm:size-12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
             <circle cx="12" cy="12" r="9" />
             <circle cx="12" cy="12" r="5" />
@@ -86,12 +86,12 @@ export function FoodCard({
         </span>
       )}
 
-      <h3 className="self-start font-semibold text-ink [grid-area:name] [overflow-wrap:anywhere] lg:self-end">{name}</h3>
-      <p className="inline-flex items-center gap-1.5 justify-self-start self-start whitespace-nowrap rounded-control border border-line-strong bg-surface px-2.5 py-1 text-sm font-medium tabular-nums text-ink-soft [grid-area:quantity]">
+      <h3 className="self-start font-semibold text-stone-900 [grid-area:name] [overflow-wrap:anywhere] lg:self-end">{name}</h3>
+      <p className="inline-flex items-center gap-1.5 justify-self-start self-start whitespace-nowrap rounded-lg border border-stone-300 bg-stone-50 px-2.5 py-1 text-sm font-medium tabular-nums text-stone-700 [grid-area:quantity]">
         {unit === 'g' ? <GramsIcon /> : <PiecesIcon />}
         {quantity}
       </p>
-      <p className="inline-flex items-center gap-1.5 justify-self-end self-start whitespace-nowrap rounded-control bg-blue-100 px-3 py-1 font-semibold tabular-nums text-blue-800 [grid-area:calories] lg:self-center lg:py-1.5">
+      <p className="inline-flex items-center gap-1.5 justify-self-end self-start whitespace-nowrap rounded-lg bg-blue-100 px-3 py-1 font-semibold tabular-nums text-blue-800 [grid-area:calories] lg:self-center lg:py-1.5">
         <FlameIcon />
         {calories}
       </p>
@@ -100,7 +100,7 @@ export function FoodCard({
         <thead>
           <tr>
             {values.map(([label]) => (
-              <th key={label} scope="col" className="border-l border-line px-1 pb-0.5 text-xs font-medium text-muted first:border-l-0">
+              <th key={label} scope="col" className="border-l border-stone-200 px-1 pb-0.5 text-xs font-medium text-stone-600 first:border-l-0">
                 {label}
               </th>
             ))}
@@ -109,7 +109,7 @@ export function FoodCard({
         <tbody>
           <tr>
             {values.map(([label, value]) => (
-              <td key={label} className="border-l border-line px-1 font-medium text-ink first:border-l-0">
+              <td key={label} className="border-l border-stone-200 px-1 font-medium text-stone-900 first:border-l-0">
                 {value}
               </td>
             ))}

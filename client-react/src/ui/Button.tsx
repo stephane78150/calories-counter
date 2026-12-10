@@ -3,14 +3,14 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react'
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger'
 
 const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-brand-600 text-white shadow-sm hover:brightness-90',
-  secondary: 'border border-line-strong bg-surface text-ink hover:bg-brand-50 hover:border-brand-300',
-  ghost: 'text-ink-soft hover:bg-brand-50 hover:text-brand-800',
-  danger: 'text-danger hover:bg-danger-soft',
+  primary: 'bg-emerald-700 text-white shadow-sm hover:brightness-90',
+  secondary: 'border border-stone-300 bg-stone-50 text-stone-900 hover:bg-emerald-50 hover:border-emerald-300',
+  ghost: 'text-stone-700 hover:bg-emerald-50 hover:text-emerald-800',
+  danger: 'text-red-600 hover:bg-red-50',
 }
 
 const baseClass =
-  'inline-flex items-center justify-center rounded-control transition-colors duration-150 focus-visible:shadow-control-focus focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex items-center justify-center rounded-lg transition-colors duration-150 focus-visible:ring-[3px] focus-visible:ring-emerald-500/25 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50'
 
 /** The one button of the app: a variant sets its role, the size is shared. */
 export function Button({

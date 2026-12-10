@@ -1,8 +1,8 @@
 # The React app draws its icons as inline SVG written in the project
 
-The icons of the React app (the unit of a quantity, the calories, the cross that removes an Intake) are small SVG elements written by hand in the components of `client-react/src/ui/`, next to the component that shows them. They draw with `currentColor`, so they take the color of the text around them, which comes from the design tokens (ADR 0010).
+The icons of the React app (the unit of a quantity, the calories, the cross that removes an Intake) are small SVG elements written by hand in the components of `client-react/src/ui/`, next to the component that shows them. They draw with `currentColor`, so they take the color of the text around them, which comes from the Tailwind classes of the component (ADR 0010).
 
-We rejected an icon library: the app needs a handful of icons, and a library would add a dependency for them. We also rejected SVG files loaded with `<img>`, as the Food illustrations are (ADR 0011): an image cannot read the theme, so it could not follow a token.
+We rejected an icon library: the app needs a handful of icons, and a library would add a dependency for them. We also rejected SVG files loaded with `<img>`, as the Food illustrations are (ADR 0011): an image cannot read the theme, so it could not follow the colors of the theme.
 
 ## Consequences
 
