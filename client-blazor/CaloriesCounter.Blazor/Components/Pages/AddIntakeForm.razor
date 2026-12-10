@@ -1,0 +1,90 @@
+@inherits ApiComponent
+@using System.Globalization
+
+@*
+    The « Ajouter une consommation » form of a Day, in two steps: the user picks a meal and a food, then the quantity
+    input that fits the unit of the food appears, starting from its default quantity, and the user confirms.
+    The API checks the values.
+*@
+<Card aria-label="Ajouter une consommation">
+    <SectionTitle>Ajouter une consommation</SectionTitle>
+    @if (error is not null)
+    {
+        <Alert>@error</Alert>
+    }
+    <form @onsubmit="SubmitAsync" class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)_auto] sm:items-end">
+        <Field>
+            <Label>Repas</Label>
+            <ChildContent>
+                <select value="@meal" @onchange="e => meal = (string)e.Value!" class="@Styles.Control">
+                    @foreach (var name in Meals)
+                    {
+                        <option value="@name">@Format.MealLabel(name)</option>
+                    }
+                </select>
+            </ChildContent>
+        </Field>
+        <Field>
+            <Label>Aliment</Label>
+            <ChildContent>
+                <select value="@food" @onchange="ChooseFood" class="@Styles.Control">
+                    <option value="">— choisir —</option>
+                    @foreach (var candidate in Foods)
+                    {
+                        <option value="@candidate.Name">@candidate.Name</option>
+                    }
+                </select>
+            </ChildContent>
+        </Field>
+        @if (Selected is not null)
+        {
+            <QuantityInput Unit="@Selected.Unit" @bind-Value="quantity" />
+        }
+        <Button Type="submit" Class="sm:col-start-4" disabled="@(Selected is null || submitting)">Ajouter</Button>
+    </form>
+</Card>
+
+@code {
+    private static readonly string[] Meals = ["Breakfast", "Lunch", "Dinner", "Snack"];
+
+    [Parameter, EditorRequired]
+    public string Date { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<FoodView> Foods { get; set; } = [];
+
+    /// <summary>Called with the Day, and its new totals, once the intake is added.</summary>
+    [Parameter]
+    public EventCallback<DayView> OnAdded { get; set; }
+
+    private string meal = "Breakfast";
+    private string food = "";
+    private string quantity = "";
+    private string? error;
+    private bool submitting;
+
+    private FoodView? Selected => Foods.FirstOrDefault(candidate => candidate.Name == food);
+
+    private void ChooseFood(ChangeEventArgs e)
+    {
+        food = (string)e.Value!;
+        quantity = Selected is { } chosen ? chosen.DefaultQuantity.ToString(CultureInfo.InvariantCulture) : "";
+    }
+
+    private async Task SubmitAsync()
+    {
+        error = null;
+        submitting = true;
+        DayView? day = null;
+        // An empty field is sent as null: the API then answers that a field is missing.
+        decimal? amount = decimal.TryParse(quantity, NumberStyles.Number, CultureInfo.InvariantCulture, out var parsed) ? parsed : null;
+        var succeeded = await TryAsync(async () => day = await Api.AddIntakeAsync(Date, meal, food, amount), message => error = message);
+        submitting = false;
+        if (succeeded)
+        {
+            food = "";
+            quantity = "";
+            await OnAdded.InvokeAsync(day);
+        }
+    }
+}

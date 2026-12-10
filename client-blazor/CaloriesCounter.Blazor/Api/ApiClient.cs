@@ -74,6 +74,22 @@ public sealed class ApiClient(HttpClient http)
         return (await response.Content.ReadAsByteArrayAsync(), response.Content.Headers.ContentType?.MediaType ?? "image/svg+xml");
     }
 
+    /// <summary>Records an intake on a date and answers the Day with its new totals. A null quantity is refused by the API.</summary>
+    public async Task<DayView> AddIntakeAsync(string date, string meal, string food, decimal? quantity)
+    {
+        using var response = await http.PostAsJsonAsync($"api/days/{date}/intakes", new { meal, food, quantity });
+        await EnsureAsync(response);
+        return (await response.Content.ReadFromJsonAsync<DayView>())!;
+    }
+
+    /// <summary>Deletes an intake of a date and answers the Day with its new totals.</summary>
+    public async Task<DayView> DeleteIntakeAsync(string date, int intakeId)
+    {
+        using var response = await http.DeleteAsync($"api/days/{date}/intakes/{intakeId}");
+        await EnsureAsync(response);
+        return (await response.Content.ReadFromJsonAsync<DayView>())!;
+    }
+
     private async Task<T> GetAsync<T>(string address)
     {
         using var response = await http.GetAsync(address);

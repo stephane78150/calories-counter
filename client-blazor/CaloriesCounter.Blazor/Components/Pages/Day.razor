@@ -29,6 +29,13 @@
     }
     else
     {
+        <AddIntakeForm Date="@date" Foods="foods" OnAdded="ShowDay" />
+
+        @if (actionError is not null)
+        {
+            <Alert>@actionError</Alert>
+        }
+
         <div class="grid gap-6">
             @foreach (var meal in day.Meals)
             {
@@ -47,7 +54,8 @@
                                               Quantity="@Format.QuantityLabel(intake)"
                                               Unit="@intake.Unit"
                                               Calories="@Format.Kcal(intake.Values.Calories)"
-                                              Values="@Format.NutrientColumns(intake.Values)" />
+                                              Values="@Format.NutrientColumns(intake.Values)"
+                                              OnRemove="() => RemoveIntakeAsync(intake.Id)" />
                                 </li>
                             }
                         </ul>
@@ -109,7 +117,9 @@
     private string? date;
     private DayView? day;
     private string? error;
+    private IReadOnlyList<FoodView> foods = [];
     private HashSet<string> illustrated = [];
+    private string? actionError;
     private int loads;
 
     protected override async Task OnParametersSetAsync()
@@ -123,6 +133,7 @@
         date = wanted;
         day = null;
         error = null;
+        actionError = null;
         var load = ++loads;
 
         if (!Format.IsIsoDate(wanted))
@@ -132,18 +143,35 @@
         }
 
         DayView? loaded = null;
-        IReadOnlyList<FoodView> foods = [];
+        IReadOnlyList<FoodView> loadedFoods = [];
         var succeeded = await TryAsync(
             async () =>
             {
-                foods = await Api.GetFoodsAsync();
+                loadedFoods = await Api.GetFoodsAsync();
                 loaded = await Api.GetDayAsync(wanted);
             },
             message => { if (load == loads) error = message; });
         if (succeeded && load == loads)
         {
-            illustrated = foods.Where(food => food.HasImage).Select(food => food.Name).ToHashSet();
+            foods = loadedFoods;
+            illustrated = loadedFoods.Where(food => food.HasImage).Select(food => food.Name).ToHashSet();
             day = loaded;
+        }
+    }
+
+    private void ShowDay(DayView updated)
+    {
+        actionError = null;
+        day = updated;
+    }
+
+    private async Task RemoveIntakeAsync(int intakeId)
+    {
+        actionError = null;
+        DayView? updated = null;
+        if (await TryAsync(async () => updated = await Api.DeleteIntakeAsync(date!, intakeId), message => actionError = message))
+        {
+            ShowDay(updated!);
         }
     }
 

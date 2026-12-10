@@ -1,0 +1,31 @@
+@* The quantity input that fits a unit: pieces (whole units or halves), grams or milliliters. *@
+<Field Class="@Class">
+    <Label>@Label</Label>
+    <ChildContent>
+        @* The value stays text, so that an empty or half-typed value is not lost. *@
+        <input type="number" inputmode="decimal" step="any" value="@Value" @oninput="Changed" class="@($"{Styles.Control} tabular-nums")" />
+    </ChildContent>
+</Field>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Unit { get; set; } = "g";
+
+    [Parameter]
+    public string Value { get; set; } = "";
+
+    [Parameter]
+    public EventCallback<string> ValueChanged { get; set; }
+
+    [Parameter]
+    public string Class { get; set; } = "";
+
+    private string Label => Unit switch
+    {
+        "piece" => "Quantité (pièces)",
+        "ml" => "Quantité (ml)",
+        _ => "Quantité (g)",
+    };
+
+    private Task Changed(ChangeEventArgs e) => ValueChanged.InvokeAsync(e.Value as string ?? "");
+}
