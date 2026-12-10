@@ -87,7 +87,8 @@ public sealed class SaisieSteps(Scenario scenario)
 
     [StepDefinition("le champ {string} contient {string}")]
     public async Task FieldContains(string label, string value) =>
-        (await Page.GetByLabel(label, new() { Exact = true }).InputValueAsync()).Should().Be(value);
+        // The field is filled after a round trip to the server: the assertion waits for it.
+        await Assertions.Expect(Page.GetByLabel(label, new() { Exact = true })).ToHaveValueAsync(value);
 
     [StepDefinition("je ne vois plus l'aliment {string}")]
     public async Task NoMoreFood(string food) =>

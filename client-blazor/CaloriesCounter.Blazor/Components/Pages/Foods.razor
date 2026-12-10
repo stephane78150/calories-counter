@@ -1,0 +1,236 @@
+@page "/foods"
+@attribute [Authorize]
+@inherits ApiComponent
+@inject Browser Browser
+@using System.Globalization
+
+@* « Aliments »: the reference Foods, a form to add one and to edit one. The API checks the values. *@
+<div class="flex flex-col gap-6">
+    <PageHeading>Aliments</PageHeading>
+
+    @if (loadError is not null)
+    {
+        <Alert>@loadError</Alert>
+    }
+    @if (actionError is not null)
+    {
+        <Alert>@actionError</Alert>
+    }
+    @if (foods is null && loadError is null)
+    {
+        <p class="font-medium text-stone-600">Chargement…</p>
+    }
+
+    @if (foods is not null)
+    {
+        <Card Flush Class="overflow-x-auto" aria-label="Liste des aliments">
+            <table class="@Styles.Table">
+                <thead>
+                    <tr>
+                        <th class="@Styles.HeadCell">Aliment</th>
+                        <th class="@Styles.HeadCell">Unité</th>
+                        <th class="@($"{Styles.HeadCell} text-right")">Quantité par défaut</th>
+                        <th class="@($"{Styles.HeadCell} text-right")">Calories</th>
+                        <th class="@($"{Styles.HeadCell} text-right")">Protéines</th>
+                        <th class="@($"{Styles.HeadCell} text-right")">Glucides</th>
+                        <th class="@($"{Styles.HeadCell} text-right")">Lipides</th>
+                        <th class="@($"{Styles.HeadCell} text-right")">Fibres</th>
+                        <th class="@Styles.HeadCell"><span class="sr-only">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var food in foods)
+                    {
+                        <tr @key="food.Name" class="transition-colors hover:bg-lime-50/60">
+                            <th scope="row" class="@($"{Styles.Cell} min-w-32 text-left font-bold text-stone-900")">@food.Name</th>
+                            <td class="@Styles.Cell">@Format.UnitLabel(food.Unit)</td>
+                            <td class="@($"{Styles.Cell} {Styles.Numeric}")">@Format.Decimal(food.DefaultQuantity) @Format.UnitLabel(food.Unit)</td>
+                            <td class="@($"{Styles.Cell} {Styles.Numeric}")">@Format.Decimal(food.Calories) kcal</td>
+                            <td class="@($"{Styles.Cell} {Styles.Numeric}")">@Format.Decimal(food.Protein) g</td>
+                            <td class="@($"{Styles.Cell} {Styles.Numeric}")">@Format.Decimal(food.Carbs) g</td>
+                            <td class="@($"{Styles.Cell} {Styles.Numeric}")">@Format.Decimal(food.Fat) g</td>
+                            <td class="@($"{Styles.Cell} {Styles.Numeric}")">@Format.Decimal(food.Fiber) g</td>
+                            <td class="@($"{Styles.Cell} whitespace-nowrap text-right")">
+                                <IconButton Label="@($"Modifier {food.Name}")" OnClick="() => StartEditing(food)">
+                                    <Icon Name="IconName.Pencil" />
+                                </IconButton>
+                                <IconButton Label="@($"Supprimer {food.Name}")" Variant="ButtonVariant.Danger" OnClick="() => RemoveAsync(food)">
+                                    <Icon Name="IconName.Trash" />
+                                </IconButton>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </Card>
+    }
+
+    <Card aria-label="@(editing is null ? "Ajouter un aliment" : "Modifier un aliment")">
+        <SectionTitle>@(editing is null ? "Ajouter un aliment" : $"Modifier « {editing} »")</SectionTitle>
+        @if (error is not null)
+        {
+            <Alert>@error</Alert>
+        }
+        <form @onsubmit="SubmitAsync" class="grid gap-4 sm:grid-cols-3">
+            <Field Class="sm:col-span-3">
+                <Label>Nom</Label>
+                <ChildContent>
+                    <input type="text" value="@form.Name" disabled="@(editing is not null)" @oninput="e => form.Name = (string)e.Value!" class="@Styles.Control" />
+                </ChildContent>
+            </Field>
+            <Field>
+                <Label>Unité</Label>
+                <ChildContent>
+                    <select value="@form.Unit" disabled="@(editing is not null)" @onchange="ChooseUnit" class="@Styles.Control">
+                        @foreach (var unit in Units)
+                        {
+                            <option value="@unit">@Format.UnitLabel(unit)</option>
+                        }
+                    </select>
+                </ChildContent>
+            </Field>
+            <Field>
+                <Label>Quantité par défaut</Label>
+                <ChildContent>
+                    <input type="number" inputmode="decimal" step="any" value="@form.DefaultQuantity" @oninput="e => form.DefaultQuantity = (string)e.Value!" class="@($"{Styles.Control} tabular-nums")" />
+                </ChildContent>
+            </Field>
+            <p class="self-end rounded-2xl bg-lime-100 px-4 py-2.5 text-sm font-bold text-lime-900 sm:col-span-1">
+                Valeurs pour @Format.ValuesPer(form.Unit)
+            </p>
+            @foreach (var nutrient in NutrientFields)
+            {
+                <Field>
+                    <Label>@nutrient.Label</Label>
+                    <ChildContent>
+                        <input type="number" inputmode="decimal" step="any" value="@form.Nutrients[nutrient.Key]" @oninput="e => form.Nutrients[nutrient.Key] = (string)e.Value!" class="@($"{Styles.Control} tabular-nums")" />
+                    </ChildContent>
+                </Field>
+            }
+            <div class="flex items-end sm:col-span-1">
+                <Button Type="submit" disabled="@submitting">@(editing is null ? "Ajouter l'aliment" : "Enregistrer")</Button>
+                @if (editing is not null)
+                {
+                    <Button Variant="ButtonVariant.Secondary" Class="ml-2" OnClick="StopEditing">Annuler</Button>
+                }
+            </div>
+        </form>
+    </Card>
+</div>
+
+@code {
+    private static readonly string[] Units = ["g", "ml", "piece"];
+
+    private static readonly (string Key, string Label)[] NutrientFields =
+    [
+        ("calories", "Calories (kcal)"),
+        ("protein", "Protéines (g)"),
+        ("carbs", "Glucides (g)"),
+        ("fat", "Lipides (g)"),
+        ("fiber", "Fibres (g)"),
+    ];
+
+    /// <summary>The text of every field of the form: it stays text so that an empty or half-typed value is not lost.</summary>
+    private sealed class FoodForm
+    {
+        public string Name = "";
+        public string Unit = "g";
+        public string DefaultQuantity = "100";
+        public Dictionary<string, string> Nutrients = NutrientFields.ToDictionary(field => field.Key, _ => "");
+    }
+
+    private List<FoodView>? foods;
+    private string? loadError;
+    private FoodForm form = new();
+    private string? error;
+    // The name of the Food the form edits, or null when it adds one.
+    private string? editing;
+    private string? actionError;
+    private bool submitting;
+
+    protected override async Task OnInitializedAsync() =>
+        await TryAsync(async () => foods = [.. await Api.GetFoodsAsync()], message => loadError = message);
+
+    private void ChooseUnit(ChangeEventArgs e)
+    {
+        // The quantity a Food starts from follows its unit, until the user has typed another one.
+        var unit = (string)e.Value!;
+        form.DefaultQuantity = form.DefaultQuantity == Typical(form.Unit) ? Typical(unit) : form.DefaultQuantity;
+        form.Unit = unit;
+    }
+
+    private static string Typical(string unit) => unit == "piece" ? "1" : unit == "ml" ? "250" : "100";
+
+    private void StartEditing(FoodView food)
+    {
+        error = null;
+        editing = food.Name;
+        form = new FoodForm
+        {
+            Name = food.Name,
+            Unit = food.Unit,
+            DefaultQuantity = Format.Plain(food.DefaultQuantity),
+            Nutrients = new()
+            {
+                ["calories"] = Format.Plain(food.Calories),
+                ["protein"] = Format.Plain(food.Protein),
+                ["carbs"] = Format.Plain(food.Carbs),
+                ["fat"] = Format.Plain(food.Fat),
+                ["fiber"] = Format.Plain(food.Fiber),
+            },
+        };
+    }
+
+    private void StopEditing()
+    {
+        error = null;
+        editing = null;
+        form = new FoodForm();
+    }
+
+    private async Task RemoveAsync(FoodView food)
+    {
+        if (!await Browser.ConfirmAsync($"Supprimer « {food.Name} » ? Ses consommations seront aussi supprimées."))
+        {
+            return;
+        }
+
+        actionError = null;
+        if (await TryAsync(() => Api.DeleteFoodAsync(food.Name), message => actionError = message))
+        {
+            foods = foods!.Where(candidate => candidate.Name != food.Name).ToList();
+            if (editing == food.Name)
+            {
+                StopEditing();
+            }
+        }
+    }
+
+    private async Task SubmitAsync()
+    {
+        error = null;
+        submitting = true;
+        FoodView? saved = null;
+        var input = new FoodInput(
+            form.Name, form.Unit, Number(form.DefaultQuantity),
+            Number(form.Nutrients["calories"]), Number(form.Nutrients["protein"]), Number(form.Nutrients["carbs"]),
+            Number(form.Nutrients["fat"]), Number(form.Nutrients["fiber"]));
+        var succeeded = await TryAsync(
+            async () => saved = editing is { } name ? await Api.EditFoodAsync(name, input) : await Api.AddFoodAsync(input),
+            message => error = message);
+        submitting = false;
+        if (!succeeded)
+        {
+            return;
+        }
+
+        var current = foods ?? [];
+        IEnumerable<FoodView> updated = editing is null ? current.Append(saved!) : current.Select(food => food.Name == editing ? saved! : food);
+        foods = updated.OrderBy(food => food.Name, Format.FoodOrder).ToList();
+        StopEditing();
+    }
+
+    // An empty field is sent as null: the API then answers that a field is missing.
+    private static decimal? Number(string text) =>
+        decimal.TryParse(text, NumberStyles.Number, CultureInfo.InvariantCulture, out var number) ? number : null;
+}

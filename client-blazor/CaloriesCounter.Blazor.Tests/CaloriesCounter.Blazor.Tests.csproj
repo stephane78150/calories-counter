@@ -33,7 +33,7 @@
 
   <!-- The French feature files are the React app's: shared, not copied (ADR 0021). -->
   <ItemGroup>
-    <ReqnrollFeatureFiles Include="..\..\client-react\features\sign-in.feature;..\..\client-react\features\journee.feature;..\..\client-react\features\saisir-une-consommation.feature;..\..\client-react\features\activite-et-note.feature;..\..\client-react\features\historique.feature" Link="Features\%(Filename)%(Extension)" />
+    <ReqnrollFeatureFiles Include="..\..\client-react\features\sign-in.feature;..\..\client-react\features\journee.feature;..\..\client-react\features\saisir-une-consommation.feature;..\..\client-react\features\activite-et-note.feature;..\..\client-react\features\historique.feature;..\..\client-react\features\aliments.feature" Link="Features\%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

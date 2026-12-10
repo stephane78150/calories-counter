@@ -65,7 +65,7 @@ public sealed class JourneeSteps(Scenario scenario)
         // The note is an editable field, so its value is what the page shows.
         var field = Page.GetByLabel("Note de faim", new() { Exact = true });
         await field.WaitForAsync(Locate.Visible);
-        (await field.InputValueAsync()).Should().Be(note);
+        await Assertions.Expect(field).ToHaveValueAsync(note);
     }
 
     [StepDefinition("la date affichée est aujourd'hui")]
@@ -73,7 +73,7 @@ public sealed class JourneeSteps(Scenario scenario)
     {
         var dateField = Page.GetByLabel("Date");
         await dateField.WaitForAsync(Locate.Visible);
-        (await dateField.InputValueAsync()).Should().Be(Locate.Today());
+        await Assertions.Expect(dateField).ToHaveValueAsync(Locate.Today());
     }
 
     [StepDefinition("la fiche {string} montre son illustration")]
