@@ -93,18 +93,7 @@
             </div>
         </Card>
 
-        <div class="grid gap-6 md:grid-cols-2">
-            <Card aria-label="Activité">
-                <SectionTitle>Activité</SectionTitle>
-                <p class="rounded-2xl bg-lime-100 px-4 py-3 text-sm text-stone-700">
-                    Dépense sportive : <strong class="font-extrabold text-orange-700">@Format.Kcal(day.ExerciseExpenditure)</strong>
-                </p>
-            </Card>
-            <Card>
-                <SectionTitle>Note de faim</SectionTitle>
-                <textarea aria-label="Note de faim" rows="3" readonly class="@Styles.Control">@day.HungerNote</textarea>
-            </Card>
-        </div>
+        <ActivitySection @key="date" Date="@date" Day="day" OnSaved="ShowDay" />
     }
 </div>
 

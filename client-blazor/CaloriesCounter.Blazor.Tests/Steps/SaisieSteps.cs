@@ -22,6 +22,23 @@ public sealed class SaisieSteps(Scenario scenario)
     [StepDefinition("j'ajoute la consommation")]
     public async Task AddIntake() => await Page.GetByRole(AriaRole.Button, new() { Name = "Ajouter", Exact = true }).ClickAsync();
 
+    // Saving happens when the user leaves a field, so each entry ends by leaving it.
+    [StepDefinition("je saisis {string} dans le champ {string}")]
+    public async Task EnterInField(string value, string field)
+    {
+        var input = Page.GetByLabel(field, new() { Exact = true });
+        await input.FillAsync(value);
+        await input.BlurAsync();
+    }
+
+    [StepDefinition("je saisis la note de faim {string}")]
+    public async Task EnterHungerNote(string note)
+    {
+        var field = Page.GetByLabel("Note de faim", new() { Exact = true });
+        await field.FillAsync(note);
+        await field.BlurAsync();
+    }
+
     [StepDefinition("je supprime l'aliment {string}")]
     public async Task DeleteFood(string food) =>
         await Locate.FoodCard(Page, food).GetByRole(AriaRole.Button, new() { Name = "Supprimer", Exact = true }).ClickAsync();

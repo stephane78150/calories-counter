@@ -1,0 +1,102 @@
+@inherits ApiComponent
+@using System.Globalization
+
+@*
+    « Activité » and « Note de faim » of a Day. Each field is saved when the user leaves it: the activity answers the
+    Day with its new expenditure, the note changes nothing else.
+*@
+<div class="grid gap-6 md:grid-cols-2">
+    <Card aria-label="Activité">
+        <SectionTitle>Activité</SectionTitle>
+        @if (activityError is not null)
+        {
+            <Alert>@activityError</Alert>
+        }
+        <div class="grid grid-cols-2 gap-4">
+            <Field>
+                <Label>Natation (minutes)</Label>
+                <ChildContent>
+                    <input type="number" min="0" max="1440" value="@swimmingMinutes" @onchange="SwimmingChanged" class="@($"{Styles.Control} tabular-nums")" />
+                </ChildContent>
+            </Field>
+            <Field>
+                <Label>Pas</Label>
+                <ChildContent>
+                    <input type="number" min="0" max="200000" value="@steps" @onchange="StepsChanged" class="@($"{Styles.Control} tabular-nums")" />
+                </ChildContent>
+            </Field>
+        </div>
+        <p class="rounded-2xl bg-lime-100 px-4 py-3 text-sm text-stone-700">
+            Dépense sportive : <strong class="font-extrabold text-orange-700">@Format.Kcal(Day.ExerciseExpenditure)</strong>
+        </p>
+    </Card>
+
+    <Card>
+        <SectionTitle>Note de faim</SectionTitle>
+        @if (noteError is not null)
+        {
+            <Alert>@noteError</Alert>
+        }
+        <textarea aria-label="Note de faim" rows="3" placeholder="Ex. : fringale à 17h" value="@note" @onchange="NoteChanged" class="@Styles.Control"></textarea>
+        <p class="text-xs text-stone-600">L'activité et la note sont enregistrées dès que vous quittez le champ.</p>
+    </Card>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Date { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public DayView Day { get; set; } = default!;
+
+    /// <summary>Called with the Day, and its new expenditure, once the activity is recorded.</summary>
+    [Parameter]
+    public EventCallback<DayView> OnSaved { get; set; }
+
+    // The text of the fields: it stays text so that an empty or half-typed value is not lost.
+    private string swimmingMinutes = "";
+    private string steps = "";
+    private string note = "";
+    private string? activityError;
+    private string? noteError;
+
+    protected override void OnInitialized()
+    {
+        swimmingMinutes = Day.Activity.SwimmingMinutes.ToString(CultureInfo.InvariantCulture);
+        steps = Day.Activity.Steps.ToString(CultureInfo.InvariantCulture);
+        note = Day.HungerNote;
+    }
+
+    private Task SwimmingChanged(ChangeEventArgs e)
+    {
+        swimmingMinutes = e.Value as string ?? "";
+        return SaveActivityAsync();
+    }
+
+    private Task StepsChanged(ChangeEventArgs e)
+    {
+        steps = e.Value as string ?? "";
+        return SaveActivityAsync();
+    }
+
+    private async Task SaveActivityAsync()
+    {
+        activityError = null;
+        DayView? saved = null;
+        if (await TryAsync(async () => saved = await Api.RecordActivityAsync(Date, ToNumber(swimmingMinutes), ToNumber(steps)), message => activityError = message))
+        {
+            await OnSaved.InvokeAsync(saved);
+        }
+    }
+
+    private async Task NoteChanged(ChangeEventArgs e)
+    {
+        note = e.Value as string ?? "";
+        noteError = null;
+        await TryAsync(() => Api.RecordHungerNoteAsync(Date, note), message => noteError = message);
+    }
+
+    // An empty field is sent as null: the API then answers that a field is missing.
+    private static decimal? ToNumber(string text) =>
+        decimal.TryParse(text, NumberStyles.Number, CultureInfo.InvariantCulture, out var number) ? number : null;
+}

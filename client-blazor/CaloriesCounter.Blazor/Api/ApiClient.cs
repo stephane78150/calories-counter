@@ -90,6 +90,21 @@ public sealed class ApiClient(HttpClient http)
         return (await response.Content.ReadFromJsonAsync<DayView>())!;
     }
 
+    /// <summary>Records the activity of a date (null for a field left empty) and answers the Day with its new expenditure.</summary>
+    public async Task<DayView> RecordActivityAsync(string date, decimal? swimmingMinutes, decimal? steps)
+    {
+        using var response = await http.PutAsJsonAsync($"api/days/{date}/activity", new { swimmingMinutes, steps });
+        await EnsureAsync(response);
+        return (await response.Content.ReadFromJsonAsync<DayView>())!;
+    }
+
+    /// <summary>Records the hunger note of a date. It never changes the activity of the day.</summary>
+    public async Task RecordHungerNoteAsync(string date, string note)
+    {
+        using var response = await http.PutAsJsonAsync($"api/days/{date}/hunger-note", new { note });
+        await EnsureAsync(response);
+    }
+
     private async Task<T> GetAsync<T>(string address)
     {
         using var response = await http.GetAsync(address);
