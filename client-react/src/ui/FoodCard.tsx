@@ -91,7 +91,7 @@ export function FoodCard({
         {unit === 'g' ? <GramsIcon /> : <PiecesIcon />}
         {quantity}
       </p>
-      <p className="inline-flex items-center gap-1.5 justify-self-end self-start whitespace-nowrap rounded-control bg-brand-100 px-3 py-1 font-semibold tabular-nums text-brand-800 [grid-area:calories] lg:self-center lg:py-1.5">
+      <p className="inline-flex items-center gap-1.5 justify-self-end self-start whitespace-nowrap rounded-control bg-blue-100 px-3 py-1 font-semibold tabular-nums text-blue-800 [grid-area:calories] lg:self-center lg:py-1.5">
         <FlameIcon />
         {calories}
       </p>
