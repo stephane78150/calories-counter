@@ -115,6 +115,68 @@ public class FoodsApiTests
     }
 
     [Fact]
+    public async Task Editing_a_food_keeps_its_intakes_and_changes_the_totals_of_the_day_and_the_history()
+    {
+        using var factory = new ApiFactory();
+        using var client = await SignedInClient(factory);
+        await client.PostAsJsonAsync("/api/days/2026-12-09/intakes", new { meal = "Breakfast", food = "Œuf dur", quantity = 2 });
+
+        var response = await client.PutAsJsonAsync($"/api/foods/{Uri.EscapeDataString("Œuf dur")}",
+            new { defaultQuantity = 2, calories = 80, protein = 7, carbs = 1, fat = 5, fiber = 0 });
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var edited = await response.Content.ReadFromJsonAsync<JsonElement>();
+        edited.GetProperty("calories").GetDecimal().Should().Be(80);
+        edited.GetProperty("defaultQuantity").GetDecimal().Should().Be(2);
+        edited.GetProperty("unit").GetString().Should().Be("piece");
+        var day = await client.GetFromJsonAsync<JsonElement>("/api/days/2026-12-09");
+        day.GetProperty("meals")[0].GetProperty("intakes").GetArrayLength().Should().Be(1);
+        day.GetProperty("total").GetProperty("calories").GetDecimal().Should().Be(160);
+        (await client.GetFromJsonAsync<JsonElement>("/api/history"))[0].GetProperty("calories").GetDecimal().Should().Be(160);
+        (await client.GetFromJsonAsync<JsonElement>("/api/foods")).EnumerateArray()
+            .Single(f => f.GetProperty("name").GetString() == "Œuf dur").GetProperty("protein").GetDecimal().Should().Be(7);
+    }
+
+    [Theory]
+    [InlineData(0, 80, "La quantité doit être supérieure à 0 et au plus égale à 10000.")]
+    [InlineData(1, -1, "Les valeurs nutritionnelles doivent être comprises entre 0 et 10000.")]
+    public async Task An_invalid_edit_is_refused_with_its_French_message_and_changes_nothing(decimal quantity, decimal calories, string message)
+    {
+        using var factory = new ApiFactory();
+        using var client = await SignedInClient(factory);
+
+        var response = await client.PutAsJsonAsync($"/api/foods/{Uri.EscapeDataString("Œuf dur")}",
+            new { defaultQuantity = quantity, calories, protein = 0, carbs = 0, fat = 0, fiber = 0 });
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("message").GetString().Should().Be(message);
+        (await client.GetFromJsonAsync<JsonElement>("/api/foods")).EnumerateArray()
+            .Single(f => f.GetProperty("name").GetString() == "Œuf dur").GetProperty("calories").GetDecimal().Should().Be(67);
+    }
+
+    [Fact]
+    public async Task Editing_an_unknown_food_is_a_404_and_a_missing_field_a_400()
+    {
+        using var factory = new ApiFactory();
+        using var client = await SignedInClient(factory);
+
+        var unknown = await client.PutAsJsonAsync("/api/foods/Inconnu", new { defaultQuantity = 1, calories = 1, protein = 0, carbs = 0, fat = 0, fiber = 0 });
+        var missing = await client.PutAsJsonAsync($"/api/foods/{Uri.EscapeDataString("Œuf dur")}", new { calories = 1 });
+
+        unknown.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        missing.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task Without_a_session_editing_a_food_is_refused_with_401()
+    {
+        using var factory = new ApiFactory();
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+        (await client.PutAsJsonAsync("/api/foods/Banane", new { calories = 1 })).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
     public async Task Deleting_a_food_removes_it_and_its_intakes_from_the_days_and_the_history()
     {
         using var factory = new ApiFactory();

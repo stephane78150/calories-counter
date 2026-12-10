@@ -46,6 +46,13 @@ public class FoodRepository(IDbContextFactory<AppDbContext> dbFactory) : IFoodRe
         await db.SaveChangesAsync();
     }
 
+    public async Task Update(Food food)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync();
+        db.Foods.Update(food);
+        await db.SaveChangesAsync();
+    }
+
     public async Task<bool> Delete(string name)
     {
         await using var db = await dbFactory.CreateDbContextAsync();

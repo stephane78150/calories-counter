@@ -43,6 +43,25 @@ public class FoodsController(DayService days) : ControllerBase
         return Ok(FoodView.From(food));
     }
 
+    /// <summary>The body of a food to edit: its default quantity and nutritional values. Its name and unit do not change.</summary>
+    public readonly record struct FoodEditRequest(
+        decimal? DefaultQuantity, decimal? Calories, decimal? Protein, decimal? Carbs, decimal? Fat, decimal? Fiber);
+
+    /// <summary>Edits a food: its intakes are kept, and the days and the history show the new values at once.</summary>
+    [HttpPut("{name}")]
+    public async Task<IActionResult> EditFood(string name, [FromBody] FoodEditRequest request)
+    {
+        if (request.DefaultQuantity is null || request.Calories is null || request.Protein is null
+            || request.Carbs is null || request.Fat is null || request.Fiber is null)
+        {
+            return BadRequest(new ErrorBody("Renseignez la quantité par défaut et les valeurs nutritionnelles."));
+        }
+
+        var values = new NutritionalValues(request.Calories.Value, request.Protein.Value, request.Carbs.Value, request.Fat.Value, request.Fiber.Value);
+        var food = await days.ReviseFood(FoodName(name), request.DefaultQuantity.Value, values);
+        return food is null ? NotFound() : Ok(FoodView.From(food));
+    }
+
     /// <summary>Deletes a food and its intakes: the totals of the days and the history no longer count them.</summary>
     [HttpDelete("{name}")]
     public async Task<IActionResult> DeleteFood(string name) =>

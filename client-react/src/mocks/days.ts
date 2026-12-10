@@ -218,3 +218,15 @@ export function addFood(foods: MockFood[], body: Record<string, unknown>): { foo
   }
   return { foods: [...foods, added], added }
 }
+
+/** Changes the default quantity and the values of a food, checked the way the domain's Food is. */
+export function reviseFood(foods: MockFood[], name: string, body: Record<string, unknown>): { foods: MockFood[]; revised: MockFood } {
+  const existing = foods.find((food) => food.name === name)
+  if (!existing) throw new MockRejection(404, 'Aliment introuvable.')
+  if (body.defaultQuantity == null || NUTRIENTS.some((key) => body[key] == null)) {
+    throw new MockRejection(400, 'Renseignez la quantité par défaut et les valeurs nutritionnelles.')
+  }
+  const { defaultQuantity, values } = foodFrom({ ...body, name: existing.name, unit: existing.unit }, existing.hasImage)
+  const revised = { ...existing, defaultQuantity, values }
+  return { foods: foods.map((food) => (food === existing ? revised : food)), revised }
+}

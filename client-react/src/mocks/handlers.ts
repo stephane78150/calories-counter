@@ -4,6 +4,7 @@ import {
   SEED_FOODS,
   MockRejection,
   addFood,
+  reviseFood,
   addIntake,
   dayView,
   historyRows,
@@ -72,6 +73,17 @@ export const handlers = [
       const { foods, added } = addFood(readFoods(), (await request.json()) as Record<string, unknown>)
       saveFoods(foods)
       return json(foodView(added))
+    } catch (error) {
+      if (error instanceof MockRejection) return rejected(error)
+      throw error
+    }
+  }),
+  http.put('/api/foods/:name', async ({ params, request }) => {
+    if (!isSignedIn()) return unauthorized()
+    try {
+      const { foods, revised } = reviseFood(readFoods(), String(params.name), (await request.json()) as Record<string, unknown>)
+      saveFoods(foods)
+      return json(foodView(revised))
     } catch (error) {
       if (error instanceof MockRejection) return rejected(error)
       throw error

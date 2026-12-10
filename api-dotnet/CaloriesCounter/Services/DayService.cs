@@ -24,6 +24,22 @@ public class DayService(IDayRepository days, IFoodRepository foods, IReferenceRe
         return food;
     }
 
+    /// <summary>
+    /// Changes the default quantity and the nutritional values of a food. The domain checks them before anything is
+    /// saved. The intakes of the food are kept, and follow its new values (ADR 0019). Null for an unknown food.
+    /// </summary>
+    public async Task<Food?> ReviseFood(string name, decimal defaultQuantity, NutritionalValues values)
+    {
+        var quantity = new Quantity(defaultQuantity);
+        var food = await foods.Find(name);
+        if (food is null)
+            return null;
+
+        food.Revise(quantity, values);
+        await foods.Update(food);
+        return food;
+    }
+
     /// <summary>Deletes a food and, with it, its intakes. False for an unknown food.</summary>
     public Task<bool> DeleteFood(string name) => foods.Delete(name);
 

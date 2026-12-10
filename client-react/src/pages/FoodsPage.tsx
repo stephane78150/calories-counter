@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { addFood, deleteFood, getFoods, type FoodView, type Unit } from '../api'
+import { addFood, deleteFood, editFood, getFoods, type FoodView, type Unit } from '../api'
 import { decimal, unitLabel, valuesPer } from '../format'
 import { Alert } from '../ui/Alert'
 import { Button, IconButton } from '../ui/Button'
@@ -9,6 +9,14 @@ import { iconProps } from '../ui/icons'
 import { cellClass, headCellClass, numericClass, tableClass } from '../ui/Table'
 
 const messageOf = (failure: unknown) => (failure instanceof Error ? failure.message : 'Une erreur est survenue.')
+
+function PencilIcon() {
+  return (
+    <svg {...iconProps} className="size-4">
+      <path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19l-4 1zM14 7l3 3" />
+    </svg>
+  )
+}
 
 function TrashIcon() {
   return (
@@ -53,6 +61,8 @@ export function FoodsPage() {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [form, setForm] = useState<FoodForm>(EMPTY_FORM)
   const [error, setError] = useState<string | null>(null)
+  // The name of the Food the form edits, or null when it adds one.
+  const [editing, setEditing] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
@@ -80,12 +90,36 @@ export function FoodsPage() {
     }))
   }
 
+  function startEditing(food: FoodView) {
+    setError(null)
+    setEditing(food.name)
+    setForm({
+      name: food.name,
+      unit: food.unit,
+      defaultQuantity: String(food.defaultQuantity),
+      nutrients: {
+        calories: String(food.calories),
+        protein: String(food.protein),
+        carbs: String(food.carbs),
+        fat: String(food.fat),
+        fiber: String(food.fiber),
+      },
+    })
+  }
+
+  function stopEditing() {
+    setError(null)
+    setEditing(null)
+    setForm(EMPTY_FORM)
+  }
+
   async function remove(food: FoodView) {
     if (!window.confirm(`Supprimer « ${food.name} » ? Ses consommations seront aussi supprimées.`)) return
     setActionError(null)
     try {
       await deleteFood(food.name)
       setFoods((previous) => (previous ?? []).filter((candidate) => candidate.name !== food.name))
+      if (editing === food.name) stopEditing()
     } catch (failure) {
       setActionError(messageOf(failure))
     }
@@ -96,19 +130,24 @@ export function FoodsPage() {
     setError(null)
     setSubmitting(true)
     try {
-      const added = await addFood({
-        name: form.name,
-        unit: form.unit,
+      const values = {
         defaultQuantity: numberOrNull(form.defaultQuantity),
         calories: numberOrNull(form.nutrients.calories),
         protein: numberOrNull(form.nutrients.protein),
         carbs: numberOrNull(form.nutrients.carbs),
         fat: numberOrNull(form.nutrients.fat),
         fiber: numberOrNull(form.nutrients.fiber),
-      })
-      setFoods((previous) =>
-        [...(previous ?? []), added].sort((a, b) => a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' })),
-      )
+      }
+      if (editing) {
+        const edited = await editFood(editing, values)
+        setFoods((previous) => (previous ?? []).map((food) => (food.name === editing ? edited : food)))
+      } else {
+        const added = await addFood({ name: form.name, unit: form.unit, ...values })
+        setFoods((previous) =>
+          [...(previous ?? []), added].sort((a, b) => a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' })),
+        )
+      }
+      setEditing(null)
       setForm(EMPTY_FORM)
     } catch (failure) {
       setError(messageOf(failure))
@@ -159,6 +198,9 @@ export function FoodsPage() {
                   <td className={`${cellClass} ${numericClass}`}>{decimal(food.fat)} g</td>
                   <td className={`${cellClass} ${numericClass}`}>{decimal(food.fiber)} g</td>
                   <td className={`${cellClass} whitespace-nowrap text-right`}>
+                    <IconButton label={`Modifier ${food.name}`} onClick={() => startEditing(food)}>
+                      <PencilIcon />
+                    </IconButton>
                     <IconButton label={`Supprimer ${food.name}`} variant="danger" onClick={() => remove(food)}>
                       <TrashIcon />
                     </IconButton>
@@ -170,20 +212,21 @@ export function FoodsPage() {
         </Card>
       )}
 
-      <Card aria-label="Ajouter un aliment">
-        <SectionTitle>Ajouter un aliment</SectionTitle>
+      <Card aria-label={editing ? 'Modifier un aliment' : 'Ajouter un aliment'}>
+        <SectionTitle>{editing ? `Modifier « ${editing} »` : 'Ajouter un aliment'}</SectionTitle>
         {error && <Alert>{error}</Alert>}
         <form onSubmit={submit} className="grid gap-4 sm:grid-cols-3">
           <Field label="Nom" className="sm:col-span-3">
             <input
               type="text"
               value={form.name}
+              disabled={editing !== null}
               onChange={(event) => setForm({ ...form, name: event.target.value })}
               className={controlClass}
             />
           </Field>
           <Field label="Unité">
-            <select value={form.unit} onChange={(event) => chooseUnit(event.target.value as Unit)} className={controlClass}>
+            <select value={form.unit} disabled={editing !== null} onChange={(event) => chooseUnit(event.target.value as Unit)} className={controlClass}>
               {UNITS.map((unit) => (
                 <option key={unit} value={unit}>
                   {unitLabel(unit)}
@@ -216,8 +259,13 @@ export function FoodsPage() {
           ))}
           <div className="flex items-end sm:col-span-1">
             <Button type="submit" disabled={submitting}>
-              Ajouter l'aliment
+              {editing ? 'Enregistrer' : "Ajouter l'aliment"}
             </Button>
+            {editing && (
+              <Button variant="secondary" className="ml-2" onClick={stopEditing}>
+                Annuler
+              </Button>
+            )}
           </div>
         </form>
       </Card>

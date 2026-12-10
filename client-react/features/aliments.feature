@@ -54,3 +54,32 @@ Fonctionnalité: Gérer les aliments
     Quand j'ouvre la page des aliments
     Et que je supprime l'aliment "Œuf dur" de la liste en refusant la confirmation
     Alors la ligne de l'aliment "Œuf dur" contient "pièce", "1 pièce" et "67 kcal"
+
+  Scénario: Modifier un aliment remplit le formulaire de ses valeurs actuelles
+    Étant donné que je suis connecté
+    Quand j'ouvre la page des aliments
+    Et que je modifie l'aliment "Œuf dur"
+    Alors le champ "Calories (kcal)" du formulaire contient "67"
+    Et le champ "Quantité par défaut" du formulaire contient "1"
+
+  Scénario: Modifier un aliment garde ses consommations et change les totaux d'une journée enregistrée
+    Étant donné que la journée du "2026-12-08" est enregistrée
+    Et que je suis connecté
+    Quand j'ouvre la page des aliments
+    Et que je modifie l'aliment "Œuf dur"
+    Et que j'enregistre "100" dans le champ "Calories (kcal)" du formulaire
+    Et que j'enregistre la modification
+    Alors la ligne de l'aliment "Œuf dur" contient "pièce", "1 pièce" et "100 kcal"
+    Quand j'ouvre la journée du "2026-12-08"
+    Alors je vois l'aliment "Œuf dur" en "2 pièces" pour "200 kcal"
+    Et je vois le total du jour "725 kcal"
+    Quand j'ouvre l'historique
+    Alors la journée "mar. 08/12/2026" a "725 kcal" absorbées, "900 kcal" de dépense sportive et la note "Fringale à 17h"
+
+  Scénario: Une valeur refusée à la modification affiche le message de l'API
+    Étant donné que je suis connecté
+    Quand j'ouvre la page des aliments
+    Et que je modifie l'aliment "Œuf dur"
+    Et que j'enregistre "-3" dans le champ "Calories (kcal)" du formulaire
+    Et que j'enregistre la modification
+    Alors je vois l'erreur "Les valeurs nutritionnelles doivent être comprises entre 0 et 10000."

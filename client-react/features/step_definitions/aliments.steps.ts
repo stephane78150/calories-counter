@@ -55,6 +55,22 @@ Then("la ligne de l'aliment {string} contient {string}, {string} et {string}", a
   await rowContains(this, food, [first, second, third])
 })
 
+When("je modifie l'aliment {string}", async function (this: CalorieWorld, food: string) {
+  await this.page.getByRole('button', { name: `Modifier ${food}`, exact: true }).click()
+})
+
+Then('le champ {string} du formulaire contient {string}', async function (this: CalorieWorld, label: string, value: string) {
+  assert.equal(await this.page.getByLabel(label, { exact: true }).inputValue(), value)
+})
+
+When("j'enregistre {string} dans le champ {string} du formulaire", async function (this: CalorieWorld, value: string, label: string) {
+  await this.page.getByLabel(label, { exact: true }).fill(asInputNumber(value))
+})
+
+When("j'enregistre la modification", async function (this: CalorieWorld) {
+  await this.page.getByRole('button', { name: 'Enregistrer', exact: true }).click()
+})
+
 When("je supprime l'aliment {string} de la liste en {word} la confirmation", async function (this: CalorieWorld, food: string, choice: string) {
   this.page.once('dialog', (dialog) => {
     this.confirmation = dialog.message()

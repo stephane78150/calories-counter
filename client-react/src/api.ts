@@ -120,6 +120,17 @@ export interface FoodInput {
   fiber: number | null
 }
 
+/** Changes the default quantity and the values of a Food (its name and unit stay) and answers it. */
+export async function editFood(name: string, input: Omit<FoodInput, 'name' | 'unit'>): Promise<FoodView> {
+  const response = await request(`/api/foods/${encodeURIComponent(name)}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  })
+  if (!response.ok) throw await refusal(response)
+  return response.json()
+}
+
 /** Deletes a Food and, with it, its Intakes. */
 export async function deleteFood(name: string): Promise<void> {
   const response = await request(`/api/foods/${encodeURIComponent(name)}`, { method: 'DELETE' })
