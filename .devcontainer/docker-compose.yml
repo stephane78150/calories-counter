@@ -4,6 +4,7 @@ services:
     command: sleep infinity
     volumes:
       - ..:/workspaces:cached
+      - claude-config:/home/node/.claude
     env_file:
       - .env
     depends_on:
@@ -32,3 +33,4 @@ services:
 
 volumes:
   sqlserver-data:
+  claude-config:

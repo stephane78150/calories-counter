@@ -10,9 +10,11 @@
     },
     "ghcr.io/devcontainers/features/dotnet:2": {
       "version": "11.0"
-    }
+    },
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
   },
   "remoteUser": "node",
+  "postCreateCommand": "sudo chown node:node /home/node/.claude",
   "forwardPorts": [5173, 5174, 5053, 1433],
   "portsAttributes": {
     "5173": {
@@ -34,6 +36,9 @@
   },
   "remoteEnv": {
     "CALORIES_COUNTER_URL": "http://localhost:5053",
+    "CLAUDE_CONFIG_DIR": "/home/node/.claude",
+    "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
+    "DISABLE_AUTOUPDATER": "1",
     "ConnectionStrings__Journal": "Server=sqlserver,1433;Database=CaloriesCounter;User Id=sa;Password=${containerEnv:MSSQL_SA_PASSWORD};Encrypt=True;TrustServerCertificate=True"
   }
 }

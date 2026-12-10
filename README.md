@@ -22,6 +22,10 @@ The app is then at http://localhost:5173. The dev server forwards `/api` calls t
 
 `.devcontainer/devcontainer.json` defines a Node 26 and .NET 11 development container, with SQL Server 2022 running in a separate local Docker Compose service. Before the first start, copy `.devcontainer/.env.example` to `.devcontainer/.env` and set `MSSQL_SA_PASSWORD` to a strong local password; the file is git-ignored. To use it with WSL 2, enable the WSL 2 engine and your WSL distribution's integration in Docker Desktop, open the repository root in VS Code (so Git metadata is available in the container), and run **Dev Containers: Reopen in Container**. Ports 5173 and 5174 are for the React app and acceptance tests, 5053 is the API, and 1433 is SQL Server. Run the API inside the container with `dotnet run --project api-dotnet/CaloriesCounter --launch-profile http`; the React dev server proxies API requests to it. API tests use the same SQL Server service when run in the container. Its data persists in a Docker volume; to erase it, stop the container and run `docker compose -f .devcontainer/docker-compose.yml down -v`.
 
+### Claude Code in the container
+
+The container installs Claude Code and serves as its sandbox: Claude Code sees only the repository and the container, not your computer. Run `claude` in the container's terminal and sign in once; your login is kept in the `claude-config` Docker volume, so it survives rebuilds. Since the container is the boundary, you can run `claude --dangerously-skip-permissions` there to skip the permission prompts. Network access is not restricted, as [ADR 0016](docs/adr/0016-the-dev-container-sandboxes-claude-code.md) explains.
+
 ### Opening the .NET code
 
 Open `api-dotnet/CaloriesCounter.slnx` in Visual Studio: the solution holds the application and its test project.
