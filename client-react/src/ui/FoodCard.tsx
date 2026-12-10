@@ -3,7 +3,7 @@ import { IconButton } from './Button'
 import { surfaceShapeClass } from './Card'
 import { iconProps } from './icons'
 
-const pictureClass = 'size-16 shrink-0 rounded-2xl [grid-area:picture] sm:size-24'
+const pictureClass = 'size-16 shrink-0 rounded-2xl ring-2 ring-lime-500/30 [grid-area:picture] sm:size-24'
 
 /** A weight: a quantity in grams. */
 function GramsIcon() {
@@ -38,7 +38,7 @@ function PiecesIcon() {
 
 function FlameIcon() {
   return (
-    <svg {...iconProps} className="size-4">
+    <svg {...iconProps} className="size-6">
       <path d="M12 21c-3.9 0-7-2.8-7-6.6 0-3.4 2.4-5.4 3.8-7.9.4 1.6 1.4 2.7 2.4 3.1C11.4 6.8 12.6 4.4 15 3c-.3 2.6.7 4.4 2 6 1.2 1.5 2 3.1 2 5.4 0 3.8-3.1 6.6-7 6.6z" />
     </svg>
   )
@@ -72,8 +72,8 @@ export function FoodCard({
   quantity: string
   unit: Unit
   calories: string
-  /** The values of the table, in order: a header and its value, such as ['Protéines', '13,6 g']. */
-  values: [label: string, value: string][]
+  /** The values of the table, in order: a header, its value and the share (0 to 1) its bar fills, such as ['Protéines', '13,6 g', 0.27]. */
+  values: [label: string, value: string, share: number][]
   onRemove?: () => void
 }) {
   return (
@@ -82,12 +82,12 @@ export function FoodCard({
       // The calories are always on the right, by the cross. Three layouts: on a phone, the quantity and the table
       // run under the picture, for room; on a tablet they sit beside it, under the name; on a wide screen the table
       // has a column of its own, so the width of the card is used.
-      className={`grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-4 gap-y-2 p-4 [grid-template-areas:'picture_name_name_remove'_'quantity_quantity_calories_calories'_'values_values_values_values'] sm:[grid-template-areas:'picture_name_name_remove'_'picture_quantity_calories_calories'_'picture_values_values_values'] lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,1.25fr)_auto_auto] lg:[grid-template-areas:'picture_name_values_calories_remove'_'picture_quantity_values_calories_remove'] theme-light ${surfaceShapeClass} bg-stone-100 text-stone-900 transition-shadow duration-200 hover:shadow-md`}
+      className={`grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-4 gap-y-2 p-4 [grid-template-areas:'picture_name_name_remove'_'quantity_quantity_calories_calories'_'values_values_values_values'] sm:[grid-template-areas:'picture_name_name_remove'_'picture_quantity_calories_calories'_'picture_values_values_values'] lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,1.25fr)_auto_auto] lg:[grid-template-areas:'picture_name_values_calories_remove'_'picture_quantity_values_calories_remove'] ${surfaceShapeClass} border-stone-300 bg-stone-100 text-stone-900 shadow-md shadow-lime-950/10 ring-1 ring-lime-500/10 transition-shadow duration-200 hover:shadow-lg`}
     >
       {imageUrl ? (
         <img src={imageUrl} alt={`Illustration : ${name}`} className={pictureClass} />
       ) : (
-        <span role="img" aria-label="Pas d'illustration" className={`${pictureClass} grid place-items-center bg-stone-50 text-stone-300`}>
+        <span role="img" aria-label="Pas d'illustration" className={`${pictureClass} grid place-items-center bg-stone-200 text-stone-400`}>
           <svg aria-hidden="true" viewBox="0 0 24 24" className="size-8 sm:size-12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
             <circle cx="12" cy="12" r="9" />
             <circle cx="12" cy="12" r="5" />
@@ -96,11 +96,11 @@ export function FoodCard({
       )}
 
       <h3 className="self-start font-semibold text-stone-900 [grid-area:name] [overflow-wrap:anywhere] lg:self-end">{name}</h3>
-      <p className="inline-flex items-center gap-1.5 justify-self-start self-start whitespace-nowrap rounded-lg border border-stone-300 bg-stone-50 px-2.5 py-1 text-sm font-medium tabular-nums text-stone-700 [grid-area:quantity]">
+      <p className="inline-flex items-center gap-1.5 justify-self-start self-start whitespace-nowrap rounded-full border border-stone-300 bg-stone-50 px-3 py-1 text-sm font-semibold tabular-nums text-stone-700 [grid-area:quantity]">
         {unit === 'g' ? <GramsIcon /> : unit === 'ml' ? <MillilitersIcon /> : <PiecesIcon />}
         {quantity}
       </p>
-      <p className="inline-flex items-center gap-1.5 justify-self-end self-start whitespace-nowrap rounded-lg bg-blue-100 px-3 py-1 font-semibold tabular-nums text-blue-800 [grid-area:calories] lg:self-center lg:py-1.5">
+      <p className="inline-flex items-center gap-1.5 justify-self-end self-start whitespace-nowrap text-2xl font-black italic tabular-nums text-orange-600 [grid-area:calories] lg:self-center lg:text-3xl">
         <FlameIcon />
         {calories}
       </p>
@@ -109,7 +109,7 @@ export function FoodCard({
         <thead>
           <tr>
             {values.map(([label]) => (
-              <th key={label} scope="col" className="border-l border-stone-200 px-1 pb-0.5 text-xs font-medium text-stone-600 first:border-l-0">
+              <th key={label} scope="col" className="border-l border-stone-200 px-2 pb-0.5 text-xs font-semibold text-stone-600 first:border-l-0">
                 {label}
               </th>
             ))}
@@ -117,9 +117,13 @@ export function FoodCard({
         </thead>
         <tbody>
           <tr>
-            {values.map(([label, value]) => (
-              <td key={label} className="border-l border-stone-200 px-1 font-medium text-stone-900 first:border-l-0">
+            {values.map(([label, value, share]) => (
+              <td key={label} className="border-l border-stone-200 px-2 font-semibold text-stone-900 first:border-l-0">
                 {value}
+                {/* The bar only repeats the value for the eye: the text above is what a screen reader reads. */}
+                <span aria-hidden="true" className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-stone-300">
+                  <span className="block h-full rounded-full bg-lime-500" style={{ width: `${Math.round(share * 100)}%` }} />
+                </span>
               </td>
             ))}
           </tr>

@@ -83,6 +83,14 @@ export const totalsLabels: [keyof NutritionalTotals, string][] = [
   ['fiber', 'Fibres'],
 ]
 
-/** Every value but the calories, each with its label: [["Protéines", "13,6 g"], ["Glucides", "0,6 g"], …]. */
-export const nutrientColumns = (values: NutritionalTotals): [string, string][] =>
-  totalsLabels.filter(([key]) => key !== 'calories').map(([key, label]) => [label, grams(values[key])])
+/** What a day asks of each nutrient, in grams: the bar of a value shows its share of it. */
+const REFERENCE_GRAMS: Record<Exclude<keyof NutritionalTotals, 'calories'>, number> = { protein: 50, carbs: 260, fat: 70, fiber: 25 }
+
+/**
+ * Every value but the calories, each with its label and its share of the daily reference (0 to 1), for a bar:
+ * [["Protéines", "13,6 g", 0.27], ["Glucides", "0,6 g", 0.002], …].
+ */
+export const nutrientColumns = (values: NutritionalTotals): [label: string, value: string, share: number][] =>
+  totalsLabels
+    .filter((entry): entry is [Exclude<keyof NutritionalTotals, 'calories'>, string] => entry[0] !== 'calories')
+    .map(([key, label]) => [label, grams(values[key]), Math.max(0, Math.min(1, values[key] / REFERENCE_GRAMS[key])) || 0])

@@ -11,4 +11,4 @@ The images are reference data, kept in the API project: adding a Food and its dr
 - A food name goes in the address percent-encoded (`encodeURIComponent`).
 - The answer is `Cache-Control: no-cache`, so a changed drawing shows on the next page load.
 - The SVG files are served as they are, from the application's own origin: only put files you trust in the folder.
-- The illustrations are drawn for this repo, on a background close to the light `emerald` of the design system (ADR 0010), in calm colors of their own, since a food needs hues the theme does not have. An SVG used as an image cannot read the Tailwind theme, so changing the classes of the app does not recolor them.
+- The illustrations are drawn for this repo, on a background close to the light `lime` of the design system (ADR 0010), in calm colors of their own, since a food needs hues the theme does not have. An SVG used as an image cannot read the Tailwind theme, so changing the classes of the app does not recolor them.

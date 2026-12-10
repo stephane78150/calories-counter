@@ -46,7 +46,7 @@ export function HistoryPage() {
 
       {result?.error && <Alert>{result.error}</Alert>}
 
-      {!result && <p className="text-stone-600">Chargement…</p>}
+      {!result && <p className="font-medium text-stone-600">Chargement…</p>}
 
       {result?.rows && <WeekChart rows={result.rows} />}
 
@@ -65,11 +65,11 @@ export function HistoryPage() {
             </thead>
             <tbody>
               {result.rows.map((row) => (
-                <tr key={row.date} className="transition-colors hover:bg-emerald-50/60">
+                <tr key={row.date} className="transition-colors hover:bg-lime-50/60">
                   <td className={cellClass}>
                     <Link
                       to={`/day/${row.date}`}
-                      className="font-medium text-emerald-800 underline decoration-emerald-200 underline-offset-4 hover:decoration-emerald-600"
+                      className="font-bold text-lime-800 underline decoration-lime-300 decoration-2 underline-offset-4 hover:decoration-lime-600"
                     >
                       {shortDate(row.date)}
                     </Link>
@@ -99,17 +99,17 @@ function WeekChart({ rows }: { rows: HistoryRow[] }) {
           {
             name: 'Calories absorbées',
             values: week.calories,
-            lineClass: 'stroke-blue-600',
-            pointClass: 'fill-blue-600',
-            swatchClass: 'bg-blue-600',
+            lineClass: 'stroke-orange-600',
+            pointClass: 'fill-orange-600',
+            swatchClass: 'bg-orange-600',
             format: kcal,
           },
           {
             name: 'Dépense sportive',
             values: week.expenditure,
-            lineClass: 'stroke-emerald-600',
-            pointClass: 'fill-emerald-600',
-            swatchClass: 'bg-emerald-600',
+            lineClass: 'stroke-lime-700',
+            pointClass: 'fill-lime-700',
+            swatchClass: 'bg-lime-700',
             dashed: true,
             format: kcal,
           },

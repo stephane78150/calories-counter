@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 /** The classes of every text-like control (input, select, textarea): one border, one focus ring. */
 export const controlClass =
-  'w-full rounded-2xl border border-stone-300 bg-stone-100 px-4 py-2.5 text-sm shadow-xs text-stone-900 placeholder:text-stone-600 transition-colors duration-150 hover:border-lime-500 focus:border-lime-500 focus:ring-[3px] focus:ring-lime-500/40 focus:outline-none disabled:opacity-60'
+  'w-full rounded-2xl border border-stone-300 bg-stone-100 px-4 py-2.5 text-sm shadow-xs text-stone-900 placeholder:text-stone-600 transition-colors duration-150 hover:border-lime-500 focus:border-lime-500 focus:ring-[3px] focus:ring-lime-500/40 disabled:opacity-60'
 
 /** A labelled control. The label wraps the control, so the control is found by its label text. */
 export function Field({

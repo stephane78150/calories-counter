@@ -160,7 +160,7 @@ export function FoodsPage() {
 
       {loadError && <Alert>{loadError}</Alert>}
       {actionError && <Alert>{actionError}</Alert>}
-      {!foods && !loadError && <p className="text-stone-600">Chargement…</p>}
+      {!foods && !loadError && <p className="font-medium text-stone-600">Chargement…</p>}
 
       {foods && (
         <Card flush className="overflow-x-auto" aria-label="Liste des aliments">
@@ -182,8 +182,8 @@ export function FoodsPage() {
             </thead>
             <tbody>
               {foods.map((food) => (
-                <tr key={food.name} className="transition-colors hover:bg-emerald-50/60">
-                  <th scope="row" className={`${cellClass} min-w-32 text-left font-medium text-stone-900`}>
+                <tr key={food.name} className="transition-colors hover:bg-lime-50/60">
+                  <th scope="row" className={`${cellClass} min-w-32 text-left font-bold text-stone-900`}>
                     {food.name}
                   </th>
                   <td className={cellClass}>{unitLabel(food.unit)}</td>
@@ -242,7 +242,7 @@ export function FoodsPage() {
               className={`${controlClass} tabular-nums`}
             />
           </Field>
-          <p className="self-end rounded-lg bg-emerald-50 px-3 py-2.5 text-sm font-medium text-emerald-900 sm:col-span-1">
+          <p className="self-end rounded-2xl bg-lime-100 px-4 py-2.5 text-sm font-bold text-lime-900 sm:col-span-1">
             Valeurs pour {valuesPer(form.unit)}
           </p>
           {NUTRIENT_FIELDS.map(([key, label]) => (

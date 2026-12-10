@@ -47,10 +47,10 @@ export function LineChart({ title, labels, series }: { title: string; labels: st
 
   return (
     <figure className="flex flex-col gap-3">
-      <ul className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-stone-700">
+      <ul className="flex flex-wrap gap-x-6 gap-y-1 text-sm font-semibold text-stone-700">
         {series.map((line) => (
           <li key={line.name} className="flex items-center gap-2">
-            <span aria-hidden="true" className={`h-1 w-6 rounded-full ${line.swatchClass}`} />
+            <span aria-hidden="true" className={`h-1.5 w-7 rounded-full ${line.swatchClass}`} />
             {line.name}
           </li>
         ))}
@@ -97,7 +97,7 @@ export function LineChart({ title, labels, series }: { title: string; labels: st
               aria-hidden="true"
               points={line.values.map((value, index) => `${x(index)},${y(value)}`).join(' ')}
               fill="none"
-              strokeWidth={2.5}
+              strokeWidth={3}
               strokeLinecap="round"
               strokeLinejoin="round"
               strokeDasharray={line.dashed ? '6 5' : undefined}
@@ -110,7 +110,7 @@ export function LineChart({ title, labels, series }: { title: string; labels: st
                 aria-label={`${line.name}, ${labels[index]} : ${line.format(value)}`}
                 cx={x(index)}
                 cy={y(value)}
-                r={4.5}
+                r={5}
                 className={`${line.pointClass} stroke-stone-50`}
                 strokeWidth={2}
               />

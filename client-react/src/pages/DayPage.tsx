@@ -90,7 +90,7 @@ export function DayPage() {
 
       {error && <Alert>{error}</Alert>}
 
-      {!error && !day && <p className="text-stone-600">Chargement…</p>}
+      {!error && !day && <p className="font-medium text-stone-600">Chargement…</p>}
 
       {day && (
         <>
@@ -103,7 +103,7 @@ export function DayPage() {
               <Card key={meal.meal} aria-label={MEAL_LABELS[meal.meal]} className="gap-3">
                 <SectionTitle>
                   {`${MEAL_LABELS[meal.meal]} — `}
-                  <span className="-ml-1.5 font-medium tabular-nums text-emerald-800">{kcal(meal.total.calories)}</span>
+                  <span className="-ml-1.5 font-extrabold tabular-nums text-orange-700">{kcal(meal.total.calories)}</span>
                 </SectionTitle>
                 {meal.intakes.length > 0 ? (
                   <ul className="flex flex-col gap-3">
@@ -130,26 +130,28 @@ export function DayPage() {
 
           <Card aria-label="Total du jour">
             <SectionTitle>Total du jour</SectionTitle>
-            <table className={tableClass}>
-              <thead>
-                <tr>
-                  {totalsLabels.map(([key, label]) => (
-                    <th key={key} className={headCellClass}>
-                      {label}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                <tr className="text-base font-semibold tabular-nums text-stone-900">
-                  <td className={cellClass}>{kcal(day.total.calories)}</td>
-                  <td className={cellClass}>{grams(day.total.protein)}</td>
-                  <td className={cellClass}>{grams(day.total.carbs)}</td>
-                  <td className={cellClass}>{grams(day.total.fat)}</td>
-                  <td className={cellClass}>{grams(day.total.fiber)}</td>
-                </tr>
-              </tbody>
-            </table>
+            <div className="overflow-x-auto">
+              <table className={tableClass}>
+                <thead>
+                  <tr>
+                    {totalsLabels.map(([key, label]) => (
+                      <th key={key} className={headCellClass}>
+                        {label}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr className="text-base font-black tabular-nums text-stone-900 sm:text-lg">
+                    <td className={`${cellClass} text-orange-700`}>{kcal(day.total.calories)}</td>
+                    <td className={cellClass}>{grams(day.total.protein)}</td>
+                    <td className={cellClass}>{grams(day.total.carbs)}</td>
+                    <td className={cellClass}>{grams(day.total.fat)}</td>
+                    <td className={cellClass}>{grams(day.total.fiber)}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </Card>
 
           <ActivitySection key={date} date={date} day={day} onSaved={showDay} />

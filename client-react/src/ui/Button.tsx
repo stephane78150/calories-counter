@@ -10,7 +10,7 @@ const variants: Record<ButtonVariant, string> = {
 }
 
 const baseClass =
-  'inline-flex items-center justify-center rounded-full transition duration-150 motion-safe:active:scale-95 focus-visible:ring-[3px] focus-visible:ring-lime-500/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex items-center justify-center rounded-full transition duration-150 motion-safe:active:scale-95 focus-visible:ring-[3px] focus-visible:ring-lime-500/50 disabled:cursor-not-allowed disabled:opacity-50'
 
 /** The one button of the app: a variant sets its role, the size is shared. */
 export function Button({

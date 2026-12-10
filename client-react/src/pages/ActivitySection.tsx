@@ -66,8 +66,8 @@ export function ActivitySection({ date, day, onSaved }: { date: string; day: Day
             />
           </Field>
         </div>
-        <p className="rounded-lg bg-emerald-50 px-4 py-3 text-sm text-stone-700">
-          Dépense sportive : <strong className="font-semibold text-emerald-800">{kcal(day.exerciseExpenditure)}</strong>
+        <p className="rounded-2xl bg-lime-100 px-4 py-3 text-sm text-stone-700">
+          Dépense sportive : <strong className="font-extrabold text-orange-700">{kcal(day.exerciseExpenditure)}</strong>
         </p>
       </Card>
 

@@ -6,7 +6,7 @@ A chart this simple (two lines, 7 points, a few grid lines) is about 100 lines o
 
 ## Consequences
 
-- The colors are Tailwind classes (`stroke-blue-600`, `fill-emerald-600`, `stroke-stone-200`), so the dark mode recolors the chart through the palette variables (ADR 0015) with no extra code.
+- The colors are Tailwind classes (`stroke-orange-600`, `fill-lime-700`, `stroke-stone-200`), so the dark mode recolors the chart through the palette variables (ADR 0015) with no extra code.
 - Series are told apart by color and also by line style (the second one is dashed), and a legend names them.
 - The text alternative is an SVG `<title>` and `<desc>` that list every value, and each point is an image named « série, date : valeur », which the acceptance tests read too.
 - No hover tooltips, zoom or animation: a feature like that is a reason to revisit this decision.
