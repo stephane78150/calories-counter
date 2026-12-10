@@ -32,13 +32,13 @@ export function SignInPage() {
   return (
     <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-6 px-6">
       <div className="flex flex-col items-center gap-3 text-center">
-        <span aria-hidden="true" className="grid size-12 place-items-center rounded-2xl bg-emerald-700 text-white shadow-sm">
+        <span aria-hidden="true" className="grid size-14 -rotate-6 place-items-center rounded-2xl bg-lime-400 text-black shadow-lg shadow-lime-950/20">
           <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M12 21c-4.4 0-7-3.1-7-7 0-4.6 3.9-9.6 7-11 3.1 1.4 7 6.4 7 11 0 3.9-2.6 7-7 7Z" />
             <path d="M12 10v6" />
           </svg>
         </span>
-        <h1 className="text-2xl font-semibold tracking-tight">Compteur de calories</h1>
+        <h1 className="text-3xl font-black uppercase italic tracking-tight text-stone-900">Compteur de calories</h1>
       </div>
       <Card>
         <form onSubmit={submit} className="flex flex-col gap-4">

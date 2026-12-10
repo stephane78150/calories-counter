@@ -3,14 +3,14 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react'
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger'
 
 const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-emerald-700 text-white shadow-sm shadow-emerald-900/20 hover:shadow-md hover:brightness-90',
-  secondary: 'border border-stone-300 bg-stone-50 text-stone-900 hover:bg-emerald-50 hover:border-emerald-300',
-  ghost: 'text-stone-700 hover:bg-emerald-50 hover:text-emerald-800',
+  primary: 'bg-lime-400 text-black shadow-sm shadow-lime-950/20 hover:shadow-md hover:brightness-95',
+  secondary: 'border border-stone-300 bg-stone-50 text-stone-900 hover:border-lime-500 hover:bg-lime-50',
+  ghost: 'text-stone-700 hover:bg-lime-100 hover:text-lime-900',
   danger: 'text-red-600 hover:bg-red-50',
 }
 
 const baseClass =
-  'inline-flex items-center justify-center rounded-lg transition duration-150 motion-safe:active:scale-95 focus-visible:ring-[3px] focus-visible:ring-emerald-500/25 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex items-center justify-center rounded-full transition duration-150 motion-safe:active:scale-95 focus-visible:ring-[3px] focus-visible:ring-lime-500/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50'
 
 /** The one button of the app: a variant sets its role, the size is shared. */
 export function Button({
@@ -19,7 +19,7 @@ export function Button({
   type = 'button',
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant }) {
-  return <button type={type} className={`${baseClass} gap-2 px-4 py-2 text-sm font-medium ${variants[variant]} ${className}`} {...props} />
+  return <button type={type} className={`${baseClass} gap-2 px-5 py-2 text-sm font-bold ${variants[variant]} ${className}`} {...props} />
 }
 
 /**
