@@ -6,6 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Compteur de calories</title>
     <BasePath />
+    @* Puts the page in the theme the system asks for, before anything is drawn (ADR 0015). The choice is not stored. *@
+    <script>document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'</script>
     <ResourcePreloader />
     <link rel="stylesheet" href="@Assets["app.css"]" />
     <link rel="stylesheet" href="@Assets["CaloriesCounter.Blazor.styles.css"]" />

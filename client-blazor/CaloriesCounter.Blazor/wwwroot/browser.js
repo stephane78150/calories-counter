@@ -11,3 +11,15 @@ export function today() {
 export function confirmation(message) {
   return window.confirm(message)
 }
+
+/** The theme in use: the `data-theme` attribute of the page, which the CSS variables of the palette follow (ADR 0015). */
+export function theme() {
+  return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
+}
+
+/** Switches to the other theme and answers it. The choice is not stored. */
+export function toggleTheme() {
+  const next = theme() === 'dark' ? 'light' : 'dark'
+  document.documentElement.dataset.theme = next
+  return next
+}

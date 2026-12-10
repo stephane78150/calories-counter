@@ -1,0 +1,22 @@
+@inject Browser Browser
+
+@* The button that switches to the other theme. Its name says which theme it switches to. *@
+<IconButton Label="@(dark ? "Activer le mode clair" : "Activer le mode sombre")" OnClick="ToggleAsync">
+    <Icon Name="@(dark ? IconName.Sun : IconName.Moon)" Class="size-5" />
+</IconButton>
+
+@code {
+    private bool dark;
+
+    // The page is put in the system's theme by a script in the page's head: this reads it once the circuit is connected.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            dark = await Browser.ThemeAsync() == "dark";
+            StateHasChanged();
+        }
+    }
+
+    private async Task ToggleAsync() => dark = await Browser.ToggleThemeAsync() == "dark";
+}

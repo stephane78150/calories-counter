@@ -13,6 +13,7 @@
                 <NavItem Href="/foods">Aliments</NavItem>
             </nav>
             <div class="flex items-center gap-1">
+                <ThemeToggle />
                 @* A plain form post: the sign out ends a cookie, which a circuit cannot do. *@
                 <form method="post" action="/sign-out">
                     <Button Variant="ButtonVariant.Ghost" Type="submit">Se déconnecter</Button>
