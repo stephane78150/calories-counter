@@ -1,0 +1,25 @@
+@* A square button that shows only an icon. Its Label is its accessible name and its tooltip, so the button is named even though its text is not shown. *@
+<button @attributes="AdditionalAttributes" type="button" title="@Label" class="@($"{ButtonStyles.Base} size-9 shrink-0 {ButtonStyles.Of(Variant)} {Class}")" @onclick="OnClick">
+    @ChildContent
+    <span class="sr-only">@Label</span>
+</button>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = "";
+
+    [Parameter]
+    public ButtonVariant Variant { get; set; } = ButtonVariant.Ghost;
+
+    [Parameter]
+    public string Class { get; set; } = "";
+
+    [Parameter]
+    public EventCallback<MouseEventArgs> OnClick { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+}

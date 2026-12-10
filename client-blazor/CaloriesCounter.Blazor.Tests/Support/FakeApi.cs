@@ -35,12 +35,13 @@ public sealed partial class FakeApi : IDisposable
     /// <summary>The address the front calls.</summary>
     public string Url => server.Url!;
 
-    /// <summary>Back to the state of a new API: nobody is signed in.</summary>
+    /// <summary>Back to the state of a new API: nobody is signed in, and only the seeded foods are known.</summary>
     public void Reset()
     {
         lock (gate)
         {
             sessions.Clear();
+            ResetData();
         }
     }
 

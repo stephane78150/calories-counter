@@ -50,6 +50,37 @@ public sealed class ApiClient(HttpClient http)
         using var _ = await http.SendAsync(request);
     }
 
+    /// <summary>The Day of a date (yyyy-mm-dd). A date with nothing recorded comes back empty.</summary>
+    public async Task<DayView> GetDayAsync(string date) => await GetAsync<DayView>($"api/days/{date}");
+
+    /// <summary>The reference foods, by name.</summary>
+    public async Task<IReadOnlyList<FoodView>> GetFoodsAsync() => await GetAsync<List<FoodView>>("api/foods");
+
+    /// <summary>
+    /// The illustration of a food, with its content type, or null when it has none. The session cookie is given
+    /// by the caller: this is called outside a circuit, where the front's session is not available as a user.
+    /// </summary>
+    public async Task<(byte[] Content, string ContentType)?> GetFoodImageAsync(string name, string sessionCookie)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, $"api/foods/{Uri.EscapeDataString(name)}/image");
+        request.Headers.Add("Cookie", sessionCookie);
+        using var response = await http.SendAsync(request);
+        if (response.StatusCode == HttpStatusCode.NotFound)
+        {
+            return null;
+        }
+
+        await EnsureAsync(response);
+        return (await response.Content.ReadAsByteArrayAsync(), response.Content.Headers.ContentType?.MediaType ?? "image/svg+xml");
+    }
+
+    private async Task<T> GetAsync<T>(string address)
+    {
+        using var response = await http.GetAsync(address);
+        await EnsureAsync(response);
+        return (await response.Content.ReadFromJsonAsync<T>())!;
+    }
+
     /// <summary>Throws the refusal of a response that is not a success.</summary>
     internal static async Task EnsureAsync(HttpResponseMessage response)
     {

@@ -1,0 +1,49 @@
+@* The icons of the app, drawn inline (ADR 0013): a 24 × 24 grid and a stroke in the color of the text. *@
+<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="@StrokeWidth" stroke-linecap="round" stroke-linejoin="round" class="@Class">
+    @switch (Name)
+    {
+        case IconName.Grams:
+            <circle cx="12" cy="6" r="2.5" />
+            <path d="M7.5 9.5h9l2.5 10h-14z" />
+            break;
+        case IconName.Milliliters:
+            <path d="M12 3.5c3 3.6 5.5 6.4 5.5 9.6a5.5 5.5 0 0 1-11 0c0-3.2 2.5-6 5.5-9.6z" />
+            break;
+        case IconName.Pieces:
+            <rect x="4" y="4" width="7" height="7" rx="1.5" />
+            <rect x="13" y="4" width="7" height="7" rx="1.5" />
+            <rect x="4" y="13" width="7" height="7" rx="1.5" />
+            <rect x="13" y="13" width="7" height="7" rx="1.5" />
+            break;
+        case IconName.Flame:
+            <path d="M12 21c-3.9 0-7-2.8-7-6.6 0-3.4 2.4-5.4 3.8-7.9.4 1.6 1.4 2.7 2.4 3.1C11.4 6.8 12.6 4.4 15 3c-.3 2.6.7 4.4 2 6 1.2 1.5 2 3.1 2 5.4 0 3.8-3.1 6.6-7 6.6z" />
+            break;
+        case IconName.Cross:
+            <path d="M6 6l12 12M18 6L6 18" />
+            break;
+        case IconName.Pencil:
+            <path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19l-4 1zM14 7l3 3" />
+            break;
+        case IconName.Trash:
+            <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12h10l1-12M9 7V4h6v3" />
+            break;
+        case IconName.Moon:
+            <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
+            break;
+        case IconName.Sun:
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4" />
+            break;
+    }
+</svg>
+
+@code {
+    [Parameter, EditorRequired]
+    public IconName Name { get; set; }
+
+    [Parameter]
+    public string Class { get; set; } = "size-4";
+
+    [Parameter]
+    public double StrokeWidth { get; set; } = 1.75;
+}

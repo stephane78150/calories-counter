@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Security.Claims;
+using CaloriesCounter.Blazor;
 using CaloriesCounter.Blazor.Api;
 using CaloriesCounter.Blazor.Components;
 using Microsoft.AspNetCore.Authentication;
@@ -36,7 +38,13 @@ builder.Services.AddScoped(services =>
     return new ApiClient(new HttpClient(handler, disposeHandler: false) { BaseAddress = apiBaseAddress });
 });
 
+builder.Services.AddScoped<Browser>();
+
 var app = builder.Build();
+
+// The texts and the numbers of the pages are French, whatever the server's culture is.
+var french = new CultureInfo("fr-FR");
+CultureInfo.DefaultThreadCurrentCulture = CultureInfo.DefaultThreadCurrentUICulture = french;
 
 if (!app.Environment.IsDevelopment())
 {
@@ -74,6 +82,22 @@ app.MapGet("/session-expired", async (HttpContext context) =>
     await context.SignOutAsync();
     return Results.Redirect("/sign-in");
 });
+
+// The illustrations of the foods are served by the API behind its session, which the browser never holds (ADR 0021):
+// the front relays them under its own address, attaching the session it keeps.
+app.MapGet("/food-images/{name}", async (string name, HttpContext context, ApiClient api) =>
+{
+    try
+    {
+        var image = await api.GetFoodImageAsync(name, context.User.FindFirst(SessionCookieHandler.ClaimType)!.Value);
+        context.Response.Headers.CacheControl = "no-cache";
+        return image is { } found ? Results.Bytes(found.Content, found.ContentType) : Results.NotFound();
+    }
+    catch (ApiException e) when (e.Unauthorized)
+    {
+        return Results.Unauthorized();
+    }
+}).RequireAuthorization();
 
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();

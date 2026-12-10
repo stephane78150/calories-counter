@@ -1,4 +1,157 @@
 @page "/day"
+@page "/day/{Date}"
 @attribute [Authorize]
+@inherits ApiComponent
+@inject Browser Browser
 
-<h1 class="text-3xl font-black italic tracking-tight text-stone-900">Journée</h1>
+@* « Journée »: the Day of a date. Without a date in the address, it shows today. *@
+<div class="flex flex-col gap-8">
+    @if (date is not null)
+    {
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <PageHeading Eyebrow="Journée">@Format.LongDate(date)</PageHeading>
+            <Field>
+                <Label>Date</Label>
+                <ChildContent>
+                    <input type="date" value="@date" @onchange="ChooseDate" class="@($"{Styles.Control} w-auto")" />
+                </ChildContent>
+            </Field>
+        </div>
+    }
+
+    @if (error is not null)
+    {
+        <Alert>@error</Alert>
+    }
+    else if (day is null)
+    {
+        <p class="font-medium text-stone-600">Chargement…</p>
+    }
+    else
+    {
+        <div class="grid gap-6">
+            @foreach (var meal in day.Meals)
+            {
+                <Card aria-label="@Format.MealLabel(meal.Meal)" Class="gap-3">
+                    <SectionTitle>
+                        @($"{Format.MealLabel(meal.Meal)} — ")<span class="-ml-1.5 font-extrabold tabular-nums text-orange-700">@Format.Kcal(meal.Total.Calories)</span>
+                    </SectionTitle>
+                    @if (meal.Intakes.Count > 0)
+                    {
+                        <ul class="flex flex-col gap-3">
+                            @foreach (var intake in meal.Intakes)
+                            {
+                                <li @key="intake.Id">
+                                    <FoodCard Name="@intake.Food"
+                                              ImageUrl="@(illustrated.Contains(intake.Food) ? $"/food-images/{Uri.EscapeDataString(intake.Food)}" : null)"
+                                              Quantity="@Format.QuantityLabel(intake)"
+                                              Unit="@intake.Unit"
+                                              Calories="@Format.Kcal(intake.Values.Calories)"
+                                              Values="@Format.NutrientColumns(intake.Values)" />
+                                </li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <EmptyState>Rien pour l'instant.</EmptyState>
+                    }
+                </Card>
+            }
+        </div>
+
+        <Card aria-label="Total du jour">
+            <SectionTitle>Total du jour</SectionTitle>
+            <div class="overflow-x-auto">
+                <table class="@Styles.Table">
+                    <thead>
+                        <tr>
+                            @foreach (var (label, _) in Format.TotalsLabels)
+                            {
+                                <th class="@Styles.HeadCell">@label</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="text-base font-black tabular-nums text-stone-900 sm:text-lg">
+                            <td class="@($"{Styles.Cell} text-orange-700")">@Format.Kcal(day.Total.Calories)</td>
+                            <td class="@Styles.Cell">@Format.Grams(day.Total.Protein)</td>
+                            <td class="@Styles.Cell">@Format.Grams(day.Total.Carbs)</td>
+                            <td class="@Styles.Cell">@Format.Grams(day.Total.Fat)</td>
+                            <td class="@Styles.Cell">@Format.Grams(day.Total.Fiber)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </Card>
+
+        <div class="grid gap-6 md:grid-cols-2">
+            <Card aria-label="Activité">
+                <SectionTitle>Activité</SectionTitle>
+                <p class="rounded-2xl bg-lime-100 px-4 py-3 text-sm text-stone-700">
+                    Dépense sportive : <strong class="font-extrabold text-orange-700">@Format.Kcal(day.ExerciseExpenditure)</strong>
+                </p>
+            </Card>
+            <Card>
+                <SectionTitle>Note de faim</SectionTitle>
+                <textarea aria-label="Note de faim" rows="3" readonly class="@Styles.Control">@day.HungerNote</textarea>
+            </Card>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public string? Date { get; set; }
+
+    // The date shown, the Day of that date and the foods that have an illustration. The Day is kept with its date:
+    // a Day of another date is never shown while the new one loads.
+    private string? date;
+    private DayView? day;
+    private string? error;
+    private HashSet<string> illustrated = [];
+    private int loads;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var wanted = Date ?? await Browser.TodayAsync();
+        if (wanted == date && (day is not null || error is not null))
+        {
+            return;
+        }
+
+        date = wanted;
+        day = null;
+        error = null;
+        var load = ++loads;
+
+        if (!Format.IsIsoDate(wanted))
+        {
+            error = "La date doit être au format aaaa-mm-jj.";
+            return;
+        }
+
+        DayView? loaded = null;
+        IReadOnlyList<FoodView> foods = [];
+        var succeeded = await TryAsync(
+            async () =>
+            {
+                foods = await Api.GetFoodsAsync();
+                loaded = await Api.GetDayAsync(wanted);
+            },
+            message => { if (load == loads) error = message; });
+        if (succeeded && load == loads)
+        {
+            illustrated = foods.Where(food => food.HasImage).Select(food => food.Name).ToHashSet();
+            day = loaded;
+        }
+    }
+
+    private void ChooseDate(ChangeEventArgs e)
+    {
+        if (e.Value is string { Length: > 0 } chosen)
+        {
+            Navigation.NavigateTo($"/day/{chosen}");
+        }
+    }
+}

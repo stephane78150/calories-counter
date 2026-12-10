@@ -1,0 +1,16 @@
+@* The title of a page: an optional small label above a large heading. *@
+<div class="flex flex-col gap-1">
+    @if (Eyebrow is not null)
+    {
+        <p class="text-xs font-extrabold uppercase tracking-[0.25em] text-lime-800">@Eyebrow</p>
+    }
+    <h1 class="text-3xl font-black italic tracking-tight text-stone-900 first-letter:uppercase sm:text-4xl">@ChildContent</h1>
+</div>
+
+@code {
+    [Parameter]
+    public string? Eyebrow { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

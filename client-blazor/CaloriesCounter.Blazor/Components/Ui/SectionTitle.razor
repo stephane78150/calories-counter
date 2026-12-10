@@ -1,0 +1,7 @@
+@* The heading of a Card or of a part of a page. *@
+<h2 class="flex items-center gap-2.5 text-lg font-extrabold uppercase tracking-tight text-stone-900 before:h-5 before:w-1.5 before:rounded-full before:bg-lime-500">@ChildContent</h2>
+
+@code {
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}
