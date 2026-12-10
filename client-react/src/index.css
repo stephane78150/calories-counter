@@ -1,45 +1,111 @@
 @import "tailwindcss";
 
 /*
- * Design tokens (ADR 0010). Pages use these names, never raw palette colors such as slate-300.
+ * Design tokens (ADR 0010, ADR 0015). Pages use these names, never raw palette colors such as slate-300.
  * Colors are in oklch so the steps of a scale stay evenly spaced in lightness.
+ *
+ * The palette itself is a set of plain custom properties (--c-*), so that it can change with the theme: the light
+ * palette is the default, the dark one replaces it under `html[data-theme='dark']`. The `@theme inline` block maps each
+ * property to the color token that the utilities (bg-surface, text-ink, ...) use.
  */
-@theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
-
+:root {
   /* Brand: a fresh green, used for actions and the active navigation. */
-  --color-brand-50: oklch(0.97 0.02 160);
-  --color-brand-100: oklch(0.93 0.05 160);
-  --color-brand-200: oklch(0.87 0.09 160);
-  --color-brand-300: oklch(0.78 0.13 160);
-  --color-brand-400: oklch(0.68 0.14 160);
-  --color-brand-500: oklch(0.58 0.13 160);
-  --color-brand-600: oklch(0.5 0.11 160);
-  --color-brand-700: oklch(0.42 0.09 160);
-  --color-brand-800: oklch(0.36 0.07 160);
-  --color-brand-900: oklch(0.3 0.05 160);
+  --c-brand-50: oklch(0.97 0.02 160);
+  --c-brand-100: oklch(0.93 0.05 160);
+  --c-brand-200: oklch(0.87 0.09 160);
+  --c-brand-300: oklch(0.78 0.13 160);
+  --c-brand-400: oklch(0.68 0.14 160);
+  --c-brand-500: oklch(0.58 0.13 160);
+  --c-brand-600: oklch(0.5 0.11 160);
+  --c-brand-700: oklch(0.42 0.09 160);
+  --c-brand-800: oklch(0.36 0.07 160);
+  --c-brand-900: oklch(0.3 0.05 160);
 
   /* Neutrals: a warm off-white page, and warm grays for text and borders. */
-  --color-canvas: oklch(0.98 0.005 85);
-  --color-surface: oklch(1 0 0);
+  --c-canvas: oklch(0.98 0.005 85);
+  --c-surface: oklch(1 0 0);
   /* The background of a food card: a light gray, to set it apart from the white cards. */
-  --color-tile: oklch(0.95 0.004 85);
-  --color-line: oklch(0.91 0.008 85);
-  --color-line-strong: oklch(0.83 0.01 85);
-  --color-muted: oklch(0.52 0.015 70);
-  --color-ink: oklch(0.24 0.02 60);
-  --color-ink-soft: oklch(0.38 0.018 60);
+  --c-tile: oklch(0.95 0.004 85);
+  --c-line: oklch(0.91 0.008 85);
+  --c-line-strong: oklch(0.83 0.01 85);
+  --c-muted: oklch(0.52 0.015 70);
+  --c-ink: oklch(0.24 0.02 60);
+  --c-ink-soft: oklch(0.38 0.018 60);
 
   /* Feedback. */
-  --color-danger: oklch(0.52 0.19 25);
-  --color-danger-soft: oklch(0.96 0.03 25);
-  --color-danger-line: oklch(0.85 0.07 25);
+  --c-danger: oklch(0.52 0.19 25);
+  --c-danger-soft: oklch(0.96 0.03 25);
+  --c-danger-line: oklch(0.85 0.07 25);
+
+  --c-shadow: oklch(0.3 0.02 60);
+
+  color-scheme: light;
+}
+
+/*
+ * The dark palette: the scales are reversed, so a step keeps its role. The soft steps (50 to 200) become dark tints
+ * and the text steps (700 to 900) become light. Step 600 stays the same: it is the fill of the buttons, under white text.
+ */
+html[data-theme='dark'] {
+  --c-brand-50: oklch(0.27 0.03 160);
+  --c-brand-100: oklch(0.32 0.05 160);
+  --c-brand-200: oklch(0.38 0.07 160);
+  --c-brand-300: oklch(0.46 0.09 160);
+  --c-brand-400: oklch(0.56 0.11 160);
+  --c-brand-500: oklch(0.66 0.13 160);
+  --c-brand-700: oklch(0.8 0.11 160);
+  --c-brand-800: oklch(0.88 0.08 160);
+  --c-brand-900: oklch(0.93 0.05 160);
+
+  --c-canvas: oklch(0.19 0.01 85);
+  --c-surface: oklch(0.24 0.012 85);
+  --c-line: oklch(0.32 0.012 85);
+  --c-line-strong: oklch(0.42 0.014 85);
+  --c-muted: oklch(0.72 0.015 70);
+  --c-ink: oklch(0.94 0.01 60);
+  --c-ink-soft: oklch(0.84 0.012 60);
+
+  --c-danger: oklch(0.74 0.16 25);
+  --c-danger-soft: oklch(0.3 0.06 25);
+  --c-danger-line: oklch(0.46 0.1 25);
+
+  --c-shadow: oklch(0.05 0 0);
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: "Inter", ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+
+  --color-brand-50: var(--c-brand-50);
+  --color-brand-100: var(--c-brand-100);
+  --color-brand-200: var(--c-brand-200);
+  --color-brand-300: var(--c-brand-300);
+  --color-brand-400: var(--c-brand-400);
+  --color-brand-500: var(--c-brand-500);
+  --color-brand-600: var(--c-brand-600);
+  --color-brand-700: var(--c-brand-700);
+  --color-brand-800: var(--c-brand-800);
+  --color-brand-900: var(--c-brand-900);
+
+  --color-canvas: var(--c-canvas);
+  --color-surface: var(--c-surface);
+  --color-tile: var(--c-tile);
+  --color-line: var(--c-line);
+  --color-line-strong: var(--c-line-strong);
+  --color-muted: var(--c-muted);
+  --color-ink: var(--c-ink);
+  --color-ink-soft: var(--c-ink-soft);
+
+  --color-danger: var(--c-danger);
+  --color-danger-soft: var(--c-danger-soft);
+  --color-danger-line: var(--c-danger-line);
 
   --radius-control: 0.625rem;
   --radius-card: 1rem;
 
-  --shadow-card: 0 1px 2px oklch(0.3 0.02 60 / 0.06), 0 4px 16px -4px oklch(0.3 0.02 60 / 0.08);
-  --shadow-control-focus: 0 0 0 3px oklch(0.58 0.13 160 / 0.25);
+  --shadow-card: 0 1px 2px oklch(from var(--c-shadow) l c h / 0.06), 0 4px 16px -4px oklch(from var(--c-shadow) l c h / 0.08);
+  --shadow-control-focus: 0 0 0 3px oklch(from var(--c-brand-500) l c h / 0.25);
 }
 
 @layer base {
