@@ -115,6 +115,55 @@ public class FoodsApiTests
     }
 
     [Fact]
+    public async Task Deleting_a_food_removes_it_and_its_intakes_from_the_days_and_the_history()
+    {
+        using var factory = new ApiFactory();
+        using var client = await SignedInClient(factory);
+        await client.PostAsJsonAsync("/api/days/2026-12-09/intakes", new { meal = "Breakfast", food = "Œuf dur", quantity = 2 });
+        await client.PostAsJsonAsync("/api/days/2026-12-09/intakes", new { meal = "Lunch", food = "Riz complet (sec)", quantity = 100 });
+
+        var response = await client.DeleteAsync($"/api/foods/{Uri.EscapeDataString("Œuf dur")}");
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        var foods = (await client.GetFromJsonAsync<JsonElement>("/api/foods")).EnumerateArray().Select(f => f.GetProperty("name").GetString());
+        foods.Should().NotContain("Œuf dur");
+        var day = await client.GetFromJsonAsync<JsonElement>("/api/days/2026-12-09");
+        day.GetProperty("meals")[0].GetProperty("intakes").GetArrayLength().Should().Be(0);
+        day.GetProperty("total").GetProperty("calories").GetDecimal().Should().Be(350);
+        (await client.GetFromJsonAsync<JsonElement>("/api/history"))[0].GetProperty("calories").GetDecimal().Should().Be(350);
+    }
+
+    [Fact]
+    public async Task Deleting_the_only_food_of_a_day_removes_the_day_from_the_history()
+    {
+        using var factory = new ApiFactory();
+        using var client = await SignedInClient(factory);
+        await client.PostAsJsonAsync("/api/days/2026-12-09/intakes", new { meal = "Breakfast", food = "Œuf dur", quantity = 2 });
+
+        await client.DeleteAsync($"/api/foods/{Uri.EscapeDataString("Œuf dur")}");
+
+        (await client.GetFromJsonAsync<JsonElement>("/api/history")).GetArrayLength().Should().Be(0);
+    }
+
+    [Fact]
+    public async Task Deleting_an_unknown_food_is_a_404()
+    {
+        using var factory = new ApiFactory();
+        using var client = await SignedInClient(factory);
+
+        (await client.DeleteAsync("/api/foods/Inconnu")).StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Without_a_session_deleting_a_food_is_refused_with_401()
+    {
+        using var factory = new ApiFactory();
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+        (await client.DeleteAsync("/api/foods/Banane")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
     public async Task Without_a_session_adding_a_food_is_refused_with_401()
     {
         using var factory = new ApiFactory();

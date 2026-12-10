@@ -55,9 +55,21 @@ Then("la ligne de l'aliment {string} contient {string}, {string} et {string}", a
   await rowContains(this, food, [first, second, third])
 })
 
+When("je supprime l'aliment {string} de la liste en {word} la confirmation", async function (this: CalorieWorld, food: string, choice: string) {
+  this.page.once('dialog', (dialog) => {
+    this.confirmation = dialog.message()
+    void (choice === 'acceptant' ? dialog.accept() : dialog.dismiss())
+  })
+  await this.page.getByRole('button', { name: `Supprimer ${food}`, exact: true }).click()
+})
+
+Then('la confirmation demandée est {string}', function (this: CalorieWorld, message: string) {
+  assert.equal(this.confirmation, message)
+})
+
 Then("il n'y a pas de ligne pour l'aliment {string}", async function (this: CalorieWorld, food: string) {
   await this.page.getByRole('heading', { level: 1, name: 'Aliments', exact: true }).waitFor({ state: 'visible' })
-  assert.equal(await foodRow(this, food).count(), 0)
+  await foodRow(this, food).waitFor({ state: 'detached' })
 })
 
 // Each expected text must be the whole text of one cell of the row.

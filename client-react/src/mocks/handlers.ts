@@ -77,6 +77,14 @@ export const handlers = [
       throw error
     }
   }),
+  http.delete('/api/foods/:name', ({ params }) => {
+    if (!isSignedIn()) return unauthorized()
+    const name = String(params.name)
+    const foods = readFoods()
+    if (!foods.some((food) => food.name === name)) return new HttpResponse(null, { status: 404 })
+    saveFoods(foods.filter((food) => food.name !== name))
+    return new HttpResponse(null, { status: 204 })
+  }),
   http.get('/api/foods/:name/image', ({ params }) => {
     if (!isSignedIn()) return unauthorized()
     const food = readFoods().find((candidate) => candidate.name === String(params.name))

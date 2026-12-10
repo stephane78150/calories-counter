@@ -24,6 +24,9 @@ public class DayService(IDayRepository days, IFoodRepository foods, IReferenceRe
         return food;
     }
 
+    /// <summary>Deletes a food and, with it, its intakes. False for an unknown food.</summary>
+    public Task<bool> DeleteFood(string name) => foods.Delete(name);
+
     /// <summary>The file of a food's illustration, or null for an unknown food, one without an image or a missing file.</summary>
     public async Task<string?> FoodImagePath(string foodName)
     {

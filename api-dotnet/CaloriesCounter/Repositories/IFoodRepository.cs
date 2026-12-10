@@ -11,4 +11,7 @@ public interface IFoodRepository
     Task<Food?> Find(string name);
 
     Task Add(Food food);
+
+    /// <summary>Deletes the food; the database deletes its intakes with it (ADR 0019). False when there is no such food.</summary>
+    Task<bool> Delete(string name);
 }

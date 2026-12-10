@@ -120,6 +120,12 @@ export interface FoodInput {
   fiber: number | null
 }
 
+/** Deletes a Food and, with it, its Intakes. */
+export async function deleteFood(name: string): Promise<void> {
+  const response = await request(`/api/foods/${encodeURIComponent(name)}`, { method: 'DELETE' })
+  if (!response.ok) throw await refusal(response)
+}
+
 /** Adds a Food to the reference list and answers it. */
 export async function addFood(input: FoodInput): Promise<FoodView> {
   const response = await request('/api/foods', {

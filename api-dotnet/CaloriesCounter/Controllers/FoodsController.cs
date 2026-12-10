@@ -43,12 +43,19 @@ public class FoodsController(DayService days) : ControllerBase
         return Ok(FoodView.From(food));
     }
 
+    /// <summary>Deletes a food and its intakes: the totals of the days and the history no longer count them.</summary>
+    [HttpDelete("{name}")]
+    public async Task<IActionResult> DeleteFood(string name) =>
+        await days.DeleteFood(FoodName(name)) ? NoContent() : NotFound();
+
+    // Routing decodes every escape of a path segment except the slash, which a food name may hold.
+    private static string FoodName(string segment) => segment.Replace("%2F", "/", StringComparison.OrdinalIgnoreCase);
+
     /// <summary>The illustration of a food (ADR 0011).</summary>
     [HttpGet("{name}/image")]
     public async Task<IActionResult> GetFoodImage(string name)
     {
-        // Routing decodes every escape of a path segment except the slash, which a food name may hold.
-        var path = await days.FoodImagePath(name.Replace("%2F", "/", StringComparison.OrdinalIgnoreCase));
+        var path = await days.FoodImagePath(FoodName(name));
         if (path is null)
         {
             return NotFound();

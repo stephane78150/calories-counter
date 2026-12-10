@@ -1,13 +1,22 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { addFood, getFoods, type FoodView, type Unit } from '../api'
+import { addFood, deleteFood, getFoods, type FoodView, type Unit } from '../api'
 import { decimal, unitLabel, valuesPer } from '../format'
 import { Alert } from '../ui/Alert'
-import { Button } from '../ui/Button'
+import { Button, IconButton } from '../ui/Button'
 import { Card, SectionTitle } from '../ui/Card'
 import { Field, controlClass } from '../ui/Field'
+import { iconProps } from '../ui/icons'
 import { cellClass, headCellClass, numericClass, tableClass } from '../ui/Table'
 
 const messageOf = (failure: unknown) => (failure instanceof Error ? failure.message : 'Une erreur est survenue.')
+
+function TrashIcon() {
+  return (
+    <svg {...iconProps} className="size-4">
+      <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12h10l1-12M9 7V4h6v3" />
+    </svg>
+  )
+}
 
 const UNITS: Unit[] = ['g', 'ml', 'piece']
 
@@ -44,6 +53,7 @@ export function FoodsPage() {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [form, setForm] = useState<FoodForm>(EMPTY_FORM)
   const [error, setError] = useState<string | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
@@ -68,6 +78,17 @@ export function FoodsPage() {
       unit,
       defaultQuantity: previous.defaultQuantity === typical(previous.unit) ? typical(unit) : previous.defaultQuantity,
     }))
+  }
+
+  async function remove(food: FoodView) {
+    if (!window.confirm(`Supprimer « ${food.name} » ? Ses consommations seront aussi supprimées.`)) return
+    setActionError(null)
+    try {
+      await deleteFood(food.name)
+      setFoods((previous) => (previous ?? []).filter((candidate) => candidate.name !== food.name))
+    } catch (failure) {
+      setActionError(messageOf(failure))
+    }
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -101,6 +122,7 @@ export function FoodsPage() {
       <h1 className="text-2xl font-semibold tracking-tight">Aliments</h1>
 
       {loadError && <Alert>{loadError}</Alert>}
+      {actionError && <Alert>{actionError}</Alert>}
       {!foods && !loadError && <p className="text-stone-600">Chargement…</p>}
 
       {foods && (
@@ -116,6 +138,9 @@ export function FoodsPage() {
                 <th className={`${headCellClass} text-right`}>Glucides</th>
                 <th className={`${headCellClass} text-right`}>Lipides</th>
                 <th className={`${headCellClass} text-right`}>Fibres</th>
+                <th className={headCellClass}>
+                  <span className="sr-only">Actions</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -133,6 +158,11 @@ export function FoodsPage() {
                   <td className={`${cellClass} ${numericClass}`}>{decimal(food.carbs)} g</td>
                   <td className={`${cellClass} ${numericClass}`}>{decimal(food.fat)} g</td>
                   <td className={`${cellClass} ${numericClass}`}>{decimal(food.fiber)} g</td>
+                  <td className={`${cellClass} whitespace-nowrap text-right`}>
+                    <IconButton label={`Supprimer ${food.name}`} variant="danger" onClick={() => remove(food)}>
+                      <TrashIcon />
+                    </IconButton>
+                  </td>
                 </tr>
               ))}
             </tbody>

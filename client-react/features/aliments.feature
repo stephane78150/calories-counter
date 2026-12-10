@@ -35,3 +35,22 @@ Fonctionnalité: Gérer les aliments
     Et que j'ajoute l'aliment "Skyr nature" en "g" avec la quantité par défaut "150" et les valeurs "-1", "0", "0", "0" et "0"
     Alors je vois l'erreur "Les valeurs nutritionnelles doivent être comprises entre 0 et 10000."
     Et il n'y a pas de ligne pour l'aliment "Skyr nature"
+
+  Scénario: Supprimer un aliment demande une confirmation puis le retire de la liste et de la saisie
+    Étant donné que la journée du "2026-12-08" est enregistrée
+    Et que je suis connecté
+    Quand j'ouvre la page des aliments
+    Et que je supprime l'aliment "Œuf dur" de la liste en acceptant la confirmation
+    Alors la confirmation demandée est "Supprimer « Œuf dur » ? Ses consommations seront aussi supprimées."
+    Et il n'y a pas de ligne pour l'aliment "Œuf dur"
+    Quand j'ouvre la journée du "2026-12-08"
+    Alors je ne vois plus l'aliment "Œuf dur"
+    Et je vois le total du jour "525 kcal"
+    Quand j'ouvre l'historique
+    Alors la journée "mar. 08/12/2026" a "525 kcal" absorbées, "900 kcal" de dépense sportive et la note "Fringale à 17h"
+
+  Scénario: Refuser la confirmation garde l'aliment
+    Étant donné que je suis connecté
+    Quand j'ouvre la page des aliments
+    Et que je supprime l'aliment "Œuf dur" de la liste en refusant la confirmation
+    Alors la ligne de l'aliment "Œuf dur" contient "pièce", "1 pièce" et "67 kcal"

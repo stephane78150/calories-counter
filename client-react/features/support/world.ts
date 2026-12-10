@@ -7,6 +7,8 @@ export class CalorieWorld extends World {
   browser!: Browser
   context!: BrowserContext
   page!: Page
+  /** The message of the last confirmation dialog the page asked. */
+  confirmation?: string
 }
 
 setWorldConstructor(CalorieWorld)
