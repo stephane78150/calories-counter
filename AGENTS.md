@@ -28,6 +28,10 @@ The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
 
+## Tests
+
+Run the tests through the `test-runner` agent, never directly.
+
 ## Git workflow
 
 Do not use pull requests. Rebase on `origin/main` and push directly to `main`.
