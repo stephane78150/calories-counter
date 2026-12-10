@@ -99,12 +99,36 @@ export async function getHistory(): Promise<HistoryRow[]> {
   return response.json()
 }
 
-export interface FoodView {
+/** A reference Food, with its values per 100 g, per 100 ml or per piece. */
+export interface FoodView extends NutritionalTotals {
   name: string
   unit: Unit
   /** The quantity the entry starts from: 100 g, 250 ml, 1 piece... */
   defaultQuantity: number
   hasImage: boolean
+}
+
+/** The fields of a Food as the form sends them: null for a field left empty, which the API then refuses. */
+export interface FoodInput {
+  name: string
+  unit: Unit
+  defaultQuantity: number | null
+  calories: number | null
+  protein: number | null
+  carbs: number | null
+  fat: number | null
+  fiber: number | null
+}
+
+/** Adds a Food to the reference list and answers it. */
+export async function addFood(input: FoodInput): Promise<FoodView> {
+  const response = await request('/api/foods', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  })
+  if (!response.ok) throw await refusal(response)
+  return response.json()
 }
 
 /** The address of the illustration of a food that has one. */

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import { BASE_URL, foodCard, type CalorieWorld } from '../support/world.ts'
 
 // A recorded day, as the mock stores it (what the API keeps: the intakes, the activity and the note).
-// The values are worked out by hand from the seeded foods, so the page is checked against figures that
-// do not come from the code under test: 2 Œuf dur (67 kcal each) at breakfast, and 150 g of
+// The intakes of a reference food hold no values: they follow the food (ADR 0019). The figures the page is checked
+// against are worked out by hand, so they do not come from the code under test: 2 Œuf dur (67 kcal each) at breakfast, and 150 g of
 // Riz complet (sec) (350 kcal per 100 g) at lunch. The totals are computed by the mock, as the API does.
 function recordedDay() {
   return {
@@ -15,7 +15,6 @@ function recordedDay() {
         food: 'Œuf dur',
         quantity: 2,
         unit: 'piece',
-        values: { calories: 134, protein: 13.6, carbs: 0.6, fat: 8.6, fiber: 0 },
       },
       {
         id: 2,
@@ -23,7 +22,6 @@ function recordedDay() {
         food: 'Riz complet (sec)',
         quantity: 150,
         unit: 'g',
-        values: { calories: 525, protein: 10.5, carbs: 107.1, fat: 4.2, fiber: 7.5 },
       },
     ],
     activity: { swimmingMinutes: 60, steps: 10000 },

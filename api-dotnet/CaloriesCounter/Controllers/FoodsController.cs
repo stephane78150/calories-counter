@@ -1,3 +1,4 @@
+using CaloriesCounter.Domain;
 using CaloriesCounter.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -12,11 +13,35 @@ public class FoodsController(DayService days) : ControllerBase
     /// A food as the SPA lists it: its name, its unit ("g" for grams, "ml" for milliliters, "piece" for whole units), its default quantity, and whether
     /// it has an image to ask for.
     /// </summary>
-    public readonly record struct FoodView(string Name, string Unit, decimal DefaultQuantity, bool HasImage);
+    public readonly record struct FoodView(
+        string Name, string Unit, decimal DefaultQuantity, decimal Calories, decimal Protein, decimal Carbs, decimal Fat, decimal Fiber, bool HasImage)
+    {
+        public static FoodView From(Food food) => new(
+            food.Name, food.Unit.Symbol, food.DefaultQuantity.Value,
+            food.Values.Calories, food.Values.Protein, food.Values.Carbs, food.Values.Fat, food.Values.Fiber, food.HasImage);
+    }
+
+    /// <summary>The body of a food to add: its name, unit, default quantity and nutritional values.</summary>
+    public readonly record struct FoodRequest(
+        string? Name, string? Unit, decimal? DefaultQuantity, decimal? Calories, decimal? Protein, decimal? Carbs, decimal? Fat, decimal? Fiber);
 
     [HttpGet]
     public async Task<IActionResult> ListFoods() =>
-        Ok((await days.Foods()).Select(food => new FoodView(food.Name, food.Unit.Symbol, food.DefaultQuantity.Value, food.HasImage)));
+        Ok((await days.Foods()).Select(FoodView.From));
+
+    [HttpPost]
+    public async Task<IActionResult> AddFood([FromBody] FoodRequest request)
+    {
+        if (request.Name is null || request.Unit is null || request.DefaultQuantity is null
+            || request.Calories is null || request.Protein is null || request.Carbs is null || request.Fat is null || request.Fiber is null)
+        {
+            return BadRequest(new ErrorBody("Renseignez le nom, l'unité, la quantité par défaut et les valeurs nutritionnelles."));
+        }
+
+        var values = new NutritionalValues(request.Calories.Value, request.Protein.Value, request.Carbs.Value, request.Fat.Value, request.Fiber.Value);
+        var food = await days.AddFood(request.Name, request.Unit, request.DefaultQuantity.Value, values);
+        return Ok(FoodView.From(food));
+    }
 
     /// <summary>The illustration of a food (ADR 0011).</summary>
     [HttpGet("{name}/image")]

@@ -1,12 +1,14 @@
 import { http, HttpResponse, passthrough } from 'msw'
 import {
   EMPTY_DAY,
-  FOODS,
+  SEED_FOODS,
   MockRejection,
+  addFood,
   addIntake,
   dayView,
   historyRows,
   isIsoDate,
+  type MockFood,
   recordActivity,
   recordHungerNote,
   removeIntake,
@@ -31,6 +33,13 @@ const saveDay = (date: string, day: StoredDay) => {
   localStorage.setItem(DAYS_KEY, JSON.stringify({ ...readDays(), [date]: day }))
 }
 
+// Stands in for the Foods table: the seeded foods, then the changes made through the API, kept in localStorage.
+const FOODS_KEY = 'mock-foods'
+const readFoods = (): MockFood[] => JSON.parse(localStorage.getItem(FOODS_KEY) ?? 'null') ?? SEED_FOODS
+const saveFoods = (foods: MockFood[]) => localStorage.setItem(FOODS_KEY, JSON.stringify(foods))
+
+const foodView = ({ name, unit, defaultQuantity, hasImage, values }: MockFood) => ({ name, unit, defaultQuantity, ...values, hasImage })
+
 const json = (body: object, status = 200) => HttpResponse.json(body, { status })
 const rejected = (error: MockRejection) => json({ message: error.message }, error.status)
 const unauthorized = () => new HttpResponse(null, { status: 401 })
@@ -54,26 +63,35 @@ export const handlers = [
   }),
   http.get('/api/foods', () => {
     if (!isSignedIn()) return unauthorized()
-    const foods = [...FOODS]
-      .sort((a, b) => a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' }))
-      .map(({ name, unit, defaultQuantity, hasImage }) => ({ name, unit, defaultQuantity, hasImage }))
+    const foods = [...readFoods()].sort((a, b) => a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' })).map(foodView)
     return json(foods)
+  }),
+  http.post('/api/foods', async ({ request }) => {
+    if (!isSignedIn()) return unauthorized()
+    try {
+      const { foods, added } = addFood(readFoods(), (await request.json()) as Record<string, unknown>)
+      saveFoods(foods)
+      return json(foodView(added))
+    } catch (error) {
+      if (error instanceof MockRejection) return rejected(error)
+      throw error
+    }
   }),
   http.get('/api/foods/:name/image', ({ params }) => {
     if (!isSignedIn()) return unauthorized()
-    const food = FOODS.find((candidate) => candidate.name === String(params.name))
+    const food = readFoods().find((candidate) => candidate.name === String(params.name))
     if (!food?.hasImage) return new HttpResponse(null, { status: 404 })
     return new HttpResponse(MOCK_IMAGE, { headers: { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-cache' } })
   }),
   http.get('/api/history', () => {
     if (!isSignedIn()) return unauthorized()
-    return json(historyRows(readDays()))
+    return json(historyRows(readDays(), readFoods()))
   }),
   http.get('/api/days/:date', ({ params }) => {
     if (!isSignedIn()) return unauthorized()
     const date = String(params.date)
     if (!isIsoDate(date)) return badDate()
-    return json(dayView(date, storedDay(date)))
+    return json(dayView(date, storedDay(date), readFoods()))
   }),
   http.post('/api/days/:date/intakes', async ({ params, request }) => {
     if (!isSignedIn()) return unauthorized()
@@ -81,9 +99,9 @@ export const handlers = [
     if (!isIsoDate(date)) return badDate()
     const body = (await request.json()) as { meal?: unknown; food?: unknown; quantity?: unknown }
     try {
-      const day = addIntake(storedDay(date), body.meal, body.food, body.quantity)
+      const day = addIntake(storedDay(date), readFoods(), body.meal, body.food, body.quantity)
       saveDay(date, day)
-      return json(dayView(date, day))
+      return json(dayView(date, day, readFoods()))
     } catch (error) {
       if (error instanceof MockRejection) return rejected(error)
       throw error
@@ -97,7 +115,7 @@ export const handlers = [
     try {
       const day = recordActivity(storedDay(date), body.swimmingMinutes, body.steps)
       saveDay(date, day)
-      return json(dayView(date, day))
+      return json(dayView(date, day, readFoods()))
     } catch (error) {
       if (error instanceof MockRejection) return rejected(error)
       throw error
@@ -122,7 +140,7 @@ export const handlers = [
     if (!isIsoDate(date)) return badDate()
     const day = removeIntake(storedDay(date), Number(params.id))
     saveDay(date, day)
-    return json(dayView(date, day))
+    return json(dayView(date, day, readFoods()))
   }),
   // Everything else (the app's own pages and assets) goes to the Vite dev server.
   http.all('*', () => passthrough()),

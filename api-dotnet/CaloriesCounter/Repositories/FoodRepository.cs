@@ -39,6 +39,13 @@ public class FoodRepository(IDbContextFactory<AppDbContext> dbFactory) : IFoodRe
         return foods.OrderBy(f => f.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
     }
 
+    public async Task Add(Food food)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync();
+        db.Foods.Add(food);
+        await db.SaveChangesAsync();
+    }
+
     public async Task<Food?> Find(string name)
     {
         await using var db = await dbFactory.CreateDbContextAsync();

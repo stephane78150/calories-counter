@@ -10,6 +10,20 @@ public class DayService(IDayRepository days, IFoodRepository foods, IReferenceRe
 
     public Task<List<Food>> Foods() => foods.ListAll();
 
+    /// <summary>
+    /// Adds a food to the reference list. The domain checks the values and the name before the list is read for a
+    /// duplicate, so nothing is saved for a rejected food. A food added here has no illustration.
+    /// </summary>
+    public async Task<Food> AddFood(string name, string unit, decimal defaultQuantity, NutritionalValues values)
+    {
+        var food = new Food(name, Unit.Parse(unit), new Quantity(defaultQuantity), values);
+        if (await foods.Find(food.Name) is not null)
+            throw new InvalidValueException("Un aliment porte déjà ce nom.");
+
+        await foods.Add(food);
+        return food;
+    }
+
     /// <summary>The file of a food's illustration, or null for an unknown food, one without an image or a missing file.</summary>
     public async Task<string?> FoodImagePath(string foodName)
     {

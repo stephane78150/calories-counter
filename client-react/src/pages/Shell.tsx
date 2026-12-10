@@ -40,6 +40,9 @@ export function Shell() {
             <NavLink to="/history" className={linkClass}>
               Historique
             </NavLink>
+            <NavLink to="/foods" className={linkClass}>
+              Aliments
+            </NavLink>
           </nav>
           <div className="flex items-center gap-1">
             <ThemeToggle theme={theme} onToggle={toggleTheme} />

@@ -1,7 +1,7 @@
 // Formatting of the values the API returns: the totals are computed by the API, the SPA only shows them.
 // French wording and number format, as the pages have always shown them.
 
-import type { IntakeView, MealName, NutritionalTotals } from './api'
+import type { IntakeView, MealName, NutritionalTotals, Unit } from './api'
 
 export const MEAL_LABELS: Record<MealName, string> = {
   Breakfast: 'Petit-déjeuner',
@@ -16,6 +16,15 @@ const quantityFormat = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2
 
 export const kcal = (value: number) => `${integer.format(value)} kcal`
 export const number = (value: number) => integer.format(value)
+/** The unit of a Food as the Foods page names it. */
+export const unitLabel = (unit: Unit) => (unit === 'piece' ? 'pièce' : unit)
+
+/** What the nutritional values of a Food are counted for: « 100 g », « 100 ml » or « 1 pièce ». */
+export const valuesPer = (unit: Unit) => (unit === 'piece' ? '1 pièce' : `100 ${unit}`)
+
+/** A number with at most two decimals, in French: « 6,8 ». */
+export const decimal = (value: number) => quantityFormat.format(value)
+
 export const grams = (value: number) => `${oneDecimal.format(value)} g`
 
 /** « 40 g », « 250 ml », « 2 pièces ». In French, a quantity is plural from 2. */

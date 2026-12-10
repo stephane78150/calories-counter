@@ -41,6 +41,89 @@ public class FoodsApiTests
     }
 
     [Fact]
+    public async Task The_list_carries_the_nutritional_values_of_each_food()
+    {
+        using var factory = new ApiFactory();
+        using var client = await SignedInClient(factory);
+
+        var foods = (await client.GetFromJsonAsync<JsonElement>("/api/foods")).EnumerateArray().ToList();
+
+        var egg = foods.Single(f => f.GetProperty("name").GetString() == "Œuf dur");
+        (egg.GetProperty("calories").GetDecimal(), egg.GetProperty("protein").GetDecimal(), egg.GetProperty("carbs").GetDecimal(),
+            egg.GetProperty("fat").GetDecimal(), egg.GetProperty("fiber").GetDecimal()).Should().Be((67, 6.8m, 0.3m, 4.3m, 0));
+    }
+
+    [Fact]
+    public async Task A_food_is_added_to_the_list_and_can_be_recorded_in_a_day()
+    {
+        using var factory = new ApiFactory();
+        using var client = await SignedInClient(factory);
+
+        var response = await client.PostAsJsonAsync("/api/foods", NewFood("Skyr nature"));
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var added = await response.Content.ReadFromJsonAsync<JsonElement>();
+        added.GetProperty("name").GetString().Should().Be("Skyr nature");
+        added.GetProperty("hasImage").GetBoolean().Should().BeFalse();
+        var foods = (await client.GetFromJsonAsync<JsonElement>("/api/foods")).EnumerateArray().Select(f => f.GetProperty("name").GetString());
+        foods.Should().Contain("Skyr nature");
+        var intake = await client.PostAsJsonAsync("/api/days/2026-12-09/intakes", new { meal = "Snack", food = "Skyr nature", quantity = 200 });
+        (await intake.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("total").GetProperty("calories").GetDecimal().Should().Be(120);
+    }
+
+    [Theory]
+    [InlineData("skyr nature")]
+    [InlineData("Œuf dur")]
+    public async Task A_duplicate_name_is_refused_with_a_French_message(string name)
+    {
+        using var factory = new ApiFactory();
+        using var client = await SignedInClient(factory);
+        await client.PostAsJsonAsync("/api/foods", NewFood("Skyr nature"));
+
+        var response = await client.PostAsJsonAsync("/api/foods", NewFood(name));
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("message").GetString().Should().Be("Un aliment porte déjà ce nom.");
+    }
+
+    [Theory]
+    [InlineData("", "g", 100, 60, "Le nom de l'aliment est obligatoire.")]
+    [InlineData("Skyr", "kg", 100, 60, "Unité inconnue : « kg ».")]
+    [InlineData("Skyr", "g", 0, 60, "La quantité doit être supérieure à 0 et au plus égale à 10000.")]
+    [InlineData("Skyr", "g", 100, -1, "Les valeurs nutritionnelles doivent être comprises entre 0 et 10000.")]
+    public async Task An_invalid_food_is_refused_with_its_French_message_and_not_added(string name, string unit, decimal quantity, decimal calories, string message)
+    {
+        using var factory = new ApiFactory();
+        using var client = await SignedInClient(factory);
+
+        var response = await client.PostAsJsonAsync("/api/foods", new { name, unit, defaultQuantity = quantity, calories, protein = 0, carbs = 0, fat = 0, fiber = 0 });
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("message").GetString().Should().Be(message);
+        (await client.GetFromJsonAsync<JsonElement>("/api/foods")).GetArrayLength().Should().Be(24);
+    }
+
+    [Fact]
+    public async Task A_food_with_a_missing_field_is_refused_with_400()
+    {
+        using var factory = new ApiFactory();
+        using var client = await SignedInClient(factory);
+
+        var response = await client.PostAsJsonAsync("/api/foods", new { name = "Skyr", unit = "g" });
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task Without_a_session_adding_a_food_is_refused_with_401()
+    {
+        using var factory = new ApiFactory();
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+        (await client.PostAsJsonAsync("/api/foods", NewFood("Skyr"))).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
     public async Task Without_a_session_the_foods_are_refused_with_401()
     {
         using var factory = new ApiFactory();
@@ -125,6 +208,9 @@ public class FoodsApiTests
         var hasImage = foods.EnumerateArray().Select(f => (f.GetProperty("name").GetString(), f.GetProperty("hasImage").GetBoolean())).ToList();
         hasImage.Should().Contain(("Banane", true)).And.Contain(("Pomme", false));
     }
+
+    private static object NewFood(string name) =>
+        new { name, unit = "g", defaultQuantity = 150, calories = 60, protein = 11, carbs = 4, fat = 0.2m, fiber = 0 };
 
     private const string Svg = "<svg xmlns=\"http://www.w3.org/2000/svg\"/>";
 

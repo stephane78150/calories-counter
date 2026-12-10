@@ -9,4 +9,6 @@ public interface IFoodRepository
     Task<List<Food>> ListAll();
 
     Task<Food?> Find(string name);
+
+    Task Add(Food food);
 }

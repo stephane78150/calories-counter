@@ -4,6 +4,7 @@ import { Shell } from './pages/Shell'
 import { SignInPage } from './pages/SignInPage'
 import { DayPage } from './pages/DayPage'
 import { HistoryPage } from './pages/HistoryPage'
+import { FoodsPage } from './pages/FoodsPage'
 
 export default function App() {
   return (
@@ -16,6 +17,7 @@ export default function App() {
               <Route path="/day" element={<DayPage />} />
               <Route path="/day/:date" element={<DayPage />} />
               <Route path="/history" element={<HistoryPage />} />
+              <Route path="/foods" element={<FoodsPage />} />
             </Route>
           </Route>
           <Route path="*" element={<Navigate to="/day" replace />} />

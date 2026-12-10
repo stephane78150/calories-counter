@@ -11,12 +11,23 @@ export interface Values {
   fiber: number
 }
 
+/** An Intake as the mock stores it. A referenced Intake has no `values`: they follow its Food (ADR 0019). */
 export interface StoredIntake {
   id: number
   meal: MealName
   food: string
   quantity: number
   unit: Unit
+  /** Only an off-list Intake keeps its own values. */
+  values?: Values
+}
+
+/** A reference Food as the mock stores it: values per 100 g, per 100 ml or per piece. */
+export interface MockFood {
+  name: string
+  unit: Unit
+  defaultQuantity: number
+  hasImage: boolean
   values: Values
 }
 
@@ -29,8 +40,9 @@ export interface StoredDay {
 
 export const MEALS: MealName[] = ['Breakfast', 'Lunch', 'Dinner', 'Snack']
 
-// « Riz complet (sec) » has no illustration here, unlike in the database, so the tests also see a food without one.
-export const FOODS: { name: string; unit: Unit; defaultQuantity: number; hasImage: boolean; values: Values }[] = [
+// The foods the database starts with. « Riz complet (sec) » has no illustration here, unlike in the database, so the
+// tests also see a food without one.
+export const SEED_FOODS: MockFood[] = [
   { name: 'Lait demi-écrémé (mug)', unit: 'ml', defaultQuantity: 250, hasImage: true, values: { calories: 48.4, protein: 3.48, carbs: 5, fat: 1.6, fiber: 0 } },
   { name: 'Œuf dur', unit: 'piece', defaultQuantity: 1, hasImage: true, values: { calories: 67, protein: 6.8, carbs: 0.3, fat: 4.3, fiber: 0 } },
   { name: 'Riz complet (sec)', unit: 'g', defaultQuantity: 100, hasImage: false, values: { calories: 350, protein: 7, carbs: 71.4, fat: 2.8, fiber: 5 } },
@@ -69,19 +81,36 @@ export class MockRejection extends Error {
 
 export const isIsoDate = (date: string) => /^\d{4}-\d{2}-\d{2}$/.test(date) && !Number.isNaN(Date.parse(date))
 
+const factorOf = (unit: Unit, quantity: number) => (unit === 'piece' ? quantity : quantity / 100)
+
+const scale = (values: Values, factor: number): Values =>
+  Object.fromEntries(Object.entries(values).map(([key, value]) => [key, value * factor])) as unknown as Values
+
+/** The values of an intake: its Food's current values scaled by the quantity, or its own values when off-list. */
+function valuesOf(intake: StoredIntake, foods: MockFood[]): Values {
+  const food = foods.find((candidate) => candidate.name === intake.food)
+  if (food) return scale(food.values, factorOf(food.unit, intake.quantity))
+  return intake.values ?? ZERO
+}
+
+/** The intakes still known to the mock: those of a deleted Food are gone with it (cascade). */
+export const liveIntakes = (stored: StoredDay, foods: MockFood[]) =>
+  stored.intakes.filter((intake) => intake.values !== undefined || foods.some((food) => food.name === intake.food))
+
 /** The Day as the API returns it: every meal, with its intakes and totals. */
-export function dayView(date: string, stored: StoredDay) {
+export function dayView(date: string, stored: StoredDay, foods: MockFood[]) {
+  const intakes = liveIntakes(stored, foods).map((intake) => ({ ...intake, values: valuesOf(intake, foods) }))
   return {
     date,
     meals: MEALS.map((meal) => {
-      const intakes = stored.intakes.filter((intake) => intake.meal === meal)
+      const ofMeal = intakes.filter((intake) => intake.meal === meal)
       return {
         meal,
-        total: sum(intakes.map((intake) => intake.values)),
-        intakes: intakes.map(({ id, food, quantity, unit, values }) => ({ id, food, quantity, unit, values })),
+        total: sum(ofMeal.map((intake) => intake.values)),
+        intakes: ofMeal.map(({ id, food, quantity, unit, values }) => ({ id, food, quantity, unit, values })),
       }
     }),
-    total: sum(stored.intakes.map((intake) => intake.values)),
+    total: sum(intakes.map((intake) => intake.values)),
     activity: stored.activity,
     exerciseExpenditure: stored.exerciseExpenditure,
     hungerNote: stored.hungerNote,
@@ -89,39 +118,37 @@ export function dayView(date: string, stored: StoredDay) {
 }
 
 /** The History rows, newest first: the recorded days only, with their totals (HistoryService). */
-export function historyRows(days: Record<string, StoredDay>) {
+export function historyRows(days: Record<string, StoredDay>, foods: MockFood[]) {
   const isRecorded = (day: StoredDay) =>
-    day.intakes.length > 0 || day.activity.swimmingMinutes > 0 || day.activity.steps > 0 || day.hungerNote !== ''
+    liveIntakes(day, foods).length > 0 || day.activity.swimmingMinutes > 0 || day.activity.steps > 0 || day.hungerNote !== ''
   return Object.entries(days)
     .filter(([, day]) => isRecorded(day))
     .sort(([a], [b]) => (a < b ? 1 : a > b ? -1 : 0))
     .map(([date, day]) => ({
       date,
-      calories: dayView(date, day).total.calories,
+      calories: dayView(date, day, foods).total.calories,
       expenditure: day.exerciseExpenditure,
       note: day.hungerNote,
     }))
 }
 
-/** Adds an intake the way DayService does: the food first, then the quantity, then the values are copied. */
-export function addIntake(stored: StoredDay, meal: unknown, food: unknown, quantity: unknown): StoredDay {
+/** Adds an intake the way DayService does: the food first, then the quantity. The intake points to the food. */
+export function addIntake(stored: StoredDay, foods: MockFood[], meal: unknown, food: unknown, quantity: unknown): StoredDay {
   if (meal == null || food == null || quantity == null) {
     throw new MockRejection(400, "Renseignez le repas, l'aliment et la quantité.")
   }
   if (!MEALS.includes(meal as MealName)) throw new MockRejection(400, 'Choisissez un repas dans la liste.')
-  const reference = FOODS.find((f) => f.name === food)
+  const reference = foods.find((f) => f.name === food)
   if (!reference) throw new MockRejection(400, 'Choisissez un aliment dans la liste.')
   const amount = Number(quantity)
   if (!(amount > 0 && amount <= 10000)) {
     throw new MockRejection(400, 'La quantité doit être supérieure à 0 et au plus égale à 10000.')
   }
 
-  const factor = reference.unit === 'piece' ? amount : amount / 100
-  const values = Object.fromEntries(Object.entries(reference.values).map(([k, v]) => [k, v * factor])) as unknown as Values
   const id = Math.max(0, ...stored.intakes.map((intake) => intake.id)) + 1
   return {
     ...stored,
-    intakes: [...stored.intakes, { id, meal: meal as MealName, food: reference.name, quantity: amount, unit: reference.unit, values }],
+    intakes: [...stored.intakes, { id, meal: meal as MealName, food: reference.name, quantity: amount, unit: reference.unit }],
   }
 }
 
@@ -158,4 +185,36 @@ export function recordHungerNote(stored: StoredDay, note: string | null | undefi
   if (note == null) throw new MockRejection(400, 'Renseignez la note de faim.')
   if (note.length > 1000) throw new MockRejection(400, 'La note de faim ne peut pas dépasser 1000 caractères.')
   return { ...stored, hungerNote: note }
+}
+
+const NUTRIENTS: (keyof Values)[] = ['calories', 'protein', 'carbs', 'fat', 'fiber']
+
+/** Checks the values of a food the way the domain's Food does. Returns the food they make. */
+function foodFrom(body: Record<string, unknown>, image: boolean): MockFood {
+  const { name, unit, defaultQuantity } = body
+  if (name == null || unit == null || defaultQuantity == null || NUTRIENTS.some((key) => body[key] == null)) {
+    throw new MockRejection(400, "Renseignez le nom, l'unité, la quantité par défaut et les valeurs nutritionnelles.")
+  }
+  const trimmed = String(name).trim()
+  if (trimmed === '') throw new MockRejection(400, "Le nom de l'aliment est obligatoire.")
+  if (trimmed.length > 100) throw new MockRejection(400, "Le nom de l'aliment ne peut pas dépasser 100 caractères.")
+  if (unit !== 'g' && unit !== 'ml' && unit !== 'piece') throw new MockRejection(400, `Unité inconnue : « ${String(unit)} ».`)
+  const quantity = Number(defaultQuantity)
+  if (!(quantity > 0 && quantity <= 10000)) {
+    throw new MockRejection(400, 'La quantité doit être supérieure à 0 et au plus égale à 10000.')
+  }
+  const values = Object.fromEntries(NUTRIENTS.map((key) => [key, Number(body[key])])) as unknown as Values
+  if (Object.values(values).some((value) => !(value >= 0 && value <= 10000))) {
+    throw new MockRejection(400, 'Les valeurs nutritionnelles doivent être comprises entre 0 et 10000.')
+  }
+  return { name: trimmed, unit, defaultQuantity: quantity, hasImage: image, values }
+}
+
+/** Adds a food, refusing a name already taken. Returns the new list of foods and the food added. */
+export function addFood(foods: MockFood[], body: Record<string, unknown>): { foods: MockFood[]; added: MockFood } {
+  const added = foodFrom(body, false)
+  if (foods.some((food) => food.name.toLowerCase() === added.name.toLowerCase())) {
+    throw new MockRejection(400, 'Un aliment porte déjà ce nom.')
+  }
+  return { foods: [...foods, added], added }
 }
