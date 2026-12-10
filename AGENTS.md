@@ -18,6 +18,8 @@ Issues are tracked in this repo's GitHub Issues, using the `gh` CLI. See `docs/a
 
 Close an issue as soon as the commit that delivers it is written. Do not wait for the code to be pushed or for a pull request to be merged. Comment on the issue with the commit hash when closing it.
 
+When a review done by a sub-agent flag issues, fix the relevant issues without asking permission, amend the commit, and push when it's done
+
 ### Triage labels
 
 The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
