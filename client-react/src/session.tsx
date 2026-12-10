@@ -33,7 +33,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 /** Shows the child routes to a signed-in user, and the sign-in page to anyone else. */
 export function RequireSession() {
   const { state } = useSession()
-  if (state === 'checking') return <p className="p-6 text-slate-500">Chargement…</p>
+  if (state === 'checking') return <p className="p-6 text-muted">Chargement…</p>
   if (state === 'signed-out') return <Navigate to="/sign-in" replace />
   return <Outlet />
 }

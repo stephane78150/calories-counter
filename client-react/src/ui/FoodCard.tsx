@@ -1,17 +1,9 @@
 import type { Unit } from '../api'
 import { IconButton } from './Button'
 import { surfaceShapeClass } from './Card'
+import { iconProps } from './icons'
 
 const pictureClass = 'size-16 shrink-0 rounded-card [grid-area:picture] sm:size-24'
-const iconProps = {
-  'aria-hidden': true,
-  viewBox: '0 0 24 24',
-  fill: 'none',
-  stroke: 'currentColor',
-  strokeWidth: 1.75,
-  strokeLinecap: 'round',
-  strokeLinejoin: 'round',
-} as const
 
 /** A weight: a quantity in grams. */
 function GramsIcon() {

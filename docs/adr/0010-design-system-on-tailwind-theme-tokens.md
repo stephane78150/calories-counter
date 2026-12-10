@@ -8,6 +8,7 @@ The components that repeat across pages live in `client-react/src/ui/`: `Button`
 
 - Changing the look of the app means changing a token or a component, not every page.
 - The palette is calm and food-related (a green brand over warm neutral surfaces). Its semantic names describe the role of a color, not its hue, so the palette can change without renaming the classes used by the pages.
+- The `tile` token is the light gray background of a food card, so that it stands out from the white `surface` of the other cards. The palette now has a light and a dark theme (ADR 0015).
 - Components expose the markup a screen reader or a test relies on: a `Field` wraps its control in a `<label>`, an `Alert` has `role="alert"`. Their text and labels, which are in French, are unchanged.
 - Tailwind stays the only styling tool: no CSS modules and no component library, so the design system is the theme and a few small components, with no extra dependency.
 - A new shared style goes in `src/ui/` first, then is used by pages; a style used by one page only stays in that page.
