@@ -27,3 +27,7 @@ The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready
 ### Domain docs
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+## Git workflow
+
+Do not use pull requests. Rebase on `origin/main` and push directly to `main`.
