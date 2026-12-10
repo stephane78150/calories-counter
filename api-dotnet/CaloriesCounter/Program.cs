@@ -50,10 +50,10 @@ builder.Services.AddControllers(options =>
 
 var app = builder.Build();
 
-// Creates the database on first launch.
+// Creates the database on first launch and applies the pending migrations (ADR 0017).
 using (var db = app.Services.GetRequiredService<IDbContextFactory<AppDbContext>>().CreateDbContext())
 {
-    db.Database.EnsureCreated();
+    db.Database.Migrate();
 }
 
 // The React app, built into wwwroot (ADR 0009). Its files are served before routing, as they are: they are public.
