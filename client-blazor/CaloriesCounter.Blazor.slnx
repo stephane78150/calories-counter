@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="CaloriesCounter.Blazor.Tests/CaloriesCounter.Blazor.Tests.csproj" />
+  <Project Path="CaloriesCounter.Blazor/CaloriesCounter.Blazor.csproj" />
+</Solution>

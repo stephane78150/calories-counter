@@ -1,0 +1,16 @@
+@* A surface that groups one part of a page. Its padding is the design default; Flush removes it, for a table that runs to the edges of the card. *@
+<section @attributes="AdditionalAttributes" class="@($"flex flex-col gap-4 {Styles.Surface} {(Flush ? "" : "p-5 sm:p-6")} {Class}")">@ChildContent</section>
+
+@code {
+    [Parameter]
+    public bool Flush { get; set; }
+
+    [Parameter]
+    public string Class { get; set; } = "";
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+}

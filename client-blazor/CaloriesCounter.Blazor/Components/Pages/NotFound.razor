@@ -1,0 +1,8 @@
+﻿@page "/not-found"
+@layout BareLayout
+@inject NavigationManager Navigation
+
+@code {
+    // As in the React app, an unknown address opens the Journée page (the route guard sends a visitor to sign in first).
+    protected override void OnInitialized() => Navigation.NavigateTo("/day", replace: true);
+}

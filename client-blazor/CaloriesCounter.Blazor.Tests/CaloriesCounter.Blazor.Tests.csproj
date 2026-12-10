@@ -1,0 +1,39 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <!-- The code generated from the shared feature files goes to obj/, not next to them in client-react/. -->
+    <ReqnrollUseIntermediateOutputPathForCodeBehind>true</ReqnrollUseIntermediateOutputPathForCodeBehind>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AwesomeAssertions" Version="9.6.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.*" />
+    <!-- WireMock.Net brings in a vulnerable 10.0.2 of this package: this reference raises it. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.*" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="Microsoft.Playwright" Version="1.65.2" />
+    <PackageReference Include="Reqnroll.xUnit" Version="3.3.4" />
+    <PackageReference Include="WireMock.Net" Version="2.36.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="AwesomeAssertions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CaloriesCounter.Blazor\CaloriesCounter.Blazor.csproj" />
+  </ItemGroup>
+
+  <!-- The French feature files are the React app's: shared, not copied (ADR 0021). -->
+  <ItemGroup>
+    <ReqnrollFeatureFiles Include="..\..\client-react\features\sign-in.feature" Link="Features\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

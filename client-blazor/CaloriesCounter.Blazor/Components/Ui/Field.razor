@@ -1,0 +1,23 @@
+@* A labelled control. The label wraps the control, so the control is found by its label text. *@
+<label class="@($"flex flex-col gap-2 text-sm font-semibold text-stone-700 {Class}")">
+    <span>@Label</span>
+    @ChildContent
+    @if (Hint is not null)
+    {
+        <span class="text-xs font-normal text-stone-600">@Hint</span>
+    }
+</label>
+
+@code {
+    [Parameter, EditorRequired]
+    public RenderFragment Label { get; set; } = default!;
+
+    [Parameter]
+    public RenderFragment? Hint { get; set; }
+
+    [Parameter]
+    public string Class { get; set; } = "";
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

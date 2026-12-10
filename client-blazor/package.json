@@ -1,0 +1,12 @@
+{
+  "name": "client-blazor",
+  "private": true,
+  "version": "0.0.0",
+  "scripts": {
+    "build:css": "tailwindcss -i styles/app.css -o CaloriesCounter.Blazor/wwwroot/app.css --minify"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}

@@ -1,0 +1,7 @@
+/*
+ * The stylesheet of the Blazor front. It is the React app's own stylesheet (ADR 0021): the base styles of the page, the
+ * dark mode that overrides the palette variables (ADR 0015) and the animation live in one place, in `client-react/src/index.css`.
+ * Tailwind only has to find the classes the front's Razor components and C# files use.
+ */
+@import "../../client-react/src/index.css";
+@source "../CaloriesCounter.Blazor";

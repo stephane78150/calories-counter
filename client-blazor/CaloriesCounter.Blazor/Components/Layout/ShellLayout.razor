@@ -1,0 +1,50 @@
+@inherits LayoutComponentBase
+@inject ApiClient Api
+@inject NavigationManager Navigation
+
+@* The frame of every page once signed in: the brand, the navigation and the sign out button. *@
+<div class="min-h-screen bg-linear-to-b from-lime-100/60 to-transparent to-40%">
+    <header class="sticky top-0 z-10 border-b-2 border-stone-200 bg-stone-50/85 backdrop-blur">
+        <div class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-4 px-6 py-3">
+            <Brand />
+            <nav class="flex gap-1 pb-1">
+                <NavItem Href="/day">Journée</NavItem>
+                <NavItem Href="/history">Historique</NavItem>
+                <NavItem Href="/foods">Aliments</NavItem>
+            </nav>
+            <div class="flex items-center gap-1">
+                @* A plain form post: the sign out ends a cookie, which a circuit cannot do. *@
+                <form method="post" action="/sign-out">
+                    <Button Variant="ButtonVariant.Ghost" Type="submit">Se déconnecter</Button>
+                </form>
+            </div>
+        </div>
+    </header>
+    <main class="mx-auto max-w-4xl px-6 py-10">
+        @Body
+    </main>
+</div>
+
+<div id="blazor-error-ui" data-nosnippet class="fixed inset-x-0 bottom-0 z-20 hidden bg-red-50 px-6 py-3 text-sm font-medium text-red-700">
+    Une erreur est survenue.
+    <a href="." class="font-bold underline">Recharger</a>
+</div>
+
+@code {
+    // As the React app does on every page load, asks the API whether the session still holds: an expired one sends the user to sign in.
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            await Api.CheckSessionAsync();
+        }
+        catch (ApiException e) when (e.Unauthorized)
+        {
+            Navigation.NavigateTo("/session-expired", forceLoad: true);
+        }
+        catch (HttpRequestException)
+        {
+            // The API cannot be reached: the pages show their own error.
+        }
+    }
+}

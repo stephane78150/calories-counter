@@ -1,0 +1,35 @@
+@implements IDisposable
+@inject NavigationManager Navigation
+
+@* A link of the navigation. It is the current one when the address is its own or one of its sub-pages (« /day/2026-12-08 »). *@
+<a href="@Href" class="@Classes" aria-current="@(IsCurrent ? "page" : null)">@ChildContent</a>
+
+@code {
+    private const string Common =
+        "relative rounded-full px-4 py-1.5 text-sm font-bold transition-colors duration-150 after:absolute after:inset-x-4 after:-bottom-1 after:h-1 after:rounded-full after:transition-colors";
+
+    [Parameter, EditorRequired]
+    public string Href { get; set; } = "";
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    private bool IsCurrent
+    {
+        get
+        {
+            var path = new Uri(Navigation.Uri).AbsolutePath;
+            return path == Href || path.StartsWith(Href + "/", StringComparison.Ordinal);
+        }
+    }
+
+    private string Classes => IsCurrent
+        ? $"{Common} text-stone-900 after:bg-lime-400"
+        : $"{Common} text-stone-600 after:bg-transparent hover:bg-lime-100 hover:text-lime-900";
+
+    protected override void OnInitialized() => Navigation.LocationChanged += OnLocationChanged;
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+}
