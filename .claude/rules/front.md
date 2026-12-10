@@ -1,12 +1,9 @@
 ---
 paths:
-  - client-react/**/*.cs
-  - api-dotnet/**/*.csproj
-  - api-dotnet/**/*.slnx
+  - client-react/**/*.ts
 ---
 
-# .NET code style
-- Use dotnet 11 (LTS) and C# 15
-- API Controllers DTO should be value types (immutables)
-
-
+# Frontend code style
+- Use TypeScript 7 and React 19
+- Follow the Airbnb JavaScript style guid.e
+- The canary word is "Tortues ninjas"

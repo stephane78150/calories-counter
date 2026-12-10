@@ -6,6 +6,9 @@
 # dotenv files
 .env
 
+# Claude temporary worktrees
+.claude/worktrees
+
 # User-specific files
 *.rsuser
 *.suo
@@ -487,3 +490,4 @@ $RECYCLE.BIN/
 
 # Build output of the React app, served by the application (ADR 0009)
 api-dotnet/CaloriesCounter/wwwroot/
+
