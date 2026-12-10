@@ -8,18 +8,20 @@ namespace CaloriesCounter.Tests.Services;
 public class DayIntakeServiceTests
 {
     private static readonly DateOnly Monday = new(2026, 12, 7);
-    private static readonly Food Egg = new("Œuf", "piece", 75, 6.5m, 0.5m, 5, 0);
+    private static readonly Food Egg = new("Œuf", Unit.Counted, new NutritionalValues(75, 6.5m, 0.5m, 5, 0));
 
     private readonly IDayRepository days = Substitute.For<IDayRepository>();
+    private readonly IFoodRepository foods = Substitute.For<IFoodRepository>();
     private readonly IReferenceRepository reference = Substitute.For<IReferenceRepository>();
     private readonly DayService service;
 
     public DayIntakeServiceTests()
     {
         reference.Rates().Returns(new ExerciseRates(500, 400));
-        reference.Foods().Returns([Egg]);
+        foods.ListAll().Returns([Egg]);
+        foods.Find("Œuf").Returns(Egg);
         days.Find(Arg.Any<DateOnly>()).Returns(Task.FromResult<Day?>(null));
-        service = new DayService(days, reference);
+        service = new DayService(days, foods, reference);
     }
 
     private static Intake WithId(Intake intake, int id)
@@ -74,8 +76,8 @@ public class DayIntakeServiceTests
     }
 
     [Fact]
-    public void The_food_list_comes_from_the_reference_data()
+    public async Task The_food_list_comes_from_the_food_repository()
     {
-        service.Foods().Should().ContainSingle().Which.Should().Be(Egg);
+        (await service.Foods()).Should().ContainSingle().Which.Should().Be(Egg);
     }
 }

@@ -64,12 +64,9 @@ The tests start their own dev server in mock mode, on port 5174: the API is mock
 
 ## Edit the reference data
 
-Both files are in `api-dotnet/CaloriesCounter/`, written in YAML. Changes are visible in the React app on the next page load. Decimals are written with a dot: a comma is rejected, with an error naming the file and the line.
+The foods are in the database (ADR 0018): add them from the « Aliments » page. Their illustrations are SVG files in `api-dotnet/CaloriesCounter/images/` (ADR 0011).
 
-- `foods.yaml`: one block per food, one field per line: `name`, `unit`, `calories`, `protein`, `carbs`, `fat` and `fiber`. `unit` is `g` (values per 100 g) or `piece` (values per piece). The optional `image` is the file name of an SVG in the `images/` folder beside it, the illustration of the food (ADR 0011).
-- `exercise_rates.yaml`: `caloriesPer60MinutesSwimming` and `caloriesPer10000Steps`, the expenditure for 60 minutes of swimming and for 10,000 steps.
-
-Values are copied when recorded: editing a file does not change the days already saved.
+The exercise rates are in `api-dotnet/CaloriesCounter/exercise_rates.yaml`: `caloriesPer60MinutesSwimming` and `caloriesPer10000Steps`, the expenditure for 60 minutes of swimming and for 10,000 steps. A change is visible on the next page load. Decimals are written with a dot: a comma is rejected, with an error naming the file and the line.
 
 ## Database
 

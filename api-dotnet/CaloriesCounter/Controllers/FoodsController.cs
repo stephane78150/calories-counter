@@ -12,18 +12,18 @@ public class FoodsController(DayService days) : ControllerBase
     /// A food as the SPA lists it: its name, its unit ("g" for grams, "piece" for whole units), and whether
     /// it has an image to ask for.
     /// </summary>
-    public record FoodView(string Name, string Unit, bool HasImage);
+    public readonly record struct FoodView(string Name, string Unit, bool HasImage);
 
     [HttpGet]
-    public IActionResult ListFoods() =>
-        Ok(days.Foods().Select(food => new FoodView(food.Name, food.Unit, food.HasImage)));
+    public async Task<IActionResult> ListFoods() =>
+        Ok((await days.Foods()).Select(food => new FoodView(food.Name, food.Unit.Symbol, food.HasImage)));
 
     /// <summary>The illustration of a food (ADR 0011).</summary>
     [HttpGet("{name}/image")]
-    public IActionResult GetFoodImage(string name)
+    public async Task<IActionResult> GetFoodImage(string name)
     {
         // Routing decodes every escape of a path segment except the slash, which a food name may hold.
-        var path = days.FoodImagePath(name.Replace("%2F", "/", StringComparison.OrdinalIgnoreCase));
+        var path = await days.FoodImagePath(name.Replace("%2F", "/", StringComparison.OrdinalIgnoreCase));
         if (path is null)
         {
             return NotFound();

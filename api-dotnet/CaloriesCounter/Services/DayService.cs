@@ -4,15 +4,21 @@ using CaloriesCounter.Repositories;
 namespace CaloriesCounter.Services;
 
 /// <summary>Use cases on a day. Pages call this class only, never the repositories or Day directly.</summary>
-public class DayService(IDayRepository days, IReferenceRepository reference)
+public class DayService(IDayRepository days, IFoodRepository foods, IReferenceRepository reference)
 {
     public async Task<Day> GetDay(DateOnly date) => await days.Find(date) ?? new Day(date);
 
-    public List<Food> Foods() => reference.Foods();
+    public Task<List<Food>> Foods() => foods.ListAll();
 
-    /// <summary>The file of a food's illustration, or null for an unknown food or one without an image.</summary>
-    public string? FoodImagePath(string foodName) =>
-        reference.Foods().Find(f => f.Name == foodName) is { } food ? reference.ImagePath(food) : null;
+    /// <summary>The file of a food's illustration, or null for an unknown food, one without an image or a missing file.</summary>
+    public async Task<string?> FoodImagePath(string foodName)
+    {
+        var food = await foods.Find(foodName);
+        if (food is not { HasImage: true })
+            return null;
+        var path = reference.ImagePath(food.Image!);
+        return File.Exists(path) ? path : null;
+    }
 
     /// <summary>
     /// Checks the food and the quantity before loading the day, so a rejected intake saves nothing.
@@ -20,12 +26,12 @@ public class DayService(IDayRepository days, IReferenceRepository reference)
     /// </summary>
     public async Task<Day> AddIntake(DateOnly date, Meal meal, string foodName, decimal quantity)
     {
-        var food = reference.Foods().FirstOrDefault(f => f.Name == foodName)
+        var food = await foods.Find(foodName)
             ?? throw new InvalidValueException("Choisissez un aliment dans la liste.");
         var amount = new Quantity(quantity);
 
         var day = await GetDay(date);
-        day.AddIntake(new Intake(meal, food.Name, food.Measure, amount, food.Values));
+        day.AddIntake(new Intake(meal, food.Name, food.Unit, amount, food.Values));
         await days.Save(day);
         return day;
     }

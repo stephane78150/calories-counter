@@ -1,28 +1,29 @@
 using CaloriesCounter.Data;
+using CaloriesCounter.Domain;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace CaloriesCounter.Tests.Api;
 
 /// <summary>
 /// Runs the whole application in memory. The database is a throwaway one, created for this factory
 /// and deleted when it is disposed, so the application's own database is never touched.
-/// When <paramref name="foodsYaml"/> or <paramref name="ratesYaml"/> is given, the application reads that content
-/// instead of its own file. When <paramref name="images"/> is given (file name to content), the application's images
+/// When <paramref name="ratesYaml"/> is given, the application reads that content instead of its own file. When <paramref name="images"/> is given (file name to content), the application's images
 /// folder holds those files instead of the shipped illustrations. When <paramref name="withReactApp"/> is set, the application serves a stand-in React app
 /// (a wwwroot folder with an index.html). All use a throwaway content folder, deleted with the factory.
 /// </summary>
-public class ApiFactory(string? password = null, string? foodsYaml = null, string? ratesYaml = null, bool withReactApp = false,
+public class ApiFactory(string? password = null, string? ratesYaml = null, bool withReactApp = false,
     Dictionary<string, string>? images = null) : WebApplicationFactory<Program>
 {
     private readonly string connectionString = CreateConnectionString();
 
-    private readonly string? contentFolder = foodsYaml is null && ratesYaml is null && !withReactApp && images is null
+    private readonly string? contentFolder = ratesYaml is null && !withReactApp && images is null
         ? null
-        : CreateContentFolder(foodsYaml, ratesYaml, withReactApp, images);
+        : CreateContentFolder(ratesYaml, withReactApp, images);
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -42,6 +43,14 @@ public class ApiFactory(string? password = null, string? foodsYaml = null, strin
         }
     }
 
+    /// <summary>Adds a food to the application's database, next to the seeded ones.</summary>
+    public async Task AddFood(Food food)
+    {
+        await using var db = await Services.GetRequiredService<IDbContextFactory<AppDbContext>>().CreateDbContextAsync();
+        db.Foods.Add(food);
+        await db.SaveChangesAsync();
+    }
+
     protected override void Dispose(bool disposing)
     {
         base.Dispose(disposing);
@@ -58,10 +67,9 @@ public class ApiFactory(string? password = null, string? foodsYaml = null, strin
     }
 
     // The reference files that are not replaced are copied from the shipped ones.
-    private static string CreateContentFolder(string? foodsYaml, string? ratesYaml, bool withReactApp, Dictionary<string, string>? images)
+    private static string CreateContentFolder(string? ratesYaml, bool withReactApp, Dictionary<string, string>? images)
     {
         var folder = Directory.CreateTempSubdirectory("calories-content").FullName;
-        CopyOrWrite("foods.yaml", foodsYaml, folder);
         CopyOrWrite("exercise_rates.yaml", ratesYaml, folder);
         CopyOrWriteImages(images, folder);
         if (withReactApp)

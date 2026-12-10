@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261210151527_Baseline";
+    public override string LastMigrationId => "20261210151734_AddFoods";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -43,6 +43,36 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Date");
 
                 b.ToTable("Days");
+            });
+
+        modelBuilder.Entity("CaloriesCounter.Domain.Food", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<string>("Image")
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<string>("Unit")
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .HasColumnType("nvarchar(10)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Name")
+                    .IsUnique();
+
+                b.ToTable("Foods");
             });
 
         modelBuilder.Entity("CaloriesCounter.Domain.Intake", b =>
@@ -101,6 +131,50 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     });
 
                 b.Navigation("Activity")
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("CaloriesCounter.Domain.Food", b =>
+            {
+                b.OwnsOne("CaloriesCounter.Domain.NutritionalValues", "Values", b1 =>
+                    {
+                        b1.Property<int>("FoodId")
+                            .HasColumnType("int");
+
+                        b1.Property<decimal>("Calories")
+                            .HasPrecision(12, 2)
+                            .HasColumnType("decimal(12,2)")
+                            .HasColumnName("Calories");
+
+                        b1.Property<decimal>("Carbs")
+                            .HasPrecision(12, 2)
+                            .HasColumnType("decimal(12,2)")
+                            .HasColumnName("Carbs");
+
+                        b1.Property<decimal>("Fat")
+                            .HasPrecision(12, 2)
+                            .HasColumnType("decimal(12,2)")
+                            .HasColumnName("Fat");
+
+                        b1.Property<decimal>("Fiber")
+                            .HasPrecision(12, 2)
+                            .HasColumnType("decimal(12,2)")
+                            .HasColumnName("Fiber");
+
+                        b1.Property<decimal>("Protein")
+                            .HasPrecision(12, 2)
+                            .HasColumnType("decimal(12,2)")
+                            .HasColumnName("Protein");
+
+                        b1.HasKey("FoodId");
+
+                        b1.ToTable("Foods");
+
+                        b1.WithOwner()
+                            .HasForeignKey("FoodId");
+                    });
+
+                b.Navigation("Values")
                     .IsRequired();
             });
 

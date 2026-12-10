@@ -18,6 +18,7 @@ builder.Services.AddDbContextFactory<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("Journal")));
 builder.Services.AddSingleton<IReferenceRepository>(new ReferenceRepository(builder.Environment.ContentRootPath));
 builder.Services.AddScoped<IDayRepository, DayRepository>();
+builder.Services.AddScoped<IFoodRepository, FoodRepository>();
 builder.Services.AddScoped<DayService>();
 builder.Services.AddScoped<HistoryService>();
 builder.Services.AddSingleton<SessionService>();

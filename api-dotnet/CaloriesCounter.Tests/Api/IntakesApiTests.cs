@@ -146,25 +146,6 @@ public class IntakesApiTests
         delete.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }
 
-    [Fact]
-    public async Task A_broken_foods_file_is_answered_with_its_French_message_and_the_recorded_day_still_shows()
-    {
-        using var factory = new ApiFactory(foodsYaml: "- name: Pomme\n  unit: kg\n");
-        using var seedScope = factory.Services.CreateScope();
-        var recorded = new Day(DateOnly.Parse(Date, System.Globalization.CultureInfo.InvariantCulture));
-        recorded.AddIntake(new Intake(Meal.Dinner, "Œuf dur", Unit.Counted, new Quantity(1), new NutritionalValues(67, 6.8m, 0.3m, 4.3m, 0)));
-        await seedScope.ServiceProvider.GetRequiredService<IDayRepository>().Save(recorded);
-        using var client = await SignedInClient(factory);
-
-        var add = await client.PostAsJsonAsync($"/api/days/{Date}/intakes", new { meal = "Lunch", food = "Œuf dur", quantity = 1 });
-        var day = await (await client.GetAsync($"/api/days/{Date}")).Content.ReadFromJsonAsync<JsonElement>();
-
-        add.StatusCode.Should().Be(HttpStatusCode.InternalServerError);
-        (await add.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("message").GetString()
-            .Should().Be("foods.yaml : « Pomme » doit avoir un champ \"name\" renseigné et un champ \"unit\" valant \"g\" ou \"piece\".");
-        day.GetProperty("meals")[2].GetProperty("intakes").GetArrayLength().Should().Be(1);
-    }
-
     private static async Task<HttpClient> SignedInClient(ApiFactory factory)
     {
         var client = factory.CreateClient();
